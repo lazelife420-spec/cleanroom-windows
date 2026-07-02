@@ -1,4 +1,10 @@
-# Cleanroom v1.0.7-rc1
+# Cleanroom v1.0.7-rc1 — SUPERSEDED
+
+> **This document is superseded by [RELEASE-v1.0.7.md](RELEASE-v1.0.7.md).**
+> The rc1 tag (`e450eb2`) predates the v1.0.6 final release and does not reflect
+> the shipped v1.0.7 build. Retained for historical reference only.
+
+---
 
 **Build date:** 2026-06-26  
 **Commit:** e450eb2  

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-07-01 — v1.0.7 Home/Cleaner v2 UI polish
+
+- **Home v2 layout** — Proof Foundry byline now visible on the Home hero at first launch; positions Cleanroom as a Proof Foundry product immediately.
+- **Live workflow step strip** — Home page surfaces the archive-first proof-loop workflow steps as a live strip so the product doctrine is visible before the first scan.
+- **Shared UI foundations** — Home and Cleaner now share a common widget foundation (`ui/proof_dashboard.py`, `startup_manager_gui.py`) for consistency and easier future polish.
+- **No behavior changes** — archive-first cleanup, receipts, custody trust score, restore, tray, and `.cleanroom-receipt` file association are unchanged from v1.0.6.
+- **v1.0.7-rc1 superseded** — The stale rc1 tag predated v1.0.6 and is marked superseded in docs. This release is the actual v1.0.7 payload.
+
 ## 2026-06-26 — Performance engine for large file sets
 
 - **High-performance scanner** — Rewrote `performance_engine.py` with:
