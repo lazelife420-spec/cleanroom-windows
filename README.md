@@ -111,11 +111,12 @@ Launch screenshots live in [`assets/screenshots/`](assets/screenshots/).
 
 ## Current repo state
 
-- tests: `python -m pytest -p no:xonsh tests/` -> `366 passed`
+- tests: `python -m pytest -p no:xonsh tests/` -> `369 passed`
 - lint: `python -m ruff check .` -> clean under current repo config
 - active product path: Cleanroom desktop GUI + CLI/headless support
-- active runtime boundary: `main.py` / `dashboard.py` use `cleanup_profiles.py` and `archive_runtime.py`
+- active runtime boundary: `main.py` uses `cleanup_profiles.py` and `archive_runtime.py`
 - legacy smart-clean modules remain archived under `legacy/`, with root compatibility shims where needed
+- the standalone Flask web dashboard (`dashboard.py`) was removed: it had no launch path from the app, tray, or installer, and no test coverage
 
 ---
 
