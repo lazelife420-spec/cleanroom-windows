@@ -116,6 +116,55 @@ def delete_archive_path(path, config_path=None):
     return True, f'Deleted {n} archived item(s) from custody.'
 
 
+def force_delete_path(path, config_path=None):
+    """Archive-first delete for paths normal deletion can't touch (locked,
+    in use, permission-denied). Still tries the archive move first --
+    identical to archive_path() in the common case -- and only falls back
+    to a permanent delete when the move itself fails. Either way, a
+    receipt is always logged so there is never a silent, unrecorded delete.
+    """
+    src = Path(path)
+    if not src.exists():
+        return False, f'Path not found: {src}'
+    cfg = _load_config(config_path)
+    ok, msg = archive_path(src, config_path=config_path, reason='shell-force-delete')
+    if ok:
+        return True, msg
+
+    try:
+        size = _dir_size(src) if src.is_dir() else src.stat().st_size
+    except OSError:
+        size = 0
+    try:
+        send2trash = None
+        if not cfg.get('force_permanent_delete', False):
+            try:
+                from send2trash import send2trash
+            except ImportError:
+                send2trash = None
+        if send2trash:
+            send2trash(str(src))
+            dest = 'Recycle Bin'
+        elif src.is_dir():
+            shutil.rmtree(src)
+            dest = 'permanently deleted'
+        else:
+            src.unlink()
+            dest = 'permanently deleted'
+    except OSError as e:
+        return False, f'Archive failed ({msg}); force delete also failed: {e}'
+
+    entry = {
+        'src': str(src),
+        'dest': dest,
+        'reason': 'shell-force-delete',
+        'size': size,
+        'when': datetime.now().isoformat(timespec='seconds'),
+    }
+    cleanup_log_io.append_entries(_log_path(cfg), [entry])
+    return True, f'Could not archive ({msg}); force-deleted instead -- {dest}.'
+
+
 def shell_archive_cli(argv_paths, config_path=None):
     if not argv_paths:
         return 2

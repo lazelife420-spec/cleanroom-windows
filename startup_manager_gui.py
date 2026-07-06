@@ -411,7 +411,8 @@ CLEANUP_REASON_GROUP_ORDER = (
 class StartupManagerGUI(ctk.CTk):
     """Cleanroom GUI: Home, Cleaner, Archive, Restore, Proof Ledger, Startup, Uninstaller."""
 
-    def __init__(self, config_path=None, restore_log_path=None, initial_tab=None):
+    def __init__(self, config_path=None, restore_log_path=None, initial_tab=None,
+                 initial_uninstaller_path=None):
         ctk_theme.sync_appearance(CURRENT_THEME)
         super().__init__()
         self.title(brand.APP_DISPLAY)
@@ -456,6 +457,7 @@ class StartupManagerGUI(ctk.CTk):
         self._tray_watch_ids: list[str] = []
         self._shutting_down = False
         self._initial_tab = initial_tab
+        self._initial_uninstaller_path = initial_uninstaller_path
         self._tab_loaded = {0}
         self._scan_session_done = False
         self._cleaner_loading = False
@@ -520,6 +522,10 @@ class StartupManagerGUI(ctk.CTk):
         )
 
     def _apply_initial_tab(self):
+        uninstaller_path = getattr(self, '_initial_uninstaller_path', None)
+        if uninstaller_path:
+            self.open_uninstaller_for_path(uninstaller_path)
+            return
         tab = getattr(self, '_initial_tab', None)
         if tab == 'archive':
             self.open_archive_browser_tab()
@@ -4774,6 +4780,37 @@ class StartupManagerGUI(ctk.CTk):
             self.uninst_checked.clear()  # indices change with every rescan
             self._populate_uninstall_tree()
             self.uninst_status_lbl.config(text='')
+
+        self._run_bg(uninstaller.list_installed_programs, done)
+
+    def open_uninstaller_for_path(self, path_str):
+        """Shell context menu entry point: open the Uninstaller tab, best-effort
+        filtered to whichever installed program owns the given file/folder."""
+        self.tab_control.select(self.uninstall_tab)
+        if uninstaller is None:
+            self.uninst_status_lbl.config(text='Uninstaller module unavailable.')
+            return
+        self._sync_uninst_view(loading=True)
+        self.uninst_status_lbl.config(text='Scanning installed programs…')
+
+        def done(result, err):
+            if err is not None:
+                self.uninst_status_lbl.config(text=f'Failed to list programs: {err}')
+                self._sync_uninst_view(loading=False)
+                return
+            self.uninstall_entries = result or []
+            self.uninst_checked.clear()
+            match = uninstaller.find_program_for_path(path_str, self.uninstall_entries)
+            if match:
+                self.uninst_filter_var.set(match['name'])
+                self.uninst_mode = 'all'
+                self._refresh_uninstall_chips()
+            self._populate_uninstall_tree()
+            if match:
+                self.uninst_status_lbl.config(text=f'Found: {match["name"]}')
+            else:
+                self.uninst_status_lbl.config(
+                    text=f'No installed program matched: {path_str}')
 
         self._run_bg(uninstaller.list_installed_programs, done)
 
@@ -9339,6 +9376,8 @@ def _parse_startup_argv(argv):
     ap.add_argument('--open-tab', choices=('archive', 'restore', 'settings'), default=None)
     ap.add_argument('--shell-archive', metavar='PATH', default=None)
     ap.add_argument('--shell-delete-archive', metavar='PATH', default=None)
+    ap.add_argument('--shell-force-delete', metavar='PATH', default=None)
+    ap.add_argument('--open-uninstaller', metavar='PATH', default=None)
     args, _ = ap.parse_known_args(argv)
     return args
 
@@ -9402,6 +9441,13 @@ if __name__ == '__main__':
         ok, msg = shell_actions_module.delete_archive_path(_startup.shell_delete_archive)
         print(msg)
         sys.exit(0 if ok else 1)
+    if _startup.shell_force_delete:
+        if shell_actions_module is None:
+            print('shell-actions unavailable', file=sys.stderr)
+            sys.exit(2)
+        ok, msg = shell_actions_module.force_delete_path(_startup.shell_force_delete)
+        print(msg)
+        sys.exit(0 if ok else 1)
     if '--headless-clean' in sys.argv[1:]:
         sys.exit(_headless_main(sys.argv[1:]))
     if not _acquire_single_instance():
@@ -9429,7 +9475,10 @@ if __name__ == '__main__':
 
     # Rebuild the window when the user flips the theme.
     while True:
-        app = StartupManagerGUI(initial_tab=_startup.open_tab)
+        app = StartupManagerGUI(
+            initial_tab=_startup.open_tab,
+            initial_uninstaller_path=_startup.open_uninstaller,
+        )
         app.mainloop()
         if not getattr(app, 'wants_restart', False):
             break

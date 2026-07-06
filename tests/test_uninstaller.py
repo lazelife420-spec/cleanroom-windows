@@ -321,6 +321,59 @@ def test_entry_requires_admin_hklm():
     assert not uninstaller.entry_requires_admin({'hive': 'HKEY_CURRENT_USER'})
 
 
+# ---------------------------------------------------------------------------
+# find_program_for_path
+# ---------------------------------------------------------------------------
+def test_find_program_for_path_matches_exe_under_install_location(tmp_path):
+    install_dir = tmp_path / 'Program Files' / 'Widget'
+    install_dir.mkdir(parents=True)
+    exe = install_dir / 'widget.exe'
+    exe.write_text('x')
+    programs = [{'name': 'Widget', 'install_location': str(install_dir)}]
+    match = uninstaller.find_program_for_path(exe, programs)
+    assert match is not None
+    assert match['name'] == 'Widget'
+
+
+def test_find_program_for_path_matches_folder_itself(tmp_path):
+    install_dir = tmp_path / 'Program Files' / 'Widget'
+    install_dir.mkdir(parents=True)
+    programs = [{'name': 'Widget', 'install_location': str(install_dir)}]
+    match = uninstaller.find_program_for_path(install_dir, programs)
+    assert match is not None
+    assert match['name'] == 'Widget'
+
+
+def test_find_program_for_path_prefers_deepest_match(tmp_path):
+    outer = tmp_path / 'Program Files'
+    inner = outer / 'Widget' / 'v2'
+    inner.mkdir(parents=True)
+    exe = inner / 'widget.exe'
+    exe.write_text('x')
+    programs = [
+        {'name': 'Program Files (whole tree)', 'install_location': str(outer)},
+        {'name': 'Widget v2', 'install_location': str(inner)},
+    ]
+    match = uninstaller.find_program_for_path(exe, programs)
+    assert match is not None
+    assert match['name'] == 'Widget v2'
+
+
+def test_find_program_for_path_no_match(tmp_path):
+    unrelated = tmp_path / 'Somewhere' / 'else.exe'
+    unrelated.parent.mkdir(parents=True)
+    unrelated.write_text('x')
+    programs = [{'name': 'Widget', 'install_location': str(tmp_path / 'Widget')}]
+    assert uninstaller.find_program_for_path(unrelated, programs) is None
+
+
+def test_find_program_for_path_ignores_entries_without_install_location(tmp_path):
+    target = tmp_path / 'anywhere.exe'
+    target.write_text('x')
+    programs = [{'name': 'No Location Recorded', 'install_location': ''}]
+    assert uninstaller.find_program_for_path(target, programs) is None
+
+
 def test_restore_registry_export_missing_file(tmp_path):
     ok, msg = uninstaller.restore_registry_export(tmp_path / 'nope.reg')
     assert not ok
