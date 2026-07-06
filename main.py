@@ -11,6 +11,8 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import cleanup_log_io
+
 logger = logging.getLogger(__name__)
 
 SCAN_PROGRESS_EVERY_FILES = 50
@@ -71,10 +73,15 @@ def generate_default_config(dest):
     temp = os.environ.get('TEMP') or str(home / 'AppData' / 'Local' / 'Temp')
     data_dir = dest.parent
     cfg = {
-        'paths': [str(home / 'Downloads'), str(temp)],
+        'paths': [
+            str(home / 'Downloads'),
+            str(home / 'Desktop'),
+            str(home / 'Documents'),
+            str(temp),
+        ],
         'dry_run': True,
-        'age_days': {'temp': 7, 'installers': 30},
-        'size_threshold_mb': 200,
+        'age_days': {'temp': 3, 'installers': 21},
+        'size_threshold_mb': 100,
         'extensions_archive': ['.msi', '.exe', '.zip', '.7z', '.rar'],
         'exclude_patterns': [],
         'whitelist': [],
@@ -125,6 +132,32 @@ def default_config_path():
 
 DEFAULT_CONFIG = default_config_path()
 
+def _resolve_config_paths(cfg, config_path):
+    if not isinstance(cfg, dict):
+        return cfg
+    base = Path(config_path).resolve().parent
+    resolved = dict(cfg)
+
+    def _resolve_one(value):
+        if not value:
+            return value
+        p = Path(value).expanduser()
+        if p.is_absolute():
+            return str(p)
+        return str((base / p).resolve())
+
+    if isinstance(resolved.get('paths'), list):
+        resolved['paths'] = [_resolve_one(v) for v in resolved['paths']]
+    for key in ('archive_dir', 'log_file', 'plan_file'):
+        if key in resolved:
+            resolved[key] = _resolve_one(resolved.get(key))
+    tele = resolved.get('telemetry')
+    if isinstance(tele, dict) and tele.get('usage_log'):
+        tele = dict(tele)
+        tele['usage_log'] = _resolve_one(tele.get('usage_log'))
+        resolved['telemetry'] = tele
+    return resolved
+
 def load_config(path):
     p = Path(path)
     if not p.exists():
@@ -132,12 +165,12 @@ def load_config(path):
     text = p.read_text(encoding='utf-8')
     if yaml:
         try:
-            return yaml.safe_load(text)
+            return _resolve_config_paths(yaml.safe_load(text), p)
         except Exception:
             pass
     # fallback to JSON-like parsing if YAML not available
     try:
-        return json.loads(text)
+        return _resolve_config_paths(json.loads(text), p)
     except Exception:
         raise SystemExit("Failed to parse config. Install PyYAML or provide JSON config.")
 
@@ -507,16 +540,11 @@ def apply_actions(candidates, cfg, archive_dir, permanent_delete=False):
             log.append(entry)
         except Exception as e:
             print(f"Failed to process {src}: {e}")
-    # write log
+    # write log (tolerant read, never silently discards unparseable history)
     log_file = cfg.get('log_file') or (Path(__file__).parent / 'cleanup_log.json')
-    try:
-        existing = []
-        if Path(log_file).exists():
-            existing = json.loads(Path(log_file).read_text(encoding='utf-8'))
-    except Exception:
-        existing = []
-    existing.extend(log)
-    Path(log_file).write_text(json.dumps(existing, indent=2), encoding='utf-8')
+    _, warning = cleanup_log_io.append_entries(log_file, log)
+    if warning:
+        print(f'Warning: {warning}', file=sys.stderr)
     return log
 
 
@@ -802,7 +830,7 @@ def main():
                 summary = archive_runtime.get_archive_summary(archive_dir, log_file)
                 archive_runtime.display_archive_summary(summary)
             elif args.archive == 'browse':
-                files = archive_runtime.browse_archive(archive_dir, limit=50)
+                files = archive_runtime.browse_archive(archive_dir, limit=50, log_file=log_file)
                 archive_runtime.display_archive_files(files)
             elif args.archive == 'manage':
                 archive_runtime.interactive_archive_cleanup(archive_dir, log_file)

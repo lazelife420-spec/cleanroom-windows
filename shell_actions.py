@@ -2,10 +2,11 @@
 """Shell-invoked archive actions (Explorer context menus, CLI flags)."""
 from __future__ import annotations
 
-import json
 import shutil
 from datetime import datetime
 from pathlib import Path
+
+import cleanup_log_io
 
 
 def _load_config(config_path=None):
@@ -76,22 +77,7 @@ def archive_path(path, config_path=None, reason='shell-archive'):
         'size': size,
         'when': datetime.now().isoformat(timespec='seconds'),
     }
-    try:
-        import archive_custody as ac
-        ac.append_log_entries(_log_path(cfg), [entry])
-    except Exception:
-        log_path = _log_path(cfg)
-        actions = []
-        if log_path.is_file():
-            try:
-                actions = json.loads(log_path.read_text(encoding='utf-8'))
-            except Exception:
-                actions = []
-        if not isinstance(actions, list):
-            actions = []
-        actions.append(entry)
-        log_path.parent.mkdir(parents=True, exist_ok=True)
-        log_path.write_text(json.dumps(actions, indent=2), encoding='utf-8')
+    cleanup_log_io.append_entries(_log_path(cfg), [entry])
     return True, f'Archived to {dest}'
 
 

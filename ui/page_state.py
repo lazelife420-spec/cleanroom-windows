@@ -177,7 +177,7 @@ def home_page_state(
             RESULTS_READY,
             'Custody review needed',
             f'{custody_missing} archived artifact(s) missing on disk.',
-            f'{custody_missing} custody gap(s) — review Activity.',
+            f'{custody_missing} custody gap(s) — review Proof Ledger.',
         )
     return (
         IDLE_READY,

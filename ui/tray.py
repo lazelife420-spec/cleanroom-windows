@@ -147,12 +147,13 @@ class TrayController:
 
     MENU_LABELS = (
         'Open Cleanroom',
-        'Run Scan',
+        'Scan',
         'Stop Scan',
         'Preview Latest Receipt',
         'Open Latest Receipt',
-        'Open Proof Pack',
+        'Open Restore',
         'Open Archive Folder',
+        'Open Proof Pack',
         'Tools',
         'Explorer Context Menus',
         'Registry Snapshot',
@@ -161,7 +162,6 @@ class TrayController:
         'Window',
         'Hide to tray',
         'Show',
-        'Restore',
         'Quit Cleanroom',
     )
 
@@ -504,7 +504,7 @@ class TrayController:
         return bool(getattr(self._app, '_cleaner_loading', False))
 
     def _run_scan_label(self, _item=None) -> str:
-        return 'Scanning…' if self._scan_running() else 'Run Scan'
+        return 'Scanning…' if self._scan_running() else 'Scan'
 
     def _run_scan_enabled(self, _item) -> bool:
         return not self._scan_running()
@@ -528,8 +528,9 @@ class TrayController:
                  visible=self._stop_scan_visible, enabled=self._stop_scan_enabled),
             item('Preview Latest Receipt', self._on_preview_receipt),
             item('Open Latest Receipt', self._on_latest_receipt),
-            item('Open Proof Pack', self._on_proof_pack),
+            item('Open Restore', self._on_restore_tab),
             item('Open Archive Folder', self._on_archive_folder),
+            item('Open Proof Pack', self._on_proof_pack),
             Menu.SEPARATOR,
             item('Tools', Menu(
                 item('Explorer Context Menus', self._on_explorer_menus),
@@ -540,7 +541,6 @@ class TrayController:
             item('Window', Menu(
                 item('Hide to tray', self._on_hide),
                 item('Show', self._on_show),
-                item('Restore', self._on_restore_tab),
             )),
             Menu.SEPARATOR,
             item('Quit Cleanroom', self._on_quit),

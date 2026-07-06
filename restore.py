@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import shutil
+import sys
 from datetime import datetime
 
 try:
@@ -118,24 +119,30 @@ def main():
 
     if args.apply:
         # Optionally append a restore record to the log
-            try:
-                now = datetime.now().isoformat()
-                restore_entries = [{"action": "restore", "src": r["src"], "dest": r["dest"], "ok": r["ok"], "msg": r["msg"], "time": now} for r in results]
-                # read-modify-write using utf-8-sig as well
-                with open(args.log, "r+", encoding="utf-8-sig") as f:
-                    data = json.load(f)
-                    if isinstance(data, list):
-                        data.extend(restore_entries)
-                        f.seek(0)
-                        json.dump(data, f, indent=2)
-                        f.truncate()
-                    elif isinstance(data, dict) and "actions" in data:
-                        data["actions"].extend(restore_entries)
-                        f.seek(0)
-                        json.dump(data, f, indent=2)
-                        f.truncate()
-            except Exception:
-                pass
+        try:
+            now = datetime.now().isoformat()
+            restore_entries = [{"action": "restore", "src": r["src"], "dest": r["dest"], "ok": r["ok"], "msg": r["msg"], "time": now} for r in results]
+            # Read with utf-8-sig (tolerates a BOM if one is present) and
+            # raw_decode (tolerates trailing text after the JSON value, same
+            # as load_log() above), but write back with plain utf-8 via a
+            # separate file handle. Reusing an utf-8-sig-encoded handle for
+            # the write would prepend a BOM, which main.py's plain-utf-8 log
+            # reader can't parse -- it would then silently treat the whole
+            # log as empty on the next apply/scan.
+            with open(args.log, "r", encoding="utf-8-sig") as f:
+                content = f.read()
+            data, _ = json.JSONDecoder().raw_decode(content)
+            if isinstance(data, list):
+                data.extend(restore_entries)
+            elif isinstance(data, dict) and "actions" in data:
+                data["actions"].extend(restore_entries)
+            else:
+                data = None
+            if data is not None:
+                with open(args.log, "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=2)
+        except Exception as e:
+            print(f"Warning: failed to append restore record(s) to log: {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ def _palette(**kw) -> dict:
         'border': kw.get('border', '#39414e'),
         'on_accent': kw.get('on_accent', '#ffffff'),
         'danger': kw.get('danger', '#ef4444'),
+        'danger_dark': kw.get('danger_dark', kw.get('danger', '#b91c1c')),
     }
 
 
@@ -204,7 +205,7 @@ class CleanroomModal:
                    danger: bool = False):
         fg = self.colors['danger'] if danger else (
             self.colors['accent'] if primary else self.colors['head'])
-        hover = self.colors['accent_soft'] if not danger else '#7f1d1d'
+        hover = self.colors['accent_soft'] if not danger else self.colors['danger_dark']
         text = self.colors['on_accent'] if primary or danger else self.colors['text']
         btn = ctk_theme.button(
             self.footer, label, command,

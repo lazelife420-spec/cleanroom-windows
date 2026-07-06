@@ -51,6 +51,7 @@ from ui.proof_dashboard import (
     collapsible_section,
     guided_action_card,
     hero_state_panel,
+    page_header,
     recent_proof_tile,
     set_workflow_step_index,
     settings_card,
@@ -201,19 +202,20 @@ def _resource_path(name):
 PALETTES = {
     'dark': {
         'LABEL': 'Dark',
-        'BG': '#1E232B', 'SIDEBAR_BG': '#171C23', 'CARD_BG': '#262C36',
-        'ACCENT': '#3B82F6', 'ACCENT_DARK': '#2563EB', 'ACCENT_SOFT': '#1E3A5F',
-        'PROOF': '#22C55E', 'PROOF_DARK': '#16A34A', 'PROOF_SOFT': '#143D26',
+        'BG': '#0B0F14', 'SIDEBAR_BG': '#07111F', 'CARD_BG': '#101923',
+        'ACCENT': '#00D1B2', 'ACCENT_DARK': '#00B89C', 'ACCENT_SOFT': '#14343C',
+        'PROOF': '#00D1B2', 'PROOF_DARK': '#00B89C', 'PROOF_SOFT': '#10312F',
         'ON_ACCENT': '#FFFFFF',
-        'TEXT': '#E5E7EB', 'MUTED': '#9AA4B2', 'BORDER': '#39414E',
-        'ROW_ALT': '#2B323D', 'HEAD_BG': '#323A46', 'STATUS_BG': '#171C23',
-        'RING_BG': '#39414E', 'PREVIEW_BG': '#1A1F26', 'PLACEHOLDER': '#6B7480',
-        'TOOLTIP_BG': '#3A4250', 'TOOLTIP_FG': '#E5E7EB',
-        'SEVERITY': {'high': '#F87171', 'medium': '#FBBF24', 'low': '#60A5FA', 'info': '#9AA4B2'},
-        'REASONS': {'large-file': '#FBBF24', 'installer/archive': '#60A5FA',
-                    'partial-download': '#C4B5FD', 'zero-byte': '#9AA4B2',
-                    'uninstall-leftover': '#F87171', 'registry-leftover': '#F87171',
-                    'broken-registry': '#FB923C'},
+        'DANGER': '#E5484D', 'DANGER_DARK': '#C7373C',
+        'TEXT': '#F4F7F8', 'MUTED': '#91A0AF', 'BORDER': '#263746',
+        'ROW_ALT': '#1C232B', 'HEAD_BG': '#1C232B', 'STATUS_BG': '#07111F',
+        'RING_BG': '#263746', 'PREVIEW_BG': '#0E151D', 'PLACEHOLDER': '#667482',
+        'TOOLTIP_BG': '#1C232B', 'TOOLTIP_FG': '#F4F7F8',
+        'SEVERITY': {'high': '#E5484D', 'medium': '#D6A84F', 'low': '#00D1B2', 'info': '#91A0AF'},
+        'REASONS': {'large-file': '#D6A84F', 'installer/archive': '#00D1B2',
+                    'partial-download': '#6AC8F3', 'zero-byte': '#91A0AF',
+                    'uninstall-leftover': '#E5484D', 'registry-leftover': '#E5484D',
+                    'broken-registry': '#D6A84F'},
     },
     'light': {
         'LABEL': 'Light',
@@ -221,6 +223,7 @@ PALETTES = {
         'ACCENT': '#2563EB', 'ACCENT_DARK': '#1D4ED8', 'ACCENT_SOFT': '#E8F0FE',
         'PROOF': '#16A34A', 'PROOF_DARK': '#15803D', 'PROOF_SOFT': '#DCFCE7',
         'ON_ACCENT': '#FFFFFF',
+        'DANGER': '#D62828', 'DANGER_DARK': '#B71C1C',
         'TEXT': '#1F2937', 'MUTED': '#6B7280', 'BORDER': '#D9E2EC',
         'ROW_ALT': '#F4F8FE', 'HEAD_BG': '#E4E9F3', 'STATUS_BG': '#E4E9F3',
         'RING_BG': '#E5EAF3', 'PREVIEW_BG': '#FAFBFD', 'PLACEHOLDER': '#8A8A8A',
@@ -237,6 +240,7 @@ PALETTES = {
         'ACCENT': '#00E5FF', 'ACCENT_DARK': '#00B8D4', 'ACCENT_SOFT': '#003A44',
         'PROOF': '#34D399', 'PROOF_DARK': '#10B981', 'PROOF_SOFT': '#064E3B',
         'ON_ACCENT': '#00222A',
+        'DANGER': '#FF5370', 'DANGER_DARK': '#E63958',
         'TEXT': '#D7E0E8', 'MUTED': '#7A8794', 'BORDER': '#1F2933',
         'ROW_ALT': '#11161C', 'HEAD_BG': '#161D24', 'STATUS_BG': '#050709',
         'RING_BG': '#1F2933', 'PREVIEW_BG': '#05080B', 'PLACEHOLDER': '#5A6671',
@@ -253,6 +257,7 @@ PALETTES = {
         'ACCENT': '#88C0D0', 'ACCENT_DARK': '#81A1C1', 'ACCENT_SOFT': '#434C5E',
         'PROOF': '#A3BE8C', 'PROOF_DARK': '#8FBCBB', 'PROOF_SOFT': '#3B4252',
         'ON_ACCENT': '#2E3440',
+        'DANGER': '#BF616A', 'DANGER_DARK': '#A54952',
         'TEXT': '#ECEFF4', 'MUTED': '#A0AABE', 'BORDER': '#4C566A',
         'ROW_ALT': '#404859', 'HEAD_BG': '#434C5E', 'STATUS_BG': '#272C36',
         'RING_BG': '#4C566A', 'PREVIEW_BG': '#2B303B', 'PLACEHOLDER': '#7B86A0',
@@ -269,6 +274,7 @@ PALETTES = {
         'ACCENT': '#22C55E', 'ACCENT_DARK': '#16A34A', 'ACCENT_SOFT': '#143D26',
         'PROOF': '#22C55E', 'PROOF_DARK': '#16A34A', 'PROOF_SOFT': '#143D26',
         'ON_ACCENT': '#06270F',
+        'DANGER': '#F87171', 'DANGER_DARK': '#EF4444',
         'TEXT': '#E7ECEF', 'MUTED': '#94A1AB', 'BORDER': '#3A434B',
         'ROW_ALT': '#2C333A', 'HEAD_BG': '#333B43', 'STATUS_BG': '#181C20',
         'RING_BG': '#3A434B', 'PREVIEW_BG': '#1A1F23', 'PLACEHOLDER': '#65737E',
@@ -285,6 +291,7 @@ PALETTES = {
         'ACCENT': '#FF2ED1', 'ACCENT_DARK': '#D612AC', 'ACCENT_SOFT': '#3A1052',
         'PROOF': '#39FF14', 'PROOF_DARK': '#22C55E', 'PROOF_SOFT': '#1A3D1A',
         'ON_ACCENT': '#2A0030',
+        'DANGER': '#FF5577', 'DANGER_DARK': '#E5395F',
         'TEXT': '#F2E9FF', 'MUTED': '#A88FC9', 'BORDER': '#43245F',
         'ROW_ALT': '#2A1540', 'HEAD_BG': '#321A4A', 'STATUS_BG': '#110718',
         'RING_BG': '#43245F', 'PREVIEW_BG': '#130A1D', 'PLACEHOLDER': '#7E66A0',
@@ -300,7 +307,7 @@ PALETTES = {
 THEME_ORDER = ['dark', 'light', 'emerald', 'midnight', 'nord', 'cyberpunk']
 THEME_KEYS = ('BG', 'SIDEBAR_BG', 'CARD_BG', 'ACCENT', 'ACCENT_DARK', 'ACCENT_SOFT',
               'PROOF', 'PROOF_DARK', 'PROOF_SOFT',
-              'ON_ACCENT', 'TEXT', 'MUTED', 'BORDER', 'ROW_ALT', 'HEAD_BG', 'STATUS_BG',
+              'ON_ACCENT', 'DANGER', 'DANGER_DARK', 'TEXT', 'MUTED', 'BORDER', 'ROW_ALT', 'HEAD_BG', 'STATUS_BG',
               'RING_BG', 'PREVIEW_BG', 'PLACEHOLDER', 'TOOLTIP_BG', 'TOOLTIP_FG')
 
 UI_PREFS_PATH = brand.user_data_dir() / 'ui_prefs.json'
@@ -326,6 +333,7 @@ def save_ui_prefs(prefs):
 # Module-level color names; set by apply_palette() before widgets are built.
 BG = SIDEBAR_BG = CARD_BG = ACCENT = ACCENT_DARK = ACCENT_SOFT = ON_ACCENT = ''
 PROOF = PROOF_DARK = PROOF_SOFT = ''
+DANGER = DANGER_DARK = ''
 TEXT = MUTED = BORDER = ROW_ALT = HEAD_BG = STATUS_BG = ''
 RING_BG = PREVIEW_BG = PLACEHOLDER = TOOLTIP_BG = TOOLTIP_FG = ''
 SEVERITY_COLORS = {}
@@ -357,18 +365,51 @@ ACTIVITY_EVENT_LABELS = {
     'restore': 'Restored',
 }
 
-CLEANUP_REASON_GROUPS = (
-    ('Installers & archives', frozenset({
-        'installer/archive', 'installer', 'old-installer', 'duplicate', 'partial-download',
-    })),
-    ('Zero-byte files', frozenset({'zero-byte'})),
-    ('Large files', frozenset({'large-file'})),
-    ('Other', None),
+GROUP_INSTALLERS = 'Installers & archives'
+GROUP_ZERO_BYTE = 'Zero-byte files'
+GROUP_LARGE_FILE = 'Large files'
+GROUP_UNINSTALL_REGISTRY = 'Uninstall & registry leftovers'
+GROUP_OTHER = 'Other'
+
+# Single source of truth for every known scan/cleanup reason code: its display
+# label, its short "why" hint, and which Cleaner-tree group it belongs to.
+# Keeping these together in one table avoids independently maintained
+# label/hint/group tables silently drifting out of sync with each other.
+CLEANUP_REASON_META = {
+    'installer/archive': {
+        'label': 'Installer or archive', 'group': GROUP_INSTALLERS,
+        'hint': 'Old installer or archive — review before archiving.'},
+    'installer': {'label': 'Installer', 'group': GROUP_INSTALLERS, 'hint': None},
+    'old-installer': {'label': 'Old installer', 'group': GROUP_INSTALLERS, 'hint': None},
+    'duplicate': {'label': 'Duplicate file', 'group': GROUP_INSTALLERS, 'hint': None},
+    'partial-download': {
+        'label': 'Partial download', 'group': GROUP_INSTALLERS,
+        'hint': 'Abandoned partial download — typically safe to archive.'},
+    'zero-byte': {
+        'label': 'Zero-byte file', 'group': GROUP_ZERO_BYTE,
+        'hint': 'Empty file past age threshold — usually safe to archive.'},
+    'large-file': {
+        'label': 'Large file', 'group': GROUP_LARGE_FILE,
+        'hint': 'Large file — review carefully; highest reclaim per item.'},
+    'uninstall-leftover': {
+        'label': 'Uninstall leftover', 'group': GROUP_UNINSTALL_REGISTRY,
+        'hint': 'Leftover from an uninstalled program — usually safe to archive.'},
+    'registry-leftover': {
+        'label': 'Registry leftover', 'group': GROUP_UNINSTALL_REGISTRY,
+        'hint': 'Registry-linked leftover from an uninstalled program — review before archiving.'},
+    'broken-registry': {
+        'label': 'Broken registry entry', 'group': GROUP_UNINSTALL_REGISTRY,
+        'hint': 'Registry entry points at a file that no longer exists — safe to archive.'},
+}
+
+# Display order for the Cleaner tree's grouped rows.
+CLEANUP_REASON_GROUP_ORDER = (
+    GROUP_INSTALLERS, GROUP_ZERO_BYTE, GROUP_LARGE_FILE, GROUP_UNINSTALL_REGISTRY, GROUP_OTHER,
 )
 
 
 class StartupManagerGUI(ctk.CTk):
-    """Cleanroom GUI: Review, Activity, Startup, Cleaner, Uninstaller, Restore."""
+    """Cleanroom GUI: Home, Cleaner, Archive, Restore, Proof Ledger, Startup, Uninstaller."""
 
     def __init__(self, config_path=None, restore_log_path=None, initial_tab=None):
         ctk_theme.sync_appearance(CURRENT_THEME)
@@ -466,7 +507,7 @@ class StartupManagerGUI(ctk.CTk):
         if animations_disabled():
             self._finish_launch_sequence()
             return
-        self._launch_logo = self._load_logo_ctk(96)
+        self._launch_logo = self._load_logo_ctk(220, path=brand.LOGO_PATH)
         run_launch_splash(
             self,
             title=brand.APP_DISPLAY,
@@ -496,7 +537,7 @@ class StartupManagerGUI(ctk.CTk):
                 pass
         else:
             default_map = {
-                'Home': 0, 'Activity': 1, 'Startup': 2, 'Cleaner': 3,
+                'Home': 0, 'Activity': 1, 'Proof Ledger': 1, 'Startup': 2, 'Cleaner': 3,
                 'Archive': 6, 'Settings': 7,
             }
             label = load_ui_prefs().get('default_tab', 'Home')
@@ -721,7 +762,7 @@ class StartupManagerGUI(ctk.CTk):
         if hasattr(self, 'scan_btn'):
             self.scan_btn.configure(
                 state='disabled' if scanning else 'normal',
-                text='Scanning…' if scanning else 'Scan Now',
+                text='Scanning…' if scanning else ctk_theme.LABEL_SCAN,
             )
         if hasattr(self, 'stop_scan_btn'):
             if scanning:
@@ -869,7 +910,7 @@ class StartupManagerGUI(ctk.CTk):
                 text='Open Archive', command=lambda: self._navigate_to_tab(6))
         else:
             self.dashboard_primary_btn.configure(
-                text='Scan Now', command=self.refresh_cleanup)
+                text=ctk_theme.LABEL_SCAN, command=self.refresh_cleanup)
             self.dashboard_preview_btn.configure(state='disabled')
             self.dashboard_archive_btn.configure(state='disabled')
             self.dashboard_secondary_btn.configure(
@@ -1186,17 +1227,27 @@ class StartupManagerGUI(ctk.CTk):
             self._archive_subheader.configure(wraplength=max(320, w - 180))
         if hasattr(self, '_uninst_quiet_cb'):
             compact_uninst = w < 980
-            if compact_uninst:
+            show_force = w >= 920
+            layout_state = (compact_uninst, show_force)
+            if getattr(self, '_uninst_layout_state', None) != layout_state:
+                self._uninst_layout_state = layout_state
                 self._uninst_quiet_cb.pack_forget()
+                if not compact_uninst:
+                    self._uninst_quiet_cb.pack(side='left', padx=6)
+                # side='right' packs the first-inserted widget rightmost, so to get
+                # the visual left-to-right result Uninstall / Scan Leftovers /
+                # Force Remove, pack Force Remove first, then Scan Leftovers,
+                # then Uninstall last -- always re-forgetting first so this stays
+                # deterministic. Only runs when the width bucket actually
+                # changes since this fires on every resize tick.
+                self.uninst_uninstall_btn.pack_forget()
                 self.uninst_leftover_btn.pack_forget()
-            else:
-                self._uninst_quiet_cb.pack(side='left', padx=6)
-                self.uninst_leftover_btn.pack(side='right')
-            if w < 920:
                 self.uninst_force_btn.pack_forget()
-            else:
-                self.uninst_force_btn.pack(side='right', padx=6)
-            self.uninst_uninstall_btn.pack(side='right', padx=6)
+                if show_force:
+                    self.uninst_force_btn.pack(side='right', padx=6)
+                if not compact_uninst:
+                    self.uninst_leftover_btn.pack(side='right', padx=6)
+                self.uninst_uninstall_btn.pack(side='right')
         if hasattr(self, '_activity_top') and hasattr(self, 'act_refresh_btn'):
             try:
                 scale = float(self.tk.call('tk', 'scaling'))
@@ -1257,10 +1308,17 @@ class StartupManagerGUI(ctk.CTk):
         s.map('Primary.TButton',
               background=[('active', PROOF_DARK), ('disabled', PROOF_SOFT)],
               foreground=[('disabled', MUTED)])
+        s.configure('Danger.TButton', font=('Segoe UI', 10, 'bold'), padding=(10, 6),
+                    background=CARD_BG, foreground=DANGER, bordercolor=DANGER)
+        s.map('Danger.TButton',
+              background=[('active', DANGER), ('disabled', CARD_BG)],
+              foreground=[('active', ON_ACCENT), ('disabled', MUTED)])
         s.configure('Header.TLabel', font=('Segoe UI', 15, 'bold'), background=BG)
         s.configure('SubHeader.TLabel', font=('Segoe UI', 10), background=BG, foreground=MUTED)
         s.configure('Info.TLabel', font=('Segoe UI', 10), background=BG)
         s.configure('CardInfo.TLabel', font=('Segoe UI', 10), background=CARD_BG)
+        s.configure('CardHeader.TLabel', font=('Segoe UI', 15, 'bold'), background=CARD_BG)
+        s.configure('CardSubHeader.TLabel', font=('Segoe UI', 10), background=CARD_BG, foreground=MUTED)
         s.configure('Detail.TLabelframe', background=CARD_BG, bordercolor=BORDER, borderwidth=0)
         s.configure('Detail.TLabelframe.Label', font=('Segoe UI', 10, 'bold'),
                     background=CARD_BG, foreground=TEXT)
@@ -1330,7 +1388,7 @@ class StartupManagerGUI(ctk.CTk):
         self.archive_tab = ttk.Frame(self.tab_control, style='Content.TFrame')
         self.settings_tab = ttk.Frame(self.tab_control, style='Content.TFrame')
         self.tab_control.add(self.optimizer_tab, text='  🏠 Home  ')
-        self.tab_control.add(self.activity_tab, text='  📋 Activity  ')
+        self.tab_control.add(self.activity_tab, text='  📋 Proof Ledger  ')
         self.tab_control.add(self.startup_tab, text='  🚀 Startup  ')
         self.tab_control.add(self.cleanup_tab, text='  🧹 Cleaner  ')
         self.tab_control.add(self.uninstall_tab, text='  🗑 Uninstaller  ')
@@ -1353,44 +1411,46 @@ class StartupManagerGUI(ctk.CTk):
         self._update_context_panel()
         self.after(50, self._update_responsive_layout)
 
-    def _load_logo(self, px=36):
+    def _load_logo(self, px=36, path=None):
         """Load app icon scaled to roughly px pixels; None if unavailable."""
         try:
-            path = None
-            for name in ('cleanroom-icon.png', 'icon.png'):
-                candidate = _resource_path(name)
-                if candidate.exists():
-                    path = candidate
-                    break
-            if path is None and brand.ICON_PNG_PATH.exists():
-                path = brand.ICON_PNG_PATH
-            if path is None:
+            asset_path = Path(path) if path else None
+            if asset_path is None and brand.ICON_PNG_PATH.exists():
+                asset_path = brand.ICON_PNG_PATH
+            if asset_path is None:
+                for name in ('cleanroom-icon.png', 'icon.png'):
+                    candidate = _resource_path(name)
+                    if candidate.exists():
+                        asset_path = candidate
+                        break
+            if asset_path is None:
                 return None
             if PILImage:
-                with PILImage.open(path) as img:
+                with PILImage.open(asset_path) as img:
                     img = img.convert('RGBA')
                     img.thumbnail((px, px), PILImage.LANCZOS)
                     return PILImageTk.PhotoImage(img, master=self)
-            photo = tk.PhotoImage(file=str(path), master=self)
+            photo = tk.PhotoImage(file=str(asset_path), master=self)
             factor = max(1, photo.width() // px)
             return photo.subsample(factor, factor)
         except Exception:
             return None
 
-    def _load_logo_ctk(self, px=96):
+    def _load_logo_ctk(self, px=96, path=None):
         """CTkImage for CustomTkinter widgets — avoids CTkImage/PIL warnings."""
         try:
-            path = None
-            for name in ('cleanroom-icon.png', 'icon.png'):
-                candidate = _resource_path(name)
-                if candidate.exists():
-                    path = candidate
-                    break
-            if path is None and brand.ICON_PNG_PATH.exists():
-                path = brand.ICON_PNG_PATH
-            if path is None or not PILImage:
+            asset_path = Path(path) if path else None
+            if asset_path is None and brand.ICON_PNG_PATH.exists():
+                asset_path = brand.ICON_PNG_PATH
+            if asset_path is None:
+                for name in ('cleanroom-icon.png', 'icon.png'):
+                    candidate = _resource_path(name)
+                    if candidate.exists():
+                        asset_path = candidate
+                        break
+            if asset_path is None or not PILImage:
                 return None
-            with PILImage.open(path) as img:
+            with PILImage.open(asset_path) as img:
                 img = img.convert('RGBA')
                 img.thumbnail((px, px), PILImage.LANCZOS)
                 w, h = img.size
@@ -1414,7 +1474,7 @@ class StartupManagerGUI(ctk.CTk):
         return dict(
             bg=BG, card=CARD_BG, head=HEAD_BG, accent=ACCENT,
             accent_soft=ACCENT_SOFT, text=TEXT, muted=MUTED,
-            border=BORDER, on_accent=ON_ACCENT, danger='#ef4444',
+            border=BORDER, on_accent=ON_ACCENT, danger=DANGER, danger_dark=DANGER_DARK,
         )
 
     def _show_row_popover(self, x, y, items, *, title: str = ''):
@@ -1597,8 +1657,8 @@ class StartupManagerGUI(ctk.CTk):
         ctx = (ctk_theme.TAB_CONTEXT[tab_idx] if tab_idx < len(ctk_theme.TAB_CONTEXT)
                else ctk_theme.TAB_CONTEXT[0])
         page_titles = (
-            'Home', 'Proof Ledger', 'Startup Manager', 'Cleaner',
-            'Uninstaller', 'Restore', 'Archive Custody', 'Control Room',
+            'Home', ctk_theme.LABEL_PROOF_LEDGER, 'Startup Manager', 'Cleaner',
+            'Uninstaller', 'Restore', 'Archive', 'Control Room',
         )
         page_title = page_titles[tab_idx] if tab_idx < len(page_titles) else ctx['title']
         subtitle = ctx['description']
@@ -1625,10 +1685,11 @@ class StartupManagerGUI(ctk.CTk):
                 nxt = 'Wait for scan to finish before previewing or archiving.'
             elif count == 0 and getattr(self, '_scan_session_done', False):
                 subtitle = 'Scan complete — no candidates found'
-                nxt = 'Try Settings → Relaxed scan, then Scan Now.'
+                nxt = 'Try Settings → Relaxed scan, then Scan again.'
             elif count == 0:
                 subtitle = 'Ready to scan'
-                nxt = 'Run Scan Now to review configured folders.'
+                nxt = ('Scan checks your configured folders for old installers, temp files, '
+                       'and large reclaimable items — see Settings for the exact list.')
             else:
                 subtitle = f'{count} candidates · {checked} checked'
                 nxt = f'{checked} item(s) ready — Preview Receipt, then Archive & Clean.'
@@ -1772,7 +1833,7 @@ class StartupManagerGUI(ctk.CTk):
             n = len(self.restore_tree.get_children()) if hasattr(self, 'restore_tree') else 0
             status = f'{n} restorable entries' if n else 'Roll back archived files safely'
         elif tab_idx == 6:
-            title = 'Archive Custody'
+            title = 'Archive'
             stats = getattr(self, '_archive_stats', {}) or {}
             total = stats.get('total', 0)
             sel = len(self.archive_tree.selection()) if hasattr(self, 'archive_tree') else 0
@@ -1869,6 +1930,7 @@ class StartupManagerGUI(ctk.CTk):
             (0, 'Home', 'Proof home — custody status and next archive-first action.'),
             (3, 'Cleaner', 'Scan folders and archive reviewed files to custody.'),
             (6, 'Archive', 'Archive custody — browse, delete, reclaim disk space.'),
+            (5, 'Restore', 'Restore archived files from the cleanup log.'),
             (1, 'Proof Ledger', 'Every action has a receipt — verify custody and restore.'),
         ):
             btn = sidebar_nav_button(
@@ -1885,7 +1947,6 @@ class StartupManagerGUI(ctk.CTk):
         for idx, label, tip in (
             (2, 'Startup', 'Startup programs — filter by source, enable or disable.'),
             (4, 'Uninstaller', 'Uninstall programs and archive leftovers.'),
-            (5, 'Restore', 'Restore archived files from the cleanup log.'),
         ):
             btn = sidebar_nav_button(
                 sys_body, label, lambda i=idx: self._navigate_to_tab(i), **nav_kw)
@@ -1938,7 +1999,7 @@ class StartupManagerGUI(ctk.CTk):
     def _sync_sidebar_sections(self, tab_idx: int):
         """Expand System when a system tab is active."""
         try:
-            if tab_idx in (2, 4, 5) and hasattr(self, '_sidebar_sys_body'):
+            if tab_idx in (2, 4) and hasattr(self, '_sidebar_sys_body'):
                 if not self._sidebar_sys_body.winfo_ismapped() and self._sidebar_sys_toggle:
                     self._sidebar_sys_toggle.invoke()
         except Exception:
@@ -2060,6 +2121,7 @@ class StartupManagerGUI(ctk.CTk):
             subtitle_wrap=480,
             byline=brand.APP_PUBLIC_BYLINE,
             muted=MUTED,
+            art_photo=self._load_photo_art(brand.ICON_PNG_PATH, max_size=(72, 72)),
         )
         hero = hero_parts['frame']
         hero.grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
@@ -2067,18 +2129,18 @@ class StartupManagerGUI(ctk.CTk):
         self.dashboard_msg_lbl = hero_parts['subtitle_lbl']
         cta_row = hero_parts['action_row']
         self.dashboard_primary_btn = ttk.Button(
-            cta_row, text='Scan Now', style='Primary.TButton', command=self.refresh_cleanup)
+            cta_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton', command=self.refresh_cleanup)
         self.dashboard_primary_btn.pack(side='left', ipadx=10, ipady=2)
         self.dashboard_preview_btn = ttk.Button(
-            cta_row, text='Preview Receipt', style='Action.TButton',
+            cta_row, text=ctk_theme.LABEL_PREVIEW_RECEIPT, style='Action.TButton',
             command=self.preview_cleanup_receipt, state='disabled')
         self.dashboard_preview_btn.pack(side='left', padx=(8, 0))
         self.dashboard_archive_btn = ttk.Button(
-            cta_row, text='Archive & Clean', style='Action.TButton',
+            cta_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton',
             command=self.apply_cleanup, state='disabled')
         self.dashboard_archive_btn.pack(side='left', padx=(8, 0))
         self.dashboard_secondary_btn = ttk.Button(
-            cta_row, text='Proof Ledger', style='Action.TButton',
+            cta_row, text=ctk_theme.LABEL_PROOF_LEDGER, style='Action.TButton',
             command=lambda: self._navigate_to_tab(1))
         self.dashboard_secondary_btn.pack(side='left', padx=(8, 0))
         self._add_tooltip(self.dashboard_primary_btn, 'Scan configured folders for cleanup candidates.')
@@ -2202,8 +2264,9 @@ class StartupManagerGUI(ctk.CTk):
         self._home_rec_empty = self._build_workspace_empty_panel(
             rec_body,
             'No recommendations yet.',
-            'Run Scan to review configured folders.\nCleanroom surfaces archive-first guidance with receipts.',
-            'Scan Now',
+            'Scan Downloads, Desktop, Documents, and Temp to surface reclaimable files.\n'
+            'Cleanroom shows archive-first guidance with receipts for every action.',
+            ctk_theme.LABEL_SCAN,
             self.refresh_cleanup,
         )
         self._home_rec_empty_panel = self._home_rec_empty
@@ -2220,14 +2283,13 @@ class StartupManagerGUI(ctk.CTk):
         self.activity_tab.grid_rowconfigure(2, weight=1)
         self.activity_tab.grid_columnconfigure(0, weight=1)
 
-        head = ctk_theme.frame(self.activity_tab, CARD_BG, corner_radius=10)
-        head.grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
-        head_inner = ttk.Frame(head, style='Card.TFrame')
-        head_inner.pack(fill='x', padx=12, pady=8)
-        title_row = ttk.Frame(head_inner, style='Card.TFrame')
-        title_row.pack(fill='x')
-        ttk.Label(title_row, text='Proof Ledger', font=('Segoe UI', 15, 'bold'),
-                  background=CARD_BG).pack(side='left')
+        hdr = page_header(
+            self.activity_tab, title='Proof Ledger',
+            subtitle='Every Cleanroom action, receipt, and custody check in one place.',
+            card_bg=CARD_BG, subtitle_wrap=360,
+        )
+        hdr['frame'].grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
+        title_row = hdr['title_row']
         self.trust_band_lbl = tk.Label(title_row, text='—', bg=CARD_BG, fg=PROOF,
                                        font=('Segoe UI', 11, 'bold'))
         self.trust_band_lbl.pack(side='left', padx=(12, 0))
@@ -2304,7 +2366,7 @@ class StartupManagerGUI(ctk.CTk):
         self.activity_tree.tag_configure('missing', foreground=MUTED)
         self.activity_empty = self._make_empty_hint(
             self.activity_tree, 'No Cleanroom actions logged yet.\n'
-                                'Run a cleanup — every move will appear here with proof status.')
+                                'Scan and Archive & Clean from the Cleaner tab to see actions here.')
         self._activity_feed = []
         self._activity_split_mode = None
 
@@ -2326,7 +2388,7 @@ class StartupManagerGUI(ctk.CTk):
                     self._act_detail_src, self._act_detail_dest, self._act_detail_hint):
             lbl.pack(anchor='w', pady=(0, 6))
 
-        ttk.Label(act_detail, text='Quick actions', font=('Segoe UI', 10, 'bold'),
+        ttk.Label(act_detail, text='Primary actions', font=('Segoe UI', 10, 'bold'),
                   background=CARD_BG).pack(anchor='w', pady=(4, 6))
         act_btns = ttk.Frame(act_detail, style='Card.TFrame')
         act_btns.pack(fill='x', pady=(8, 0))
@@ -2362,7 +2424,8 @@ class StartupManagerGUI(ctk.CTk):
         self._activity_empty_panel = self._build_workspace_empty_panel(
             self._activity_container,
             'No Cleanroom actions yet',
-            'Run a cleanup — every archive-first move appears here with proof status.',
+            'Scan and Archive & Clean from the Cleaner tab — every archive-first '
+            'action shows up here with a receipt and custody status.',
             'Open Cleaner', lambda: self._navigate_to_tab(3),
         )
         self._sync_activity_view(loading=False)
@@ -2375,28 +2438,21 @@ class StartupManagerGUI(ctk.CTk):
         self._archive_action_btns = []
         self._archive_loaded = False
 
-        def _archive_btn(parent, text, command, *, refresh=False, **pack_kw):
-            btn = ttk.Button(parent, text=text, style='Action.TButton', command=command, **pack_kw)
+        def _archive_btn(parent, text, command, *, refresh=False, style='Action.TButton', **pack_kw):
+            btn = ttk.Button(parent, text=text, style=style, command=command, **pack_kw)
             if refresh:
                 self._archive_refresh_btn = btn
             else:
                 self._archive_action_btns.append(btn)
             return btn
 
-        header = ctk_theme.frame(self.archive_tab, CARD_BG, corner_radius=10)
-        header.grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
-        header_inner = ttk.Frame(header, style='Card.TFrame')
-        header_inner.pack(fill='x', padx=12, pady=8)
-        title_row = ttk.Frame(header_inner, style='Card.TFrame')
-        title_row.pack(fill='x')
-        ttk.Label(title_row, text='Archive Custody', font=('Segoe UI', 15, 'bold'),
-                  background=CARD_BG).pack(side='left')
-        self._archive_subheader = ttk.Label(
-            title_row,
-            text='Browse custody · delete archived copies only · originals never touched.',
-            style='Info.TLabel', wraplength=640,
+        hdr = page_header(
+            self.archive_tab, title='Archive',
+            subtitle='Browse archived items, restore them, or permanently delete archived copies only.',
+            card_bg=CARD_BG, subtitle_wrap=640,
         )
-        self._archive_subheader.pack(side='left', padx=(10, 0), anchor='w')
+        hdr['frame'].grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
+        self._archive_subheader = hdr['subtitle_lbl']
 
         stats_row = ttk.Frame(self.archive_tab, style='Content.TFrame')
         stats_row.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 4))
@@ -2417,10 +2473,10 @@ class StartupManagerGUI(ctk.CTk):
         qa_primary.pack(fill='x')
         ttk.Label(qa_primary, text='Review & restore', style='CardInfo.TLabel').pack(
             side='left', padx=(0, 10))
-        ttk.Button(qa_primary, text='↩ Restore Selected', style='Primary.TButton',
+        ttk.Button(qa_primary, text=ctk_theme.LABEL_RESTORE_SELECTED, style='Primary.TButton',
                    command=self._archive_restore_selected).pack(side='left', padx=(0, 6))
         self._archive_restore_btn = qa_primary.winfo_children()[-1]
-        _archive_btn(qa_primary, 'Open Archive Folder', self.open_archive_folder).pack(
+        _archive_btn(qa_primary, ctk_theme.LABEL_OPEN_ARCHIVE, self.open_archive_folder).pack(
             side='left', padx=(0, 6))
         _archive_btn(qa_primary, 'Refresh', self.refresh_archive_browser, refresh=True).pack(
             side='left')
@@ -2440,7 +2496,8 @@ class StartupManagerGUI(ctk.CTk):
         ttk.Label(qa_delete, text='Delete from archive', style='CardInfo.TLabel').pack(
             side='left', padx=(0, 10))
         self.delete_archive_btn = _archive_btn(
-            qa_delete, 'Delete Eligible…', self.confirm_prune_selected,
+            qa_delete, ctk_theme.LABEL_DELETE_ARCHIVE, self.confirm_prune_selected,
+            style='Danger.TButton',
         )
         self.delete_archive_btn.pack(side='left', padx=(0, 6))
         self._add_tooltip(self.delete_archive_btn,
@@ -2449,7 +2506,7 @@ class StartupManagerGUI(ctk.CTk):
             ('Delete All Safe…', self.confirm_delete_all_safe),
             ('Delete Older Than…', self.confirm_delete_older_than),
         ):
-            _archive_btn(qa_delete, label, cmd).pack(side='left', padx=(0, 6))
+            _archive_btn(qa_delete, label, cmd, style='Danger.TButton').pack(side='left', padx=(0, 6))
 
         qa_secondary = ttk.Frame(qa_inner, style='Card.TFrame')
         qa_secondary.pack(fill='x', pady=(6, 0))
@@ -2494,8 +2551,9 @@ class StartupManagerGUI(ctk.CTk):
 
         self._archive_empty_panel = self._build_workspace_empty_panel(
             self._archive_body,
-            'No archive custody records',
-            'Run a cleanup — archived items will appear here with proof status.',
+            'No archived files yet',
+            'Scan and Archive & Clean from the Cleaner tab — files move here first, '
+            'and originals are never touched until you delete the archived copy.',
             'Refresh', self.refresh_archive_browser,
         )
         self._archive_loading_lbl = ttk.Label(
@@ -2537,8 +2595,8 @@ class StartupManagerGUI(ctk.CTk):
         self.archive_tree.tag_configure('oddrow', background=CARD_BG)
         self.archive_tree.tag_configure('evenrow', background=ROW_ALT)
         self.archive_empty = self._make_empty_hint(
-            self.archive_tree, 'No archive custody records yet.\n'
-                                'Run Cleaner → Archive & Clean — evidence appears here.')
+            self.archive_tree, 'No archived files yet.\n'
+                                'Scan and Archive & Clean from the Cleaner tab — files appear here in custody.')
         self._bind_selectable_table(
             self.archive_tree,
             on_select=self._on_archive_select,
@@ -2566,9 +2624,9 @@ class StartupManagerGUI(ctk.CTk):
         restore_row = ttk.Frame(restore_box, style='Card.TFrame')
         restore_row.pack(fill='x')
         for label, cmd in (
-            ('Restore Selected', self._archive_restore_selected),
+            (ctk_theme.LABEL_RESTORE_SELECTED, self._archive_restore_selected),
             ('Open Receipt', self._archive_open_receipt),
-            ('Open Archive Folder', self._archive_open_archive),
+            (ctk_theme.LABEL_OPEN_ARCHIVE, self._archive_open_archive),
             ('Open Original', self._archive_open_original),
             ('Copy paths', self._archive_copy_path),
         ):
@@ -2588,7 +2646,7 @@ class StartupManagerGUI(ctk.CTk):
         delete_row = ttk.Frame(delete_box, style='Card.TFrame')
         delete_row.pack(fill='x')
         detail_delete_btn = ttk.Button(
-            delete_row, text='Delete eligible…', style='Action.TButton',
+            delete_row, text='Delete eligible…', style='Danger.TButton',
             command=self.confirm_prune_selected,
         )
         detail_delete_btn.pack(side='left', padx=(0, 6), pady=2)
@@ -2843,9 +2901,9 @@ class StartupManagerGUI(ctk.CTk):
             lines.append('Missing items may have been pruned or moved outside Cleanroom.')
         else:
             lines.append('All logged artifacts verified present. ✓')
-        lines.extend(['', 'View the Activity tab for the full evidence ledger.'])
+        lines.extend(['', 'View the Proof Ledger tab for the full evidence ledger.'])
         answer = messagebox.askyesno('Custody Trust — Why?',
-                                     '\n'.join(lines) + '\n\nOpen Activity tab now?')
+                                     '\n'.join(lines) + '\n\nOpen Proof Ledger now?')
         if answer:
             self.tab_control.select(1)
             self.refresh_activity()
@@ -2931,11 +2989,13 @@ class StartupManagerGUI(ctk.CTk):
         return  # sparkline removed — foresight is text-only on the dashboard
 
     def _build_startup_tab(self):
-        head = ttk.Frame(self.startup_tab, style='Content.TFrame')
-        head.pack(fill='x', padx=10, pady=(10, 4))
-        ttk.Label(head, text='Startup Manager', font=('Segoe UI', 13, 'bold'),
-                  background=BG).pack(side='left')
-        self.status_lbl = ttk.Label(head, text='', style='Info.TLabel')
+        hdr = page_header(
+            self.startup_tab, title='Startup Manager',
+            subtitle='Programs that launch with Windows — startup folders, registry Run keys, and logon tasks.',
+            card_bg=CARD_BG,
+        )
+        hdr['frame'].pack(fill='x', padx=10, pady=(10, 4))
+        self.status_lbl = ttk.Label(hdr['title_row'], text='', style='CardInfo.TLabel')
         self.status_lbl.pack(side='right')
 
         stats_row = ttk.Frame(self.startup_tab, style='Content.TFrame')
@@ -3131,16 +3191,16 @@ class StartupManagerGUI(ctk.CTk):
         self.cleanup_msg_hero = hero_parts['subtitle_lbl']
         cta_row = hero_parts['action_row']
         self.scan_btn = ttk.Button(
-            cta_row, text='Scan Now', style='Primary.TButton', command=self.refresh_cleanup)
+            cta_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton', command=self.refresh_cleanup)
         self.scan_btn.pack(side='left', ipadx=8, ipady=2)
         self.stop_scan_btn = ttk.Button(
             cta_row, text='Stop Scan', style='Action.TButton', command=self.stop_scan)
         self.cleaner_preview_btn = ttk.Button(
-            cta_row, text='Preview Receipt', style='Action.TButton',
+            cta_row, text=ctk_theme.LABEL_PREVIEW_RECEIPT, style='Action.TButton',
             command=self.preview_cleanup_receipt)
         self.cleaner_preview_btn.pack(side='left', padx=(8, 0))
         self.apply_clean_btn = ttk.Button(
-            cta_row, text='Archive & Clean', style='Action.TButton', command=self.apply_cleanup)
+            cta_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton', command=self.apply_cleanup)
         self.apply_clean_btn.pack(side='left', padx=(8, 0))
 
         chips = ttk.Frame(self.cleanup_tab, style='Content.TFrame')
@@ -3247,8 +3307,9 @@ class StartupManagerGUI(ctk.CTk):
         self._cleanup_empty_panel = self._build_workspace_empty_panel(
             body,
             'No cleanup candidates yet.',
-            'Run Scan to review configured folders.',
-            'Scan Now',
+            'Scan Downloads, Desktop, Documents, and Temp for old installers, '
+            'temp files, and large reclaimable items.',
+            ctk_theme.LABEL_SCAN,
             self.refresh_cleanup,
         )
         self._cleanup_loading_panel = ctk_theme.frame(body, CARD_BG, corner_radius=12)
@@ -3307,7 +3368,7 @@ class StartupManagerGUI(ctk.CTk):
                 self._cleanup_detail_archive.config(text='')
                 self._cleanup_detail_receipt.config(text='')
                 self._cleanup_detail_why.config(
-                    text='Run Scan to review configured folders, then select a row here.')
+                    text='Scan to review configured folders, then select a row here.')
             else:
                 checked = len(self.cleanup_selected or set())
                 total = len(self.cleanup_items or [])
@@ -3360,7 +3421,7 @@ class StartupManagerGUI(ctk.CTk):
         checked = idx in self.cleanup_selected
         self._cleanup_detail_name.config(text=name)
         self._cleanup_detail_path.config(text=f'Path:\n{path}')
-        self._cleanup_detail_reason.config(text=f'Category: {reason}')
+        self._cleanup_detail_reason.config(text=f'Category: {self._cleanup_reason_label(reason)}')
         self._cleanup_detail_size.config(text=f'Size: {self._format_size(item.get("size", 0))}')
         self._cleanup_detail_archive.config(text=f'Archive destination:\n{archive_dest}')
         self._cleanup_detail_receipt.config(
@@ -3441,14 +3502,17 @@ class StartupManagerGUI(ctk.CTk):
         except tk.TclError:
             messagebox.showinfo('Item details', text)
 
+    def _cleanup_reason_label(self, reason: str) -> str:
+        meta = CLEANUP_REASON_META.get(reason)
+        if meta:
+            return meta['label']
+        return (reason or 'other').replace('-', ' ').replace('/', ' / ').title()
+
     def _cleanup_reason_hint(self, reason: str) -> str:
-        hints = {
-            'zero-byte': 'Empty file past age threshold — usually safe to archive.',
-            'partial-download': 'Abandoned partial download — typically safe to archive.',
-            'installer/archive': 'Old installer or archive — review before archiving.',
-            'large-file': 'Large file — review carefully; highest reclaim per item.',
-        }
-        return hints.get(reason, 'Review the path — archive only if you recognize and no longer need it.')
+        meta = CLEANUP_REASON_META.get(reason)
+        if meta and meta.get('hint'):
+            return meta['hint']
+        return 'Review the path — archive only if you recognize and no longer need it.'
 
     def _planned_archive_dest(self, item, cfg):
         path = item.get('path') or ''
@@ -3459,13 +3523,8 @@ class StartupManagerGUI(ctk.CTk):
         return f'{archive_dir}/{name}'
 
     def _cleanup_group_for_reason(self, reason):
-        r = reason or 'other'
-        for label, keys in CLEANUP_REASON_GROUPS:
-            if keys is None:
-                return label
-            if r in keys:
-                return label
-        return 'Other'
+        meta = CLEANUP_REASON_META.get(reason or 'other')
+        return meta['group'] if meta else GROUP_OTHER
 
     def _is_cleanup_group_row(self, row_id):
         if not row_id:
@@ -3619,11 +3678,12 @@ class StartupManagerGUI(ctk.CTk):
         self._navigate_to_tab(3)
 
     def _build_restore_tab(self):
-        header = ttk.Frame(self.restore_tab, style='Content.TFrame')
-        header.pack(fill='x', padx=10, pady=10)
-        ttk.Label(header, text='Restore', style='Header.TLabel').pack(anchor='w')
-        ttk.Label(header, text='Restore archived files safely from the cleanup log.',
-                  style='SubHeader.TLabel').pack(anchor='w', pady=(4, 0))
+        hdr = page_header(
+            self.restore_tab, title='Restore',
+            subtitle='Restore archived files safely from the cleanup log — nothing is permanently deleted.',
+            card_bg=CARD_BG,
+        )
+        hdr['frame'].pack(fill='x', padx=10, pady=(10, 4))
 
         controls = ttk.Frame(self.restore_tab, style='Content.TFrame')
         controls.pack(fill='x', padx=10, pady=(8, 4))
@@ -3632,17 +3692,18 @@ class StartupManagerGUI(ctk.CTk):
         self.reload_restore_btn = ttk.Button(btn_row, text='Reload Log', style='Action.TButton',
                                              command=self.refresh_restore)
         self.reload_restore_btn.pack(side='left')
-        self.restore_selected_btn = ttk.Button(btn_row, text='Restore Selected', style='Action.TButton',
+        self.restore_selected_btn = ttk.Button(
+            btn_row, text=ctk_theme.LABEL_RESTORE_SELECTED, style='Action.TButton',
                                                command=self.restore_selected_entry)
         self.restore_selected_btn.pack(side='left', padx=6)
-        self.restore_all_btn = ttk.Button(btn_row, text='Restore All', style='Action.TButton',
+        self.restore_all_btn = ttk.Button(btn_row, text=ctk_theme.LABEL_RESTORE_ALL, style='Action.TButton',
                                           command=self.restore_all_entries)
         self.restore_all_btn.pack(side='left', padx=6)
         self.time_machine_btn = ttk.Button(btn_row, text='🕐 Cleanroom Rewind', style='Action.TButton',
                                            command=self.open_time_machine)
         self.time_machine_btn.pack(side='left', padx=6)
         self.delete_restore_archive_btn = ttk.Button(
-            btn_row, text='Delete from Archive…', style='Action.TButton',
+            btn_row, text=ctk_theme.LABEL_DELETE_ARCHIVE, style='Danger.TButton',
             command=self.confirm_delete_restore_selected)
         self.delete_restore_archive_btn.pack(side='left', padx=6)
         self._add_tooltip(self.time_machine_btn,
@@ -3669,7 +3730,8 @@ class StartupManagerGUI(ctk.CTk):
         self._restore_empty_panel = self._build_workspace_empty_panel(
             restore_frame,
             'No restore entries',
-            'Archived files appear here after a cleanup.',
+            'Scan and Archive & Clean from the Cleaner tab — archived files show up '
+            'here, ready to restore to their original path.',
             'Reload Log', self.refresh_restore,
         )
         self._restore_loading_lbl = ttk.Label(
@@ -3690,7 +3752,8 @@ class StartupManagerGUI(ctk.CTk):
         self.restore_tree.tag_configure('oddrow', background=CARD_BG)
         self.restore_tree.tag_configure('evenrow', background=ROW_ALT)
         self.restore_empty_hint = self._make_empty_hint(
-            self.restore_tree, 'No restore entries.\nArchived files appear here after a cleanup.')
+            self.restore_tree, 'No restore entries.\n'
+                                'Scan and Archive & Clean from the Cleaner tab — archived files show up here.')
         self._refresh_empty_hint(self.restore_empty_hint, self.restore_tree)
         restore_vscroll = ttk.Scrollbar(restore_left, orient='vertical', command=self.restore_tree.yview)
         restore_hscroll = ttk.Scrollbar(restore_left, orient='horizontal', command=self.restore_tree.xview)
@@ -3719,14 +3782,14 @@ class StartupManagerGUI(ctk.CTk):
         self.preview_btn = ttk.Button(detail_actions, text='Preview (Dry-run)', style='Action.TButton',
                                       command=self.restore_selected_entry)
         self.preview_btn.pack(side='left')
-        self.apply_restore_btn = ttk.Button(detail_actions, text='Restore Now', style='Primary.TButton',
+        self.apply_restore_btn = ttk.Button(detail_actions, text=ctk_theme.LABEL_RESTORE_NOW, style='Primary.TButton',
                                             command=lambda: self.restore_selected_entry(apply=True))
         self.apply_restore_btn.pack(side='left', padx=6)
         self.open_archived_btn = ttk.Button(detail_actions, text='Open Archived', style='Action.TButton',
                                             command=self._open_archived_selected)
         self.open_archived_btn.pack(side='left', padx=6)
         self.delete_restore_detail_btn = ttk.Button(
-            detail_actions, text='Delete from Archive…', style='Action.TButton',
+            detail_actions, text=ctk_theme.LABEL_DELETE_ARCHIVE, style='Danger.TButton',
             command=self.confirm_delete_restore_selected)
         self.delete_restore_detail_btn.pack(side='left', padx=6)
         self._add_tooltip(self.delete_restore_detail_btn,
@@ -3747,10 +3810,17 @@ class StartupManagerGUI(ctk.CTk):
 
         status = ttk.Frame(self.restore_tab)
         status.pack(fill='x', padx=10, pady=(0, 10))
-        self.restore_status_lbl = ttk.Label(status, text='Ready to restore from cleanup_log.json.', style='Info.TLabel')
+        self.restore_status_lbl = ttk.Label(
+            status,
+            text='Ready to restore from the active Cleanroom log.',
+            style='Info.TLabel',
+        )
         self.restore_status_lbl.pack(side='left')
 
-        self._add_tooltip(self.reload_restore_btn, 'Reload archived restore entries from cleanup_log.json.')
+        self._add_tooltip(
+            self.reload_restore_btn,
+            'Reload archived restore entries from the active Cleanroom log.',
+        )
         self._add_tooltip(self.restore_selected_btn, 'Preview then restore the selected archived file.')
         self._add_tooltip(self.restore_all_btn, 'Preview then restore all displayed archived entries.')
         self._add_tooltip(self.preview_btn, 'Dry-run: shows what the restore would do.')
@@ -3767,15 +3837,12 @@ class StartupManagerGUI(ctk.CTk):
         body.grid_rowconfigure(3, weight=0, minsize=52)
         body.grid_columnconfigure(0, weight=1)
 
-        hdr = ctk_theme.frame(body, BG)
-        hdr.grid(row=0, column=0, sticky='ew', pady=(0, 2))
-        ctk_theme.label(
-            hdr, 'Settings', text_color=TEXT, font_size=ctk_theme.TYPE_PAGE, weight='bold',
-        ).pack(anchor='w')
-        ctk_theme.label(
-            hdr, 'Scan paths, archive rules, and application preferences.',
-            text_color=MUTED, font_size=ctk_theme.TYPE_MICRO,
-        ).pack(anchor='w', pady=(2, 0))
+        hdr = page_header(
+            body, title='Settings',
+            subtitle='Scan paths, archive rules, and application preferences — all stored locally.',
+            card_bg=CARD_BG,
+        )
+        hdr['frame'].grid(row=0, column=0, sticky='ew', pady=(0, 6))
 
         pill_host = ctk_theme.frame(body, BG)
         pill_host.grid(row=1, column=0, sticky='ew', pady=(0, 6))
@@ -3882,7 +3949,7 @@ class StartupManagerGUI(ctk.CTk):
         self.set_default_tab_var = tk.StringVar(value='Home')
         ttk.Combobox(
             launch_row, textvariable=self.set_default_tab_var, state='readonly', width=24,
-            values=('Home', 'Activity', 'Startup', 'Cleaner', 'Archive', 'Settings'),
+            values=('Home', 'Proof Ledger', 'Startup', 'Cleaner', 'Archive', 'Settings'),
         ).pack(side='left', padx=(8, 0))
 
         config_body = settings_card(general, 'Configuration', card_bg=CARD_BG, accent=ACCENT)
@@ -4337,8 +4404,13 @@ class StartupManagerGUI(ctk.CTk):
         self.set_remember_last_tab.set(bool(prefs.get('remember_last_tab', True)))
         self.set_power_var.set(bool(prefs.get('power_user', False)))
         self.set_theme_var.set(PALETTES.get(prefs.get('theme', CURRENT_THEME), PALETTES[CURRENT_THEME])['LABEL'])
-        default_map = {0: 'Home', 1: 'Activity', 2: 'Startup', 3: 'Cleaner', 6: 'Archive', 7: 'Settings'}
-        self.set_default_tab_var.set(prefs.get('default_tab') or default_map.get(int(prefs.get('last_tab', 0)), 'Home'))
+        default_map = {0: 'Home', 1: 'Proof Ledger', 2: 'Startup', 3: 'Cleaner', 6: 'Archive', 7: 'Settings'}
+        valid_default_tabs = {'Home', 'Proof Ledger', 'Startup', 'Cleaner', 'Archive', 'Settings'}
+        legacy_tab_alias = {'Activity': 'Proof Ledger'}
+        saved_default_tab = legacy_tab_alias.get(prefs.get('default_tab'), prefs.get('default_tab'))
+        if saved_default_tab not in valid_default_tabs:
+            saved_default_tab = default_map.get(int(prefs.get('last_tab', 0)), 'Home')
+        self.set_default_tab_var.set(saved_default_tab)
         if hasattr(self, '_settings_config_path_lbl'):
             self._settings_config_path_lbl.configure(text=f'Active config: {self._config_status_label()}')
         self.settings_status_lbl.config(text=self._config_status_label())
@@ -4530,13 +4602,16 @@ class StartupManagerGUI(ctk.CTk):
     # Uninstaller tab (IObit-style installed-programs manager)
     # ------------------------------------------------------------------
     def _build_uninstaller_tab(self):
-        head = ttk.Frame(self.uninstall_tab, style='Content.TFrame')
-        head.pack(fill='x', padx=10, pady=(10, 4))
-        ttk.Label(head, text='Uninstaller', font=('Segoe UI', 13, 'bold'),
-                  background=BG).pack(side='left')
-        self.uninst_count_lbl = ttk.Label(head, text='0 programs', style='Badge.TLabel')
+        hdr = page_header(
+            self.uninstall_tab, title='Uninstaller',
+            subtitle='Installed programs with optional leftover scan and force-remove for broken entries.',
+            card_bg=CARD_BG, subtitle_wrap=520,
+        )
+        hdr['frame'].pack(fill='x', padx=10, pady=(10, 4))
+        title_row = hdr['title_row']
+        self.uninst_count_lbl = ttk.Label(title_row, text='0 programs', style='Badge.TLabel')
         self.uninst_count_lbl.pack(side='left', padx=(10, 0))
-        self.uninst_size_lbl = ttk.Label(head, text='', style='Badge.TLabel')
+        self.uninst_size_lbl = ttk.Label(title_row, text='', style='Badge.TLabel')
         self.uninst_size_lbl.pack(side='left', padx=(6, 0))
 
         # IObit-style smart filter chips
@@ -4565,18 +4640,18 @@ class StartupManagerGUI(ctk.CTk):
         self._uninst_quiet_cb = ttk.Checkbutton(bar, text='Silent uninstall when possible',
                         variable=self.uninst_quiet_var)
         self._uninst_quiet_cb.pack(side='left', padx=6)
-        self.uninst_leftover_btn = ttk.Button(bar, text='Scan Leftovers…', style='Action.TButton',
-                                              command=self.scan_leftovers_for_selected)
-        self.uninst_leftover_btn.pack(side='right')
-        self.uninst_force_btn = ttk.Button(bar, text='Force Remove…', style='Action.TButton',
+        self.uninst_force_btn = ttk.Button(bar, text='Force Remove…', style='Danger.TButton',
                                            command=self.force_remove_selected)
         self.uninst_force_btn.pack(side='right', padx=6)
+        self.uninst_leftover_btn = ttk.Button(bar, text='Scan Leftovers…', style='Action.TButton',
+                                              command=self.scan_leftovers_for_selected)
+        self.uninst_leftover_btn.pack(side='right', padx=6)
+        self.uninst_uninstall_btn = ttk.Button(bar, text='Uninstall', style='Primary.TButton',
+                                               command=self.uninstall_selected_program)
+        self.uninst_uninstall_btn.pack(side='right')
         self._add_tooltip(self.uninst_force_btn,
                           'For broken/missing uninstallers: archive leftover files and registry\n'
                           'keys, then remove the orphaned entry from this list (backed up as .reg).')
-        self.uninst_uninstall_btn = ttk.Button(bar, text='Uninstall', style='Primary.TButton',
-                                               command=self.uninstall_selected_program)
-        self.uninst_uninstall_btn.pack(side='right', padx=6)
         self._add_tooltip(self.uninst_uninstall_btn,
                           'Run the selected program\'s uninstaller.\n'
                           'Select several (Ctrl/Shift-click) for a batch queue.')
@@ -5668,7 +5743,7 @@ class StartupManagerGUI(ctk.CTk):
 
         dlg.add_button('Show file list…', lambda: self._show_delete_file_list(recs), side='left')
         dlg.add_button('Cancel', dlg.close)
-        delete_btn = dlg.add_button(delete_lbl, _confirm_delete, primary=True)
+        delete_btn = dlg.add_button(delete_lbl, _confirm_delete, danger=True)
         if eligible == 0:
             delete_btn.configure(state='disabled')
 
@@ -6225,13 +6300,13 @@ class StartupManagerGUI(ctk.CTk):
 
     def _update_cleanup_tree(self):
         self.cleanup_tree.delete(*self.cleanup_tree.get_children())
-        grouped = {label: [] for label, _ in CLEANUP_REASON_GROUPS}
+        grouped = {label: [] for label in CLEANUP_REASON_GROUP_ORDER}
         for idx, item in enumerate(self.cleanup_items):
             gname = self._cleanup_group_for_reason(item.get('reason'))
             grouped.setdefault(gname, []).append((idx, item))
 
         row_counter = 0
-        for label, _keys in CLEANUP_REASON_GROUPS:
+        for label in CLEANUP_REASON_GROUP_ORDER:
             items = grouped.get(label, [])
             if not items:
                 continue
@@ -6811,7 +6886,7 @@ class StartupManagerGUI(ctk.CTk):
         if len(recs) > 12:
             lines.append(f'… and {len(recs) - 12} more')
         if not messagebox.askyesno(
-                'Restore Selected',
+                ctk_theme.LABEL_RESTORE_SELECTED,
                 'Restore selected archived copies to their original paths?\n\n' + '\n'.join(lines)):
             return
 
@@ -7040,7 +7115,7 @@ class StartupManagerGUI(ctk.CTk):
             return
         menu = self._tree_context_menu(self.activity_tree)
         menu.add_command(label='Open Receipt', command=self._activity_open_receipt)
-        menu.add_command(label='Open Archive Folder', command=self._activity_open_archive)
+        menu.add_command(label=ctk_theme.LABEL_OPEN_ARCHIVE, command=self._activity_open_archive)
         menu.add_command(label='Copy archive path', command=self._activity_copy_path)
         menu.add_command(label='Copy proof details', command=self._activity_copy_proof)
         menu.add_separator()
@@ -7112,7 +7187,7 @@ class StartupManagerGUI(ctk.CTk):
         if rp:
             self._view_receipt_file(rp, action_key='cleaner_archive')
         else:
-            messagebox.showinfo('Activity Ledger', 'No linked receipt file for this row.')
+            messagebox.showinfo('Proof Ledger', 'No linked receipt file for this row.')
 
     def _activity_open_archive(self):
         entry = self._selected_activity_entry()
@@ -7123,7 +7198,7 @@ class StartupManagerGUI(ctk.CTk):
         if folder.exists():
             os.startfile(str(folder))
         else:
-            messagebox.showinfo('Activity Ledger', f'Archive path not found:\n{dest}')
+            messagebox.showinfo('Proof Ledger', f'Archive path not found:\n{dest}')
 
     def _activity_copy_path(self):
         entry = self._selected_activity_entry()
@@ -7284,8 +7359,8 @@ class StartupManagerGUI(ctk.CTk):
         if self._archive_context_menu is not None:
             return
         menu = self._tree_context_menu(self.archive_tree)
-        menu.add_command(label='Restore Selected', command=self._archive_restore_selected)
-        menu.add_command(label='Delete from Archive…', command=self.confirm_prune_selected)
+        menu.add_command(label=ctk_theme.LABEL_RESTORE_SELECTED, command=self._archive_restore_selected)
+        menu.add_command(label=ctk_theme.LABEL_DELETE_ARCHIVE, command=self.confirm_prune_selected)
         menu.add_separator()
         menu.add_command(label='Open Archive Location', command=self._archive_open_archive)
         menu.add_command(label='Open Original Location', command=self._archive_open_original)
@@ -7370,9 +7445,9 @@ class StartupManagerGUI(ctk.CTk):
         if self._restore_context_menu is not None:
             return
         menu = self._tree_context_menu(self.restore_tree)
-        menu.add_command(label='Restore Selected', command=self.restore_selected_entry)
-        menu.add_command(label='Restore Now', command=lambda: self.restore_selected_entry(apply=True))
-        menu.add_command(label='Delete from Archive…', command=self.confirm_delete_restore_selected)
+        menu.add_command(label=ctk_theme.LABEL_RESTORE_SELECTED, command=self.restore_selected_entry)
+        menu.add_command(label=ctk_theme.LABEL_RESTORE_NOW, command=lambda: self.restore_selected_entry(apply=True))
+        menu.add_command(label=ctk_theme.LABEL_DELETE_ARCHIVE, command=self.confirm_delete_restore_selected)
         menu.add_separator()
         menu.add_command(label='Open Archived File', command=self._open_archived_selected)
         menu.add_command(label='Open Archive Tab', command=self.open_archive_browser_tab)
@@ -7389,9 +7464,9 @@ class StartupManagerGUI(ctk.CTk):
         self._show_row_popover(
             event.x_root, event.y_root,
             [
-                ('Restore Selected', self.restore_selected_entry, has_sel),
-                ('Restore Now', lambda: self.restore_selected_entry(apply=True), has_sel),
-                ('Delete from Archive…', self.confirm_delete_restore_selected, has_sel),
+                (ctk_theme.LABEL_RESTORE_SELECTED, self.restore_selected_entry, has_sel),
+                (ctk_theme.LABEL_RESTORE_NOW, lambda: self.restore_selected_entry(apply=True), has_sel),
+                (ctk_theme.LABEL_DELETE_ARCHIVE, self.confirm_delete_restore_selected, has_sel),
                 ('Open Archived File', self._open_archived_selected, has_sel),
                 ('Open Archive Tab', self.open_archive_browser_tab, True),
                 ('Copy original path', self._restore_copy_original, has_sel),
@@ -7847,7 +7922,7 @@ class StartupManagerGUI(ctk.CTk):
                 lambda: self._view_receipt_file(receipt_path, action_key='cleaner_archive'),
                 side='left',
             )
-        dlg.add_button('Open Archive Folder', self.open_archive_folder, side='left')
+        dlg.add_button(ctk_theme.LABEL_OPEN_ARCHIVE, self.open_archive_folder, side='left')
         dlg.add_button('Copy Proof', _copy_proof, side='left')
         dlg.add_button(
             'View Ledger',
@@ -8475,7 +8550,7 @@ class StartupManagerGUI(ctk.CTk):
                     return
             except Exception:
                 pass
-        ps.show_idle('Run Scan to review folders, or open Proof Ledger for custody history.')
+        ps.show_idle('Scan to review folders, or open Proof Ledger for custody history.')
 
     def _copy_scan_summary(self):
         n = len(self.cleanup_items)

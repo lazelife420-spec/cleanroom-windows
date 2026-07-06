@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Active archive-management runtime used by current entrypoints."""
-import json
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
 import archive_custody
+import cleanup_log_io
 
 
 def apply_prune(records, log_file, dry_run=False, receipt_dir=None, now=None):
@@ -78,28 +78,19 @@ def get_archive_summary(archive_dir: str, log_file: str = "cleanup_log.json") ->
 
     # Analyze log entries for reason statistics
     try:
-        if log_path.exists():
-            with open(log_path, 'r', encoding='utf-8') as f:
-                log_data = json.load(f)
-                if isinstance(log_data, list):
-                    log_entries = log_data
-                elif isinstance(log_data, dict) and 'actions' in log_data:
-                    log_entries = log_data['actions']
-                else:
-                    log_entries = []
+        log_entries = cleanup_log_io.read_entries(log_path)
+        summary['total_log_entries'] = len(log_entries)
 
-                summary['total_log_entries'] = len(log_entries)
+        for entry in log_entries:
+            if entry.get('action') == 'prune':
+                continue  # Skip prune entries
 
-                for entry in log_entries:
-                    if entry.get('action') == 'prune':
-                        continue  # Skip prune entries
+            reason = entry.get('reason', 'other')
+            dest = entry.get('dest', '')
 
-                    reason = entry.get('reason', 'other')
-                    dest = entry.get('dest', '')
-
-                    # Only count if file is still in archive
-                    if dest and Path(dest).exists():
-                        summary['by_reason'][reason] = summary['by_reason'].get(reason, 0) + 1
+            # Only count if file is still in archive
+            if dest and Path(dest).exists():
+                summary['by_reason'][reason] = summary['by_reason'].get(reason, 0) + 1
     except Exception:
         pass
 
@@ -147,7 +138,12 @@ def display_archive_summary(summary: Dict):
             print(f"  ... and {len(summary['large_files']) - 5} more")
 
 
-def browse_archive(archive_dir: str, filter_reason: str = None, limit: int = 50) -> List[Dict]:
+def browse_archive(
+    archive_dir: str,
+    filter_reason: str = None,
+    limit: int = 50,
+    log_file: str = "cleanup_log.json",
+) -> List[Dict]:
     """Browse archived files with optional filtering."""
     archive_path = Path(archive_dir)
     if not archive_path.exists():
@@ -155,14 +151,7 @@ def browse_archive(archive_dir: str, filter_reason: str = None, limit: int = 50)
         return []
 
     try:
-        with open('cleanup_log.json', 'r', encoding='utf-8') as f:
-            log_data = json.load(f)
-            if isinstance(log_data, list):
-                log_entries = log_data
-            elif isinstance(log_data, dict) and 'actions' in log_data:
-                log_entries = log_data['actions']
-            else:
-                log_entries = []
+        log_entries = cleanup_log_io.read_entries(log_file)
     except Exception:
         print("❌ Could not read cleanup log")
         return []
@@ -234,15 +223,7 @@ def interactive_archive_cleanup(archive_dir: str, log_file: str = "cleanup_log.j
 
     # Load archive records for smart recommendations
     try:
-        with open(log_file, 'r', encoding='utf-8') as f:
-            actions = json.load(f)
-            if isinstance(actions, list):
-                log_actions = actions
-            elif isinstance(actions, dict) and 'actions' in actions:
-                log_actions = actions['actions']
-            else:
-                log_actions = []
-
+        log_actions = cleanup_log_io.read_entries(log_file)
         records = archive_custody.build_archive_records(log_actions)
         safe_files = archive_custody.filter_by_prune_rank(records, 'Safe to delete')
         review_files = archive_custody.filter_by_prune_rank(records, 'Review first')
@@ -280,7 +261,7 @@ def interactive_archive_cleanup(archive_dir: str, log_file: str = "cleanup_log.j
 
         elif choice == '2':
             # Browse files
-            files = browse_archive(archive_dir, limit=20)
+            files = browse_archive(archive_dir, limit=20, log_file=log_file)
             display_archive_files(files)
 
             if files and input("\n🗑️  Delete any of these files? (y/N): ").lower() == 'y':
@@ -307,7 +288,7 @@ def interactive_archive_cleanup(archive_dir: str, log_file: str = "cleanup_log.j
             # Delete by age
             try:
                 days = int(input("Delete files older than how many days? "))
-                files = browse_archive(archive_dir)
+                files = browse_archive(archive_dir, log_file=log_file)
                 old_files = [f for f in files if f['age_days'] > days]
 
                 if old_files:
@@ -325,7 +306,7 @@ def interactive_archive_cleanup(archive_dir: str, log_file: str = "cleanup_log.j
 
         elif choice == '4':
             # Delete by reason
-            files = browse_archive(archive_dir)
+            files = browse_archive(archive_dir, log_file=log_file)
             reasons = sorted(set(f['reason'] for f in files))
 
             print("\n🏷️  Available reasons:")
@@ -381,7 +362,7 @@ def main():
         display_archive_summary(summary)
 
     elif args.browse:
-        files = browse_archive(args.archive, args.filter_reason, args.limit)
+        files = browse_archive(args.archive, args.filter_reason, args.limit, args.log)
         display_archive_files(files)
 
     elif args.interactive:

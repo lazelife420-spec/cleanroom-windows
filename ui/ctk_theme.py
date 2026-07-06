@@ -10,6 +10,16 @@ LOCAL_ONLY_TEXT = (
 )
 
 PROOF_FLOW_TEXT = 'Scan  →  Preview Receipt  →  Archive & Clean  →  Restore'
+LABEL_SCAN = 'Scan'
+LABEL_PREVIEW_RECEIPT = 'Preview Receipt'
+LABEL_ARCHIVE_CLEAN = 'Archive & Clean'
+LABEL_PROOF_LEDGER = 'Proof Ledger'
+LABEL_RESTORE = 'Restore'
+LABEL_RESTORE_SELECTED = 'Restore Selected'
+LABEL_RESTORE_NOW = 'Restore Now'
+LABEL_RESTORE_ALL = 'Restore All Shown'
+LABEL_DELETE_ARCHIVE = 'Delete from Archive…'
+LABEL_OPEN_ARCHIVE = 'Open Archive Folder'
 
 # Product type scale (Segoe UI)
 TYPE_PAGE = 24
@@ -39,8 +49,8 @@ TAB_CONTEXT = (
         'next': 'Click Scan to review cleanup candidates, then Preview Receipt before Archive & Clean.',
     },
     {
-        'title': 'Activity',
-        'description': 'Cleanroom Activity Ledger — every archive-first move with timestamps and restore links.',
+        'title': 'Proof Ledger',
+        'description': 'Every Cleanroom action, receipt, and custody check in one place.',
         'next': 'Pick an entry to verify custody or roll back a specific action.',
     },
     {
@@ -51,7 +61,7 @@ TAB_CONTEXT = (
     {
         'title': 'Cleaner',
         'description': 'Scan configured folders for old installers, temp files, and large reclaimable items.',
-        'next': 'Scan Now → check candidates → Preview Receipt → Archive & Clean.',
+        'next': 'Scan → check candidates → Preview Receipt → Archive & Clean.',
     },
     {
         'title': 'Uninstaller',

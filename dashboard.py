@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Web dashboard for monitoring and managing smart cleanup operations."""
-import json
 import logging
 import os
 import secrets
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List
+
+import brand
+import cleanup_log_io
 
 try:
     from flask import Flask, jsonify, request
@@ -16,6 +18,17 @@ except ImportError:
     FLASK_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
+
+
+def _load_runtime_config() -> dict:
+    try:
+        import main as cleanup_main
+        return cleanup_main.load_config(cleanup_main.default_config_path()) or {}
+    except (Exception, SystemExit):
+        # load_config raises SystemExit (not Exception) when the config file
+        # is missing or unparseable -- catch it too so a missing config
+        # degrades to defaults instead of crashing the Flask request thread.
+        return {}
 
 
 class Dashboard:
@@ -68,7 +81,7 @@ class Dashboard:
             profile = data.get('profile', 'conservative')
             dry_run = data.get('dry_run', True)
 
-            allowed_profiles = ('conservative', 'moderate', 'aggressive')
+            allowed_profiles = ('conservative', 'aggressive', 'gaming')
             if profile not in allowed_profiles:
                 return jsonify({
                     'success': False,
@@ -80,7 +93,7 @@ class Dashboard:
                 import subprocess
                 cmd = ['python', 'main.py', '--profile', profile]
                 if not dry_run:
-                    cmd.append('--apply')
+                    cmd.extend(['--apply', '--no-prompt'])
 
                 result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
 
@@ -102,14 +115,22 @@ class Dashboard:
 
             try:
                 import archive_runtime
-                log_file = 'cleanup_log.json'
-                archive_dir = Path('cleanup_archive').resolve()
+                cfg = _load_runtime_config()
+                log_file = str(cfg.get('log_file') or (brand.user_data_dir() / 'cleanup_log.json'))
+                archive_dir = Path(
+                    cfg.get('archive_dir') or (brand.user_data_dir() / 'cleanup_archive')
+                ).resolve()
 
-                # Validate each path is within the archive directory
+                # Validate each path is within the archive directory. A plain
+                # string-prefix check would let a sibling directory that
+                # merely shares the prefix (e.g. "cleanup_archive_extra")
+                # through, so use real path containment instead.
                 validated = []
                 for file_path in files:
                     resolved = Path(file_path).resolve()
-                    if not str(resolved).startswith(str(archive_dir)):
+                    try:
+                        resolved.relative_to(archive_dir)
+                    except ValueError:
                         return jsonify({
                             'success': False,
                             'error': f'Path outside archive directory: {file_path}'
@@ -154,7 +175,7 @@ class Dashboard:
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Smart Cleaner Dashboard</title>
+    <title>Cleanroom Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -185,8 +206,8 @@ class Dashboard:
 </head>
 <body>
     <div class="header">
-        <h1>🧹 Smart Cleaner Dashboard</h1>
-        <p>Real-time monitoring and control</p>
+        <h1>🧹 Cleanroom Dashboard</h1>
+        <p>Archive-first cleanup, receipts, and archive controls</p>
     </div>
 
     <div class="container">
@@ -217,10 +238,10 @@ class Dashboard:
 
             <!-- Quick Actions -->
             <div class="card">
-                <h3>⚡ Quick Actions</h3>
+                <h3>⚡ Cleanroom Actions</h3>
                 <button class="btn" onclick="runCleanup('conservative', true)">🔍 Quick Scan</button>
-                <button class="btn" onclick="runCleanup('conservative', false)">🧹 Conservative Clean</button>
-                <button class="btn" onclick="runCleanup('aggressive', false)">⚡ Aggressive Clean</button>
+                <button class="btn" onclick="runCleanup('conservative', false)">🧹 Archive &amp; Clean</button>
+                <button class="btn" onclick="runCleanup('gaming', false)">🎮 Gaming Sweep</button>
                 <button class="btn" onclick="refreshData()">🔄 Refresh</button>
                 <div id="action-status" class="log" style="margin-top: 1rem;"></div>
             </div>
@@ -236,8 +257,8 @@ class Dashboard:
                     <span>Files in Archive:</span>
                     <span id="archive-count" class="metric-value">--</span>
                 </div>
-                <button class="btn" onclick="loadArchiveFiles()">📋 Browse Files</button>
-                <button class="btn danger" onclick="deleteSelectedFiles()">🗑️ Delete Selected</button>
+                <button class="btn" onclick="loadArchiveFiles()">📋 Browse Archive</button>
+                <button class="btn danger" onclick="deleteSelectedFiles()">🗑️ Delete from Archive</button>
                 <div id="archive-files" class="file-list" style="margin-top: 1rem;"></div>
             </div>
 
@@ -248,9 +269,9 @@ class Dashboard:
                 <div id="history-stats" style="margin-top: 1rem;"></div>
             </div>
 
-            <!-- Recent Activity -->
+            <!-- Recent Proof -->
             <div class="card">
-                <h3>🕐 Recent Activity</h3>
+                <h3>🕐 Recent Proof</h3>
                 <div id="activity-log" class="log"></div>
             </div>
 
@@ -475,7 +496,7 @@ class Dashboard:
             const activities = [
                 'System started',
                 'Scheduled scan completed',
-                'Archive cleanup performed',
+                'Archive receipt generated',
                 'User logged in'
             ];
 
@@ -542,8 +563,9 @@ class Dashboard:
         cutoff_date = datetime.now() - timedelta(days=days)
 
         try:
-            with open('cleanup_log.json', 'r') as f:
-                log_data = json.load(f)
+            cfg = _load_runtime_config()
+            log_path = cfg.get('log_file') or str(brand.user_data_dir() / 'cleanup_log.json')
+            log_data = cleanup_log_io.read_entries(log_path)
 
             # Group by date
             daily_stats = {}
@@ -577,11 +599,13 @@ class Dashboard:
         try:
             import archive_runtime
 
-            archive_dir = 'cleanup_archive'
-            summary = archive_runtime.get_archive_summary(archive_dir)
+            cfg = _load_runtime_config()
+            archive_dir = cfg.get('archive_dir') or str(brand.user_data_dir() / 'cleanup_archive')
+            log_file = cfg.get('log_file') or str(brand.user_data_dir() / 'cleanup_log.json')
+            summary = archive_runtime.get_archive_summary(archive_dir, log_file)
 
             # Get file details
-            files = archive_runtime.browse_archive(archive_dir, limit=50)
+            files = archive_runtime.browse_archive(archive_dir, limit=50, log_file=log_file)
 
             return {
                 'total_size': summary.get('archive_size_mb', 0) * 1024 * 1024,  # Convert to bytes
@@ -607,8 +631,9 @@ class Dashboard:
         }
 
         try:
-            with open('cleanup_log.json', 'r') as f:
-                log_data = json.load(f)
+            cfg = _load_runtime_config()
+            log_path = cfg.get('log_file') or str(brand.user_data_dir() / 'cleanup_log.json')
+            log_data = cleanup_log_io.read_entries(log_path)
 
             for entry in log_data:
                 if isinstance(entry, dict) and entry.get('action') != 'prune':
@@ -662,7 +687,7 @@ def main():
     """CLI for dashboard management."""
     import argparse
 
-    parser = argparse.ArgumentParser(description='Smart cleaner dashboard')
+    parser = argparse.ArgumentParser(description='Cleanroom dashboard')
     parser.add_argument('--start', action='store_true', help='Start dashboard')
     parser.add_argument('--port', type=int, default=8080, help='Port to run on')
     parser.add_argument('--host', default='localhost', help='Host to bind to')
