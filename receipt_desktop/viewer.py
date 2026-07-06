@@ -14,23 +14,24 @@ from receipt_core.schema import ReceiptType
 from receipt_core.validate import CustodyStatus, validate
 from receipt_desktop.state import ViewerState
 
-# Dark palette — matches Cleanroom's 'dark' theme.
+# Proof Foundry palette — shared with the main Cleanroom shell.
 _P = {
-    'BG': '#1E232B',
-    'SIDEBAR_BG': '#171C23',
-    'CARD': '#262C36',
-    'ACCENT': '#3B82F6',
-    'ACCENT_SOFT': '#1E3A5F',
-    'PROOF': '#22C55E',
-    'PROOF_DARK': '#16A34A',
-    'PROOF_SOFT': '#143D26',
-    'ON_ACCENT': '#FFFFFF',
-    'TEXT': '#E5E7EB',
-    'MUTED': '#9AA4B2',
-    'BORDER': '#39414E',
-    'HEAD': '#323A46',
-    'PREVIEW': '#1A1F26',
-    'DANGER': '#F87171',
+    'BG': '#0B0F14',
+    'SIDEBAR_BG': '#07111F',
+    'CARD': '#101923',
+    'ACCENT': '#00D1B2',
+    'ACCENT_SOFT': '#0E3B39',
+    'PROOF': '#00D1B2',
+    'PROOF_DARK': '#00A88F',
+    'PROOF_SOFT': '#0B2C2A',
+    'ON_ACCENT': '#07111F',
+    'TEXT': '#F4F7F8',
+    'MUTED': '#91A0AF',
+    'BORDER': '#263746',
+    'HEAD': '#16212C',
+    'PREVIEW': '#0B0F14',
+    'DANGER': '#E5484D',
+    'DANGER_DARK': '#C7373C',
 }
 
 _LOCAL_ONLY = f'Local-only — no account, no cloud, no telemetry. · {brand.PROOF_FOUNDRY_BYLINE}'
@@ -150,7 +151,7 @@ class ReceiptViewerApp(ctk.CTk):
         self._sum_stats_labels: list[tuple[ctk.CTkLabel, ctk.CTkLabel]] = []
 
         self._sum_safety = ctk.CTkLabel(
-            s, text='', text_color=_P['PROOF'], font=_font(11), anchor='w',
+            s, text='', text_color='#D6A84F', font=_font(11), anchor='w',
         )
         self._sum_safety.pack(anchor='w', padx=16, pady=(0, 8))
 

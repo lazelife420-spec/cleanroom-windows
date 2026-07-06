@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Cleanroom product identity — single source of truth for names and paths."""
+import base64
 import hashlib
 import os
 import shutil
@@ -14,8 +15,8 @@ PROOF_FOUNDRY_NAME = 'The Proof Foundry'
 PROOF_FOUNDRY_MARK = 'The Proof Foundry™'
 PROOF_FOUNDRY_SHORT = 'Proof Foundry'
 PROOF_FOUNDRY_TAGLINE = 'Build it. Prove it. Ship it.'
-PROOF_FOUNDRY_BYLINE = 'Product by The Proof Foundry™'
-APP_PUBLIC_BYLINE = 'Cleanroom is a Proof Foundry product.'
+PROOF_FOUNDRY_BYLINE = 'Built by The Proof Foundry™'
+APP_PUBLIC_BYLINE = 'Cleanroom by The Proof Foundry™.'
 APP_BRAND_BYLINE = f'{PROOF_FOUNDRY_BYLINE} · {PROOF_FOUNDRY_TAGLINE}'
 APP_LOCKUP_TAGLINE = 'Archive-first cleanup, with receipts.'
 APP_LOCKUP_PILL = 'Receipt-backed'
@@ -29,14 +30,25 @@ MIGRATION_RECEIPT_NAME = 'migration_receipt.txt'
 
 _ROOT = Path(__file__).resolve().parent
 BRAND_DIR = _ROOT / 'assets' / 'brand'
-LOGO_ORIGINAL_PATH = BRAND_DIR / 'cleanroom-logo-original.png'
-LOGO_PATH = BRAND_DIR / 'cleanroom-logo.png'
-ICON_PNG_PATH = BRAND_DIR / 'cleanroom-icon.png'
-ICON_TRAY_PNG_PATH = BRAND_DIR / 'cleanroom-icon-tray.png'
-ICON_ICO_PATH = BRAND_DIR / 'cleanroom-icon.ico'
-ICON_SVG_PATH = BRAND_DIR / 'cleanroom-icon.svg'
+LOGO_ORIGINAL_PATH = BRAND_DIR / 'proof-foundry-logo-horizontal.png'
+LOGO_PATH = BRAND_DIR / 'proof-foundry-logo-horizontal.png'
+ICON_PNG_PATH = BRAND_DIR / 'proof-foundry-mark.png'
+ICON_TRAY_PNG_PATH = BRAND_DIR / 'proof-foundry-mark-tray.png'
+ICON_ICO_PATH = BRAND_DIR / 'proof-foundry-mark.ico'
+ICON_SVG_PATH = BRAND_DIR / 'proof-foundry-mark.svg'
+VERIFIED_SEAL_PNG_PATH = BRAND_DIR / 'proof-foundry-verified-seal.png'
+VERIFIED_SEAL_SVG_PATH = BRAND_DIR / 'proof-foundry-verified-seal.svg'
 
 _migrated = False
+
+
+def data_uri(path) -> str:
+    """Base64 data: URI for a PNG file (e.g. embedding the seal in exported HTML)."""
+    try:
+        payload = base64.b64encode(Path(path).read_bytes()).decode('ascii')
+    except OSError:
+        return ''
+    return f'data:image/png;base64,{payload}'
 
 
 def local_appdata():

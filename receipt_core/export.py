@@ -61,6 +61,7 @@ def build_proof_pack_html(
     artefact_count = receipt.artifact_count
     bytes_claimed = _human(receipt.total_bytes_claimed)
     rtype = receipt.receipt_type.value.replace('_', ' ').title()
+    seal_uri = brand.data_uri(brand.VERIFIED_SEAL_PNG_PATH)
 
     now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
@@ -68,41 +69,54 @@ def build_proof_pack_html(
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>RECEIPT Proof Pack — {rtype}</title>
+<title>Cleanroom Proof Receipt — {rtype}</title>
 <style>
   body {{ font-family: 'Segoe UI', system-ui, sans-serif;
-         background: #1a1d24; color: #e5e7eb; margin: 0; padding: 2rem; }}
-  .card {{ background: #262c36; border-radius: 10px; padding: 1.5rem;
-           margin-bottom: 1.5rem; border: 1px solid #39414e; }}
-  h1 {{ color: #3b82f6; font-size: 1.4rem; margin: 0 0 .25rem; }}
-  h2 {{ color: #9aa4b2; font-size: 1rem; margin: 0 0 .75rem;
+         background: linear-gradient(180deg, #07111f 0%%, #0b0f14 100%%);
+         color: #f4f7f8; margin: 0; padding: 2rem; }}
+  .hero {{ display: flex; gap: 1.25rem; align-items: center; }}
+  .hero-copy {{ flex: 1; min-width: 0; }}
+  .seal {{ width: 90px; height: 90px; object-fit: contain; }}
+  .card {{ background: #101923; border-radius: 14px; padding: 1.5rem;
+           margin-bottom: 1.25rem; border: 1px solid #263746;
+           box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); }}
+  h1 {{ color: #00d1b2; font-size: 1.45rem; margin: 0 0 .25rem; }}
+  h2 {{ color: #91a0af; font-size: 1rem; margin: 0 0 .75rem;
         text-transform: uppercase; letter-spacing: .05em; }}
-  .sub {{ color: #9aa4b2; font-size: .75rem; margin-bottom: 1rem; }}
+  .eyebrow {{ color: #d6a84f; font-size: .72rem; font-weight: 700;
+              letter-spacing: .14em; text-transform: uppercase; }}
+  .sub {{ color: #91a0af; font-size: .78rem; margin-bottom: 1rem; }}
   table {{ width: 100%%; border-collapse: collapse; }}
-  td {{ padding: .4rem .75rem; border-bottom: 1px solid #39414e; }}
-  td:first-child {{ color: #9aa4b2; width: 140px; }}
+  td {{ padding: .45rem .75rem; border-bottom: 1px solid #263746; }}
+  td:first-child {{ color: #91a0af; width: 140px; }}
   td:last-child {{ font-weight: 600; }}
   .trust {{ font-size: 2rem; font-weight: 700; }}
-  .trust-ok {{ color: #22c55e; }}
-  .trust-gap {{ color: #f87171; }}
-  .trust-na {{ color: #9aa4b2; }}
-  pre {{ background: #1a1f26; padding: 1rem; border-radius: 6px;
+  .trust-ok {{ color: #00d1b2; }}
+  .trust-gap {{ color: #e5484d; }}
+  .trust-na {{ color: #91a0af; }}
+  pre {{ background: #0b0f14; padding: 1rem; border-radius: 8px;
          overflow-x: auto; font-size: .8rem; line-height: 1.5; }}
   li {{ margin-bottom: .25rem; }}
-  .local-only {{ text-align: center; color: #6b7480; font-size: .7rem;
+  .local-only {{ text-align: center; color: #91a0af; font-size: .72rem;
                  margin-top: 2rem; }}
   .badge {{ display: inline-block; padding: .2rem .6rem; border-radius: 4px;
             font-size: .7rem; font-weight: 600; }}
-  .badge-verified {{ background: #143d26; color: #22c55e; }}
-  .badge-gap {{ background: #3b1414; color: #f87171; }}
-  .badge-partial {{ background: #1e293b; color: #9aa4b2; }}
+  .badge-verified {{ background: rgba(0, 209, 178, .14); color: #00d1b2; }}
+  .badge-gap {{ background: rgba(229, 72, 77, .14); color: #e5484d; }}
+  .badge-partial {{ background: rgba(145, 160, 175, .12); color: #91a0af; }}
 </style>
 </head>
 <body>
 
   <div class="card">
-    <h1>RECEIPT Proof Pack</h1>
-    <p class="sub">{rtype} Receipt &middot; Generated {now}</p>
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">The Proof Foundry</div>
+        <h1>Cleanroom Proof Receipt</h1>
+        <p class="sub">{rtype} Receipt &middot; Generated {now}</p>
+      </div>
+      {_seal_markup(seal_uri)}
+    </div>
     <table>
       <tr><td>Receipt type</td><td>{rtype}</td></tr>
       <tr><td>Date</td><td>{receipt.created_at or 'Unknown'}</td></tr>
@@ -124,7 +138,7 @@ def build_proof_pack_html(
   </div>
 
   <p class="local-only">
-    RECEIPT Proof Pack &mdash; local-only. No account, no cloud, no telemetry.<br>
+    Cleanroom Proof Receipt &mdash; forged locally. No account, no cloud, no telemetry.<br>
     {html.escape(brand.PROOF_FOUNDRY_BYLINE)} &middot; {html.escape(brand.PROOF_FOUNDRY_TAGLINE)}<br>
     This file was generated on your machine and never left it.
   </p>
@@ -197,3 +211,9 @@ def _human(n: int) -> str:
             return f'{sign}{n:.1f}{unit}'
         n /= 1024
     return f'{sign}{n:.1f}PB'
+
+
+def _seal_markup(uri: str) -> str:
+    if not uri:
+        return ''
+    return f'<img class="seal" src="{uri}" alt="Verified proof receipt seal">'

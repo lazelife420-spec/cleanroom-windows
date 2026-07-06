@@ -6,13 +6,15 @@ unit-testable on any platform. Leftover cleanup is archive-first: folders are
 moved into the archive and logged to cleanup_log.json so the Restore tab can
 bring them back.
 """
-import json
 import os
 import re
 import shutil
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
+
+import cleanup_log_io
 
 UNINSTALL_KEY_PATHS = [
     ('HKEY_LOCAL_MACHINE', r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'),
@@ -432,17 +434,9 @@ def entry_requires_admin(entry):
 
 
 def _append_log(log_file, new_entries):
-    existing = []
-    try:
-        if Path(log_file).exists():
-            existing = json.loads(Path(log_file).read_text(encoding='utf-8-sig'))
-            if not isinstance(existing, list):
-                existing = []
-    except Exception:
-        existing = []
-    existing.extend(new_entries)
-    Path(log_file).parent.mkdir(parents=True, exist_ok=True)
-    Path(log_file).write_text(json.dumps(existing, indent=2), encoding='utf-8')
+    _, warning = cleanup_log_io.append_entries(log_file, new_entries)
+    if warning:
+        print(f'Warning: {warning}', file=sys.stderr)
 
 
 def dir_size(path):

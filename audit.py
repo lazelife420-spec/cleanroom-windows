@@ -4,6 +4,7 @@ import html
 from datetime import datetime
 from pathlib import Path
 
+import brand
 from ledger import format_trust_score_display
 
 
@@ -32,6 +33,7 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
         custody.get('total', 0),
         custody.get('missing', 0),
     )
+    seal_uri = brand.data_uri(brand.VERIFIED_SEAL_PNG_PATH)
 
     rows = []
     for e in feed[:500]:
@@ -61,18 +63,24 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
 <meta charset="utf-8">
 <title>Cleanroom Proof Pack — {now}</title>
 <style>
-  :root {{ --bg:#0f1419; --card:#1a2332; --text:#e7ecef; --muted:#94a3b8;
-           --accent:#22c55e; --bad:#f87171; --border:#334155; }}
+  :root {{ --bg:#0b0f14; --field:#07111f; --card:#101923; --text:#f4f7f8;
+           --muted:#91a0af; --accent:#00d1b2; --gold:#d6a84f;
+           --bad:#e5484d; --border:#263746; }}
   * {{ box-sizing:border-box; }}
-  body {{ font-family:Segoe UI,system-ui,sans-serif; background:var(--bg);
+  body {{ font-family:Segoe UI,system-ui,sans-serif;
+          background:linear-gradient(180deg,var(--field),var(--bg));
           color:var(--text); margin:0; padding:32px; line-height:1.5; }}
   h1 {{ font-size:1.75rem; margin:0 0 4px; }}
   .sub {{ color:var(--muted); margin-bottom:24px; }}
   .hero {{ background:var(--card); border:1px solid var(--border); border-radius:12px;
-           padding:24px; margin-bottom:20px; }}
+           padding:24px; margin-bottom:20px; box-shadow:0 18px 40px rgba(0,0,0,.22); }}
+  .hero-head {{ display:flex; align-items:center; justify-content:space-between; gap:16px; }}
+  .eyebrow {{ color:var(--gold); font-size:.74rem; font-weight:700;
+              text-transform:uppercase; letter-spacing:.14em; }}
+  .seal {{ width:92px; height:92px; object-fit:contain; flex:none; }}
   .status {{ font-size:1.4rem; font-weight:700; color:{status_color}; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:16px; }}
-  .stat {{ background:#121820; border-radius:8px; padding:14px; text-align:center; }}
+  .stat {{ background:#0b0f14; border-radius:8px; padding:14px; text-align:center; }}
   .stat b {{ display:block; font-size:1.5rem; }}
   .stat span {{ color:var(--muted); font-size:0.8rem; }}
   table {{ width:100%; border-collapse:collapse; font-size:0.85rem; }}
@@ -86,7 +94,7 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
   ul.reasons li {{ display:flex; justify-content:space-between; padding:6px 0;
                     border-bottom:1px solid var(--border); }}
   .footer {{ margin-top:24px; color:var(--muted); font-size:0.8rem; }}
-  .compare {{ background:#121820; border-radius:8px; padding:16px; margin-top:16px; }}
+  .compare {{ background:#0b0f14; border-radius:8px; padding:16px; margin-top:16px; }}
   .compare li {{ margin:6px 0; }}
 </style>
 </head>
@@ -95,7 +103,13 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
 <p class="sub">Generated {now} · v{_esc(app_version)} · independently verifiable</p>
 
 <div class="hero">
-  <div class="status">{status}</div>
+  <div class="hero-head">
+    <div>
+      <div class="eyebrow">The Proof Foundry</div>
+      <div class="status">{status}</div>
+    </div>
+    {f'<img class="seal" src="{seal_uri}" alt="Verified proof receipt seal">' if seal_uri else ''}
+  </div>
   <p>Trust score: <strong>{trust_display}</strong> — {custody.get("verified",0)}/{custody.get("total",0)} archived
      artifacts verified on disk ({_human(custody.get("bytes_in_custody",0))} in custody).</p>
   <div class="grid">
@@ -127,9 +141,9 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
   </table>
 </div>
 
-<p class="footer">Cleanroom never permanently deletes during normal cleanup — items are archived
-or exported to .reg backups. Open the Restore tab or Cleanroom Rewind to roll back.
-This report was generated locally; no data left your PC.</p>
+<p class="footer">Cleanroom by The Proof Foundry™ never permanently deletes during normal cleanup; items are archived
+or exported to .reg backups first. Open Restore or Cleanroom Rewind to roll back.
+This report was generated locally and never left your PC.</p>
 </body>
 </html>'''
     out = Path(output_path)

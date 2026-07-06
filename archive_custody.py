@@ -6,12 +6,12 @@ Prune affects archived copies only — never original live paths.
 """
 from __future__ import annotations
 
-import json
 import shutil
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import brand
+import cleanup_log_io
 
 PRUNE_SAFE = 'Safe to delete'
 PRUNE_REVIEW = 'Review first'
@@ -328,22 +328,8 @@ def _remove_archive_path(dest_path):
 
 
 def append_log_entries(log_path, new_entries):
-    path = Path(log_path)
-    actions = []
-    if path.is_file():
-        try:
-            import restore as restore_module
-            actions = restore_module.load_log(str(path))
-        except Exception:
-            actions = []
-    if isinstance(actions, dict):
-        actions = actions.get('actions', [])
-    if not isinstance(actions, list):
-        actions = []
-    actions.extend(new_entries)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(actions, indent=2), encoding='utf-8')
-    return path
+    _, warning = cleanup_log_io.append_entries(log_path, new_entries)
+    return Path(log_path), warning
 
 
 def apply_prune(records, log_path, receipt_dir=None, dry_run=False, now=None):

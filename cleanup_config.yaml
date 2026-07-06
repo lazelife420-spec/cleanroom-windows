@@ -1,11 +1,13 @@
 paths:
   - C:\Users\KickA\Downloads
+  - C:\Users\KickA\Desktop
+  - C:\Users\KickA\Documents
   - C:\Users\KickA\AppData\Local\Temp
 dry_run: true
 age_days:
-  temp: 7
-  installers: 30
-size_threshold_mb: 200
+  temp: 3
+  installers: 21
+size_threshold_mb: 100
 extensions_archive: ['.msi', '.exe', '.zip', '.7z', '.rar']
 archive_dir: C:\Users\KickA\Downloads\cleanup_archive
 log_file: cleanup_log.json

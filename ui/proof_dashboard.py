@@ -11,6 +11,40 @@ from ui.product_dialogs import show_grouped_popover
 from ui.receipt_animation import ReceiptPrinterPanel
 
 
+def page_header(
+    parent,
+    *,
+    title: str,
+    subtitle: str,
+    card_bg: str,
+    subtitle_wrap: int = 560,
+) -> dict:
+    """Standard tab header: card frame, bold title, one-sentence purpose subtitle.
+
+    The caller places the returned 'frame' with its own pack()/grid() call
+    (tabs mix both geometry managers), and may pack additional widgets
+    (badges, counts, buttons) into 'title_row' after calling this.
+    """
+    header = ctk_theme.frame(parent, card_bg, corner_radius=10)
+    inner = ttk.Frame(header, style='Card.TFrame')
+    inner.pack(fill='x', padx=12, pady=8)
+    title_row = ttk.Frame(inner, style='Card.TFrame')
+    title_row.pack(fill='x')
+    title_lbl = ttk.Label(title_row, text=title, style='CardHeader.TLabel')
+    title_lbl.pack(side='left')
+    subtitle_lbl = ttk.Label(
+        title_row, text=subtitle, style='CardSubHeader.TLabel', wraplength=subtitle_wrap,
+    )
+    subtitle_lbl.pack(side='left', padx=(10, 0))
+    return {
+        'frame': header,
+        'inner': inner,
+        'title_row': title_row,
+        'title_lbl': title_lbl,
+        'subtitle_lbl': subtitle_lbl,
+    }
+
+
 def proof_card(
     parent,
     *,
@@ -404,23 +438,23 @@ class CommandBar:
         self._primary.pack(side='left')
 
         self.tb_scan = ctk_theme.button(
-            self._primary, 'Scan', on_scan,
+            self._primary, ctk_theme.LABEL_SCAN, on_scan,
             fg_color=head_bg, hover_color=accent_soft, text_color=text, height=34,
         )
         self.tb_scan.pack(side='left', padx=(0, 6))
         self.tb_preview = ctk_theme.button(
-            self._primary, 'Preview Receipt', on_preview,
+            self._primary, ctk_theme.LABEL_PREVIEW_RECEIPT, on_preview,
             fg_color=head_bg, hover_color=accent_soft, text_color=text, height=34,
         )
         self.tb_preview.pack(side='left', padx=(0, 6))
         self.tb_apply = ctk_theme.button(
-            self._primary, 'Archive & Clean', on_apply,
+            self._primary, ctk_theme.LABEL_ARCHIVE_CLEAN, on_apply,
             fg_color=self._proof, hover_color=self._proof_dark, text_color=on_accent, primary=True,
             height=34,
         )
         self.tb_apply.pack(side='left', padx=(0, 6))
         self.tb_restore = ctk_theme.button(
-            self._primary, 'Restore', on_restore,
+            self._primary, ctk_theme.LABEL_RESTORE, on_restore,
             fg_color=head_bg, hover_color=accent_soft, text_color=text, height=34,
         )
         self.tb_restore.pack(side='left', padx=(0, 6))
@@ -487,8 +521,8 @@ class CommandBar:
         self._shell.pack_forget()
 
     def set_compact_labels(self, compact: bool) -> None:
-        self.tb_preview.configure(text='Preview' if compact else 'Preview Receipt')
-        self.tb_apply.configure(text='Archive' if compact else 'Archive & Clean')
+        self.tb_preview.configure(text='Preview' if compact else ctk_theme.LABEL_PREVIEW_RECEIPT)
+        self.tb_apply.configure(text='Archive' if compact else ctk_theme.LABEL_ARCHIVE_CLEAN)
 
 
 class ProofDrawer(tk.Frame):
@@ -714,7 +748,7 @@ def candidate_detail_panel(
     receipt_lbl = ttk.Label(detail_inner, text='', style='CardInfo.TLabel', wraplength=wraplength, justify='left')
     why_lbl = ttk.Label(
         detail_inner,
-        text='Run Scan to populate candidates, then click a row to review path, archive destination, and safety notes.',
+        text='Scan to populate candidates, then click a row to review the path, archive destination, and safety notes.',
         style='CardInfo.TLabel',
         wraplength=wraplength,
         justify='left',

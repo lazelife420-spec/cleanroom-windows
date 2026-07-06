@@ -181,3 +181,26 @@ def test_performance_config_round_trip(tmp_path):
     assert loaded['performance']['max_workers'] == 8
     assert loaded['performance']['memory_limit_mb'] == 1024
     assert loaded['performance']['incremental'] is False
+
+
+def test_load_config_resolves_relative_runtime_paths(tmp_path):
+    m = _import_main()
+    import yaml
+
+    cfg = {
+        'paths': ['scan-root'],
+        'archive_dir': 'archive',
+        'log_file': 'cleanup_log.json',
+        'plan_file': 'cleanup_plan.json',
+        'telemetry': {'enabled': False, 'usage_log': 'usage_log.json'},
+    }
+    cfg_path = tmp_path / 'cfg.yaml'
+    cfg_path.write_text(yaml.safe_dump(cfg), encoding='utf-8')
+
+    loaded = m.load_config(str(cfg_path))
+
+    assert loaded['paths'] == [str((tmp_path / 'scan-root').resolve())]
+    assert loaded['archive_dir'] == str((tmp_path / 'archive').resolve())
+    assert loaded['log_file'] == str((tmp_path / 'cleanup_log.json').resolve())
+    assert loaded['plan_file'] == str((tmp_path / 'cleanup_plan.json').resolve())
+    assert loaded['telemetry']['usage_log'] == str((tmp_path / 'usage_log.json').resolve())
