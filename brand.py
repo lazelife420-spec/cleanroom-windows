@@ -25,7 +25,7 @@ REPO_NAME = 'cleanroom-windows'
 DATA_DIR_NAME = 'Cleanroom'
 LEGACY_DATA_DIR_NAME = 'SmartClean'  # Smart Clean → Cleanroom upgrade path
 EXE_NAME = 'Cleanroom'
-APP_VERSION = '1.0.6'
+APP_VERSION = '1.0.7'
 MIGRATION_RECEIPT_NAME = 'migration_receipt.txt'
 
 _ROOT = Path(__file__).resolve().parent
