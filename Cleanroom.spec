@@ -5,7 +5,7 @@ a = Analysis(
     ['C:\\Users\\KickA\\smart_clean_tool\\startup_manager_gui.py'],
     pathex=[],
     binaries=[],
-    datas=[('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\cleanroom-icon.ico', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\cleanroom-icon.png', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\cleanup_config.yaml', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\register_task.ps1', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\run_scheduled.ps1', '.')],
+    datas=[('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.ico', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.png', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\cleanup_config.yaml', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\register_task.ps1', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\run_scheduled.ps1', '.')],
     hiddenimports=['pystray', 'pystray._win32'],
     hookspath=[],
     hooksconfig={},
@@ -32,7 +32,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\cleanroom-icon.ico'],
+    icon=['C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.ico'],
 )
 coll = COLLECT(
     exe,

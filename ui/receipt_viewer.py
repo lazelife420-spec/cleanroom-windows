@@ -54,13 +54,15 @@ class ReceiptViewerDialog:
         module=None,
         action=None,
         action_key=None,
-        bg='#1a1d24',
-        card='#262c36',
-        text_fg='#e5e7eb',
-        accent='#3b82f6',
-        muted='#9ca3af',
-        border='#39414e',
-        on_accent='#ffffff',
+        bg='#0b0f14',
+        card='#101923',
+        text_fg='#f4f7f8',
+        accent='#00d1b2',
+        muted='#91a0af',
+        border='#263746',
+        on_accent='#07111f',
+        danger='#e5484d',
+        danger_dark='#c7373c',
         receipt_available=False,
         open_in_receipt=None,
         **_kwargs,
@@ -74,6 +76,7 @@ class ReceiptViewerDialog:
         colors = dict(
             bg=bg, card=card, accent=accent, text=text_fg,
             muted=muted, border=border, on_accent=on_accent, head=card,
+            danger=danger, danger_dark=danger_dark,
         )
         ctx = receipt_context(
             self._text_body, module=module, action=action,
@@ -95,6 +98,10 @@ class ReceiptViewerDialog:
             self._modal.body, ctx['expanded'], text_color=muted,
             font_size=9, wraplength=620, justify='left',
         ).pack(anchor='w', pady=(2, 8))
+        ctk_theme.label(
+            self._modal.body, brand.APP_BRAND_BYLINE, text_color='#d6a84f',
+            font_size=9, wraplength=620, justify='left',
+        ).pack(anchor='w', pady=(0, 8))
 
         ctk_theme.label(
             self._modal.body, ctx['title'], text_color=text_fg,
@@ -158,7 +165,7 @@ class ReceiptViewerDialog:
         raw_wrap.pack(fill='both', expand=True)
         raw = tk.Text(
             raw_wrap, wrap='word', font=('Consolas', 10),
-            bg='#0f1419', fg=text_fg, relief='flat', padx=10, pady=10,
+            bg='#0b0f14', fg=text_fg, relief='flat', padx=10, pady=10,
         )
         scroll = ctk.CTkScrollbar(raw_wrap, command=raw.yview)
         raw.configure(yscrollcommand=scroll.set)
@@ -191,7 +198,7 @@ class ReceiptViewerDialog:
             '',
             meta.get('proof') or '',
             '',
-            brand.PROOF_FOUNDRY_BYLINE,
+            brand.APP_BRAND_BYLINE,
             'See Raw receipt tab for full proof text.',
         ])
         return '\n'.join(lines)

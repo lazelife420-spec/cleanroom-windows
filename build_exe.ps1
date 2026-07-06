@@ -25,7 +25,7 @@ if ($OneFile) { $opts += '--onefile' }
 if (-not $Console) { $opts += '--noconsole' }
 
 # App icon (exe resource + bundled for the window titlebar)
-$iconPath = Join-Path $scriptDir 'assets\brand\cleanroom-icon.ico'
+$iconPath = Join-Path $scriptDir 'assets\brand\proof-foundry-mark.ico'
 if (-not (Test-Path $iconPath)) {
     $iconPath = Join-Path $scriptDir 'icon.ico'
 }
@@ -33,7 +33,7 @@ if (Test-Path $iconPath) {
     $opts += @('--icon', $iconPath)
     $opts += @('--add-data', "${iconPath};.")
 }
-$iconPng = Join-Path $scriptDir 'assets\brand\cleanroom-icon.png'
+$iconPng = Join-Path $scriptDir 'assets\brand\proof-foundry-mark.png'
 if (-not (Test-Path $iconPng)) {
     $iconPng = Join-Path $scriptDir 'icon.png'
 }

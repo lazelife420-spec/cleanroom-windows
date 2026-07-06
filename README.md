@@ -1,12 +1,12 @@
 # Cleanroom
 
 <p align="center">
-  <img src="assets/brand/cleanroom-logo.png" alt="Cleanroom — Clean safely. Prove everything. Undo anytime." width="640">
+  <img src="assets/brand/proof-foundry-logo-horizontal.png" alt="The Proof Foundry" width="360">
 </p>
 
 **Cleanroom is a local-only Windows cleanup utility that archives first, proves every action, and lets you restore before anything is permanently pruned.**
 
-**Product by The Proof Foundry™.** Build it. Prove it. Ship it.
+**Cleanroom by The Proof Foundry™.** Build it. Prove it. Ship it.
 
 It is not a fake "1,247 issues fixed" optimizer. Every cleanup, uninstall leftover, registry export, and prune is logged, receipted, and reversible from the Restore tab or Cleanroom Rewind.
 
@@ -14,7 +14,7 @@ It is not a fake "1,247 issues fixed" optimizer. Every cleanup, uninstall leftov
 
 **Clean safely. Prove everything. Undo anytime.**
 
-Cleanroom is a Proof Foundry product.
+Cleanroom carries Proof Foundry branding across the desktop shell, proof receipts, exported audit packs, tray icon, and installer surfaces.
 
 Repository: [`cleanroom-windows`](https://github.com/lazelife420-spec/cleanroom-windows)
 

@@ -24,12 +24,12 @@ def _resource_path(name: str) -> Path:
 
 
 def _resolve_ico_path() -> Path | None:
+    if brand.ICON_ICO_PATH.is_file():
+        return brand.ICON_ICO_PATH
     for name in ('cleanroom-icon.ico', 'icon.ico'):
         candidate = _resource_path(name)
         if candidate.is_file():
             return candidate
-    if brand.ICON_ICO_PATH.is_file():
-        return brand.ICON_ICO_PATH
     return None
 
 
