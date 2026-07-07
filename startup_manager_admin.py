@@ -87,12 +87,12 @@ def is_admin():
 
 def enable_registry_run(name: str, command: str, hive_name: str = 'HKEY_CURRENT_USER'):
     """Enable a startup entry in the Windows Run registry key.
-    
+
     Args:
         name: Entry name (e.g., 'MyApp').
         command: Command to run (e.g., 'C:\\Path\\To\\App.exe').
         hive_name: Registry hive ('HKEY_CURRENT_USER' or 'HKEY_LOCAL_MACHINE').
-    
+
     Returns:
         (success: bool, message: str)
     """
@@ -125,11 +125,11 @@ def enable_registry_run(name: str, command: str, hive_name: str = 'HKEY_CURRENT_
 
 def disable_registry_run(name: str, hive_name: str = 'HKEY_CURRENT_USER'):
     """Remove a startup entry from the Windows Run registry key.
-    
+
     Args:
         name: Entry name to disable.
         hive_name: Registry hive.
-    
+
     Returns:
         (success: bool, message: str)
     """

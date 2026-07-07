@@ -34,7 +34,7 @@ def test_disable_telemetry(tmp_path, monkeypatch):
     assert rc == 0
     data = yaml.safe_load(cfg.read_text(encoding='utf-8'))
     assert data.get('telemetry', {}).get('enabled') is False
-    
+
 def test_toggle(tmp_path):
     from enable_telemetry import is_opted_in, set_opt_in
     p = tmp_path / 'telemetry.json'
