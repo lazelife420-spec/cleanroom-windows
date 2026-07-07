@@ -264,33 +264,25 @@ def app_shell_header(
         brand_row, 'Cleanroom', text_color=text, font_size=14, weight='bold',
     ).pack(side='left')
 
-    custody_frame = ctk_theme.frame(left, bar_bg)
-    custody_frame.pack(side='left', padx=(12, 0))
-    pill = ctk_theme.frame(custody_frame, proof_soft, corner_radius=14)
-    pill.pack(side='left')
-    inner = ctk_theme.frame(pill, proof_soft, corner_radius=14)
-    inner.pack(padx=8, pady=4)
-    trust_value = ctk_theme.label(
-        inner, 'Custody trust —', text_color=proof, font_size=ctk_theme.TYPE_MICRO, weight='bold',
-    )
-    trust_value.pack(side='left')
-    trust_caption = ctk_theme.label(
-        inner, '—', text_color=text, font_size=ctk_theme.TYPE_MICRO,
-    )
-    trust_caption.pack(side='left', padx=(4, 0))
-    why_btn = ctk_theme.button(
-        inner, 'Why?', on_why,
-        fg_color=head_bg, hover_color=bg, text_color=muted,
-        width=42, height=22, corner_radius=10,
-    )
-    why_btn.pack(side='left', padx=(6, 0))
-
-    archive_badge = ctk_theme.frame(left, proof_soft, corner_radius=10)
+    # Simpler status indicators - no scary trust metrics
+    status_frame = ctk_theme.frame(left, bar_bg)
+    status_frame.pack(side='left', padx=(12, 0))
+    
+    # Archive-first status
+    archive_status = ctk_theme.frame(status_frame, proof_soft, corner_radius=10)
     ctk_theme.label(
-        archive_badge, 'Archive-first ON',
+        archive_status, 'Archive-first mode ON',
         text_color=proof, font_size=ctk_theme.TYPE_MICRO, weight='bold',
     ).pack(padx=8, pady=3)
-    archive_badge.pack(side='left', padx=(8, 0))
+    archive_status.pack(side='left')
+    
+    # Local-only indicator
+    local_status = ctk_theme.frame(status_frame, muted, corner_radius=10)
+    ctk_theme.label(
+        local_status, 'Local only',
+        text_color=text, font_size=ctk_theme.TYPE_MICRO, weight='bold',
+    ).pack(padx=8, pady=3)
+    local_status.pack(side='left', padx=(8, 0))
 
     right = ctk_theme.frame(row, bar_bg)
     right.pack(side='right')
@@ -309,11 +301,11 @@ def app_shell_header(
 
     return {
         'frame': bar,
-        'custody_frame': custody_frame,
-        'trust_value': trust_value,
-        'trust_caption': trust_caption,
-        'why_btn': why_btn,
-        'archive_badge': archive_badge,
+        'custody_frame': status_frame,  # Updated to use status_frame
+        'trust_value': None,  # Removed - no longer needed
+        'trust_caption': None,  # Removed - no longer needed
+        'why_btn': None,  # Removed - no longer needed
+        'archive_badge': archive_status,  # Updated to use archive_status
         'settings_btn': settings_btn,
         'more_btn': more_btn,
     }
