@@ -836,6 +836,11 @@ class StartupManagerGUI(ctk.CTk):
             phase=getattr(self, '_brand_phase', None),
             progress=getattr(self, '_scan_progress', None),
         )
+        display_size = self.cleanup_total_size if scan_done else int(getattr(self, '_cached_scan_size', 0) or 0)
+        if state in (RECEIPT_READY, RESULTS_READY) and count > 0:
+            hero = f'{count} item{"s" if count != 1 else ""} ready to review'
+            if display_size:
+                sub = f'{self._format_size(display_size)} can be archived safely'
         self._home_page_state = state
         if hasattr(self, '_home_workflow_steps'):
             if state == RECEIPT_READY:
@@ -1560,6 +1565,13 @@ class StartupManagerGUI(ctk.CTk):
         self.hdr_trust_value = shell_parts['trust_value']
         self.hdr_trust_lbl = shell_parts['trust_caption']
         self.hdr_trust_why = shell_parts['why_btn']
+        # Handle None values for removed trust components
+        if self.hdr_trust_value is None:
+            self.hdr_trust_value = None
+        if self.hdr_trust_lbl is None:
+            self.hdr_trust_lbl = None
+        if self.hdr_trust_why is None:
+            self.hdr_trust_why = None
         self._archive_badge = shell_parts['archive_badge']
         self._hdr_settings_btn = shell_parts['settings_btn']
         self._hdr_more_btn = shell_parts['more_btn']
@@ -1572,8 +1584,9 @@ class StartupManagerGUI(ctk.CTk):
         self._archive_banner.pack_forget()
         self._archive_banner_collapsed = True
 
-        self._add_tooltip(self.hdr_trust_value,
-                          'Custody trust — % of archived artifacts verified on disk right now.')
+        if self.hdr_trust_value is not None:
+            self._add_tooltip(self.hdr_trust_value,
+                              'Custody trust — % of archived artifacts verified on disk right now.')
         nxt = THEME_ORDER[(THEME_ORDER.index(CURRENT_THEME) + 1) % len(THEME_ORDER)]
         self._add_tooltip(self._hdr_settings_btn, 'Open Settings (Ctrl+,)')
         self._add_tooltip(self._hdr_more_btn,
@@ -2722,13 +2735,14 @@ class StartupManagerGUI(ctk.CTk):
         trust = None
         if ledger_module and custody.get('total'):
             trust = ledger_module.trust_score(custody['verified'], custody['total'])
-        if trust is not None:
+        if trust is not None and self.hdr_trust_value is not None:
             self.hdr_trust_value.configure(text=f'Custody trust {trust}%')
-            self.hdr_trust_lbl.configure(
-                text=f'· {self._format_size(custody.get("bytes_in_custody", 0))} in custody')
+            if self.hdr_trust_lbl is not None:
+                self.hdr_trust_lbl.configure(
+                    text=f'· {self._format_size(custody.get("bytes_in_custody", 0))} in custody')
         else:
-            self.hdr_trust_value.configure(text='Custody trust —')
-            self.hdr_trust_lbl.configure(text='no archive custody yet')
+            # Trust components removed - no longer display scary metrics
+            pass
         self._update_brand_identity()
 
     def _bind_settings_dirty_tracking(self):
@@ -8480,15 +8494,23 @@ class StartupManagerGUI(ctk.CTk):
         review_count = cleanup_count
         if review_count == 0:
             tone, band_text = ACCENT, 'Nothing pending'
-        elif review_count < 10:
-            tone, band_text = SEVERITY_COLORS['low'], f'{review_count} to review'
-        elif review_count < 30:
-            tone, band_text = SEVERITY_COLORS['medium'], f'{review_count} to review'
+            note_text = 'Open Cleaner to scan and find archive-first candidates.'
         else:
-            tone, band_text = SEVERITY_COLORS['high'], f'{review_count} to review'
+            if review_count == 1:
+                band_text = '1 item ready to review'
+            else:
+                band_text = f'{review_count} items ready to review'
+            note_text = f'{self._format_size(display_size)} can be archived safely'
+            if review_count < 10:
+                tone = SEVERITY_COLORS['low']
+            elif review_count < 30:
+                tone = SEVERITY_COLORS['medium']
+            else:
+                tone = SEVERITY_COLORS['high']
 
         self._draw_review_gauge(review_count, tone)
         self.health_band_lbl.config(text=band_text, fg=tone)
+        self.health_note_lbl.config(text=note_text)
         self.stat_startup_value.config(text=str(startup_count))
         self.stat_cleanup_value.config(text=str(cleanup_count))
         self.stat_size_value.config(text=self._format_size(display_size))
