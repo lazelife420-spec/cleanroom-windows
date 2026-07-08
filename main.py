@@ -243,6 +243,7 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
     files_since_emit = 0
     cancelled = False
     skipped_folders: list[str] = []
+    skipped_paths: list[str] = []
     folder_file_counts: dict[str, int] = {}
     folder_started: dict[str, float] = {}
     summarized_folders: list[str] = []
@@ -284,6 +285,7 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
             'folder_elapsed_s': folder_elapsed,
             'slow_folder': slow,
             'skipped_folders': list(skipped_folders),
+            'skipped_paths': list(skipped_paths),
             'summarized_folders': list(summarized_folders),
             'configured_roots': [str(p) for p in roots],
             'exclude_patterns': list(exclude_patterns),
@@ -304,7 +306,12 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
             if cancel_check and cancel_check():
                 cancelled = True
                 break
-            if not f.is_file():
+            try:
+                is_file = f.is_file()
+            except OSError:
+                skipped_paths.append(str(f))
+                continue
+            if not is_file:
                 continue
             parent = str(f.parent)
             if is_under_skipped(parent):
