@@ -9,10 +9,10 @@ LOCAL_ONLY_TEXT = (
     'ledgers, proof packs, and settings stay on this machine.'
 )
 
-PROOF_FLOW_TEXT = 'Scan  →  Preview Receipt  →  Archive & Clean  →  Restore'
+PROOF_FLOW_TEXT = 'Scan  →  Preview Receipt  →  Archive reviewed items  →  Restore'
 LABEL_SCAN = 'Scan'
 LABEL_PREVIEW_RECEIPT = 'Preview Receipt'
-LABEL_ARCHIVE_CLEAN = 'Archive & Clean'
+LABEL_ARCHIVE_CLEAN = 'Archive reviewed items'
 LABEL_PROOF_LEDGER = 'Proof Ledger'
 LABEL_RESTORE = 'Restore'
 LABEL_RESTORE_SELECTED = 'Restore Selected'
@@ -45,8 +45,8 @@ ARCHIVE_BANNER_TEXT = (
 TAB_CONTEXT = (
     {
         'title': 'Home',
-        'description': 'Proof home — see custody status and choose your next archive-first action.',
-        'next': 'Click Scan to review cleanup candidates, then Preview Receipt before Archive & Clean.',
+        'description': 'Proof home — see archive status and choose your next archive-first action.',
+        'next': 'Click Scan to review archive candidates, then Preview Receipt before Archive reviewed items.',
     },
     {
         'title': 'Proof Ledger',
@@ -60,8 +60,8 @@ TAB_CONTEXT = (
     },
     {
         'title': 'Cleaner',
-        'description': 'Scan configured folders for old installers, temp files, and large reclaimable items.',
-        'next': 'Scan → check candidates → Preview Receipt → Archive & Clean.',
+        'description': 'Scan configured folders for old installers, temp files, and large items ready for archive review.',
+        'next': 'Scan → check candidates → Preview Receipt → Archive reviewed items.',
     },
     {
         'title': 'Uninstaller',

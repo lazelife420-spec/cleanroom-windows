@@ -67,8 +67,8 @@ def cleaner_page_state(
         return (
             SCAN_STOPPED,
             'Scan stopped',
-            'Scan cancelled — no cleanup was performed.',
-            'Scan stopped — no cleanup was performed.',
+            'Scan cancelled — no files were archived.',
+            'Scan stopped — no files were archived.',
         )
     if error:
         short = error if len(error) < 80 else error[:77] + '…'
@@ -99,8 +99,8 @@ def cleaner_page_state(
         return (
             EMPTY_DONE,
             'Scan complete',
-            'No cleanup candidates found in configured folders.',
-            'Scan complete — no candidates found.',
+            'No archive candidates found in configured folders.',
+            'Scan complete — no archive candidates found.',
         )
     return (
         IDLE_READY,
@@ -135,8 +135,8 @@ def home_page_state(
         return (
             SCAN_STOPPED,
             'Scan stopped',
-            'Scan cancelled — no cleanup was performed.',
-            'Scan stopped — no cleanup was performed.',
+            'Scan cancelled — no files were archived.',
+            'Scan stopped — no files were archived.',
         )
     if error:
         short = error if len(error) < 80 else error[:77] + '…'
@@ -145,7 +145,7 @@ def home_page_state(
         return (
             EMPTY_DONE,
             'Archive complete',
-            'Cleanup archived — receipt saved on disk.',
+            'Files archived — receipt saved on disk.',
             'Archive complete.',
         )
     effective = count if scan_done else cached_count
@@ -169,8 +169,8 @@ def home_page_state(
         return (
             EMPTY_DONE,
             'Scan complete',
-            'No cleanup candidates in configured folders.',
-            'Scan complete — no candidates found.',
+            'No archive candidates in configured folders.',
+            'Scan complete — no archive candidates found.',
         )
     if custody_missing:
         return (
@@ -182,6 +182,6 @@ def home_page_state(
     return (
         IDLE_READY,
         'Ready to scan',
-        'Archive-first cleanup with receipts.',
+        'Archive-first review with receipts.',
         'Ready to scan.',
     )

@@ -46,21 +46,21 @@ def test_cleaner_scan_stopped():
     state, hero, _, footer = cleaner_page_state(stopped=True)
     assert state == SCAN_STOPPED
     assert hero == 'Scan stopped'
-    assert 'no cleanup' in footer.lower()
+    assert 'no files' in footer.lower()
 
 
 def test_home_scan_stopped():
     state, hero, _, status = home_page_state(stopped=True)
     assert state == SCAN_STOPPED
     assert 'Scan stopped' in hero
-    assert 'no cleanup' in status.lower()
+    assert 'no files' in status.lower()
 
 
 def test_cleaner_empty_after_scan():
     state, hero, _, footer = cleaner_page_state(scan_done=True, count=0)
     assert state == EMPTY_DONE
     assert hero == 'Scan complete'
-    assert 'no candidates' in footer.lower()
+    assert 'no archive candidates' in footer.lower()
 
 
 def test_cleaner_receipt_ready():

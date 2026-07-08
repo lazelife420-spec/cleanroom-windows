@@ -41,7 +41,7 @@ def test_health_band_labels():
 def test_recommendations_clean_system():
     recs = rec.build_recommendations()
     titles = [r['title'] for r in recs]
-    assert any('No cleanup candidates' in t for t in titles)
+    assert any('No archive candidates' in t for t in titles)
     assert any('System looks lean' in t for t in titles)
     # nothing actionable should be high severity
     assert all(r['severity'] == 'info' for r in recs)
