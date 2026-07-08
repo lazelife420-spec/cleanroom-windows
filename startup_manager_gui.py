@@ -390,7 +390,7 @@ CLEANUP_REASON_META = {
         'hint': 'Empty file past age threshold — usually safe to archive.'},
     'large-file': {
         'label': 'Large file', 'group': GROUP_LARGE_FILE,
-        'hint': 'Large file — review carefully; highest reclaim per item.'},
+        'hint': 'Large file — review carefully; largest item selected for review.'},
     'uninstall-leftover': {
         'label': 'Uninstall leftover', 'group': GROUP_UNINSTALL_REGISTRY,
         'hint': 'Leftover from an uninstalled program — usually safe to archive.'},
@@ -1523,7 +1523,7 @@ class StartupManagerGUI(ctk.CTk):
                     ('Explorer Context Menus', self.open_shell_context_menu_tool),
                     ('Registry Snapshot', self.open_registry_health),
                     ('Cleanroom Rewind', self.open_time_machine),
-                    ('Schedule Cleanup', self.schedule_optimization),
+                    ('Schedule Archive Review', self.schedule_optimization),
                 )),
                 ('Diagnostics', (
                     ('Local Logs', self._show_diagnostics_dialog),
@@ -1724,11 +1724,11 @@ class StartupManagerGUI(ctk.CTk):
                 nxt = (f'{stats["safe_count"]} item(s) marked Safe to delete — '
                        'use Select All Safe, then Delete from Archive.')
             else:
-                nxt = 'Select rows or use Delete Older Than… to reclaim archive disk space.'
+                nxt = 'Select rows or use Delete Older Than… to delete archived copies to free disk space.'
         elif tab_idx == 0:
             count = len(getattr(self, 'cleanup_items', []) or [])
             if count:
-                subtitle = f'{count} cleanup candidate(s) awaiting review'
+                subtitle = f'{count} archive candidate(s) awaiting review'
 
         self.ctx_page_lbl.configure(text=page_title)
         self.ctx_purpose_lbl.configure(text=subtitle)
@@ -1796,12 +1796,12 @@ class StartupManagerGUI(ctk.CTk):
             if scan_status:
                 status = scan_status
             elif count and checked:
-                status = 'Receipt ready · archive-first cleanup unlocked'
+                status = 'Receipt ready · archive-first review unlocked'
             elif count:
                 status = (f'{count:,} candidates found · '
-                          'receipt required before cleanup')
+                          'receipt required before archive')
             elif phase == 'archived':
-                status = 'Cleanup archived · proof saved'
+                status = 'Archive complete · proof saved'
             elif custody.get('missing', 0):
                 status = 'Custody needs review'
             elif getattr(self, '_scan_session_done', False):
@@ -1942,7 +1942,7 @@ class StartupManagerGUI(ctk.CTk):
         for idx, label, tip in (
             (0, 'Home', 'Proof home — custody status and next archive-first action.'),
             (3, 'Cleaner', 'Scan folders and archive reviewed files to custody.'),
-            (6, 'Archive', 'Archive custody — browse, delete, reclaim disk space.'),
+            (6, 'Archive', 'Archive custody — browse, restore, or delete archived copies to free disk space.'),
             (5, 'Restore', 'Restore archived files from the cleanup log.'),
             (1, 'Proof Ledger', 'Every action has a receipt — verify custody and restore.'),
         ):
@@ -3969,7 +3969,7 @@ class StartupManagerGUI(ctk.CTk):
         config_body = settings_card(general, 'Configuration', card_bg=CARD_BG, accent=ACCENT)
         ctk_theme.label(
             config_body,
-            'Cleanup rules live in a local YAML file. Open it to inspect or edit directly.',
+            'Archive rules live in a local YAML file. Open it to inspect or edit directly.',
             text_color=MUTED, font_size=11, wraplength=700, justify='left',
         ).pack(anchor='w', pady=(0, 10))
         self._settings_config_path_lbl = ctk_theme.label(
@@ -6090,12 +6090,12 @@ class StartupManagerGUI(ctk.CTk):
     # ------------------------------------------------------------------
     def _load_cleanup_config(self):
         if not cleanup_main:
-            messagebox.showerror('Cleanup error', 'Cleanup module is unavailable.')
+            messagebox.showerror('Archive error', 'Cleanup module is unavailable.')
             return None
         try:
             return cleanup_main.load_config(self.cleanup_config_path)
         except Exception as e:
-            messagebox.showerror('Cleanup config error', f'Unable to load cleanup config:\n{e}')
+            messagebox.showerror('Archive config error', f'Unable to load cleanup config:\n{e}')
             return None
 
     def _sync_scan_progress_ui(self):
@@ -6409,20 +6409,20 @@ class StartupManagerGUI(ctk.CTk):
         if cfg is None:
             return
         if not self.cleanup_items:
-            messagebox.showinfo('Cleanup', 'No archive candidates available. Scan first.')
+            messagebox.showinfo('Archive review', 'No archive candidates available. Scan first.')
             return
         items = [self.cleanup_items[i] for i in sorted(self.cleanup_selected)
                  if 0 <= i < len(self.cleanup_items)]
         if not items:
-            messagebox.showinfo('Cleanup', 'No candidates are checked. Check at least one item to apply.')
+            messagebox.showinfo('Archive review', 'No candidates are checked. Check at least one item to archive.')
             return
 
         total_bytes = sum(item.get('size', 0) for item in items)
         threshold = cfg.get('confirm_threshold_bytes') or 5 * 1024 * 1024 * 1024
         if total_bytes >= threshold:
             answer = messagebox.askyesno(
-                'Confirm cleanup',
-                f'Cleanup will archive {len(items)} items and reclaim {self._format_size(total_bytes)}. Continue?')
+                'Confirm archive review',
+                f'Archive will move {len(items)} reviewed items into custody. This does not free disk space yet. Continue?')
             if not answer:
                 return
 
@@ -6464,12 +6464,12 @@ class StartupManagerGUI(ctk.CTk):
             self.apply_clean_btn.config(state='normal')
             self.tb_apply.configure(state='normal')
             if err is not None:
-                self._set_status('Cleanup failed.')
-                messagebox.showerror('Cleanup failed', f'Cleanup failed: {err}')
+                self._set_status('Archive failed.')
+                messagebox.showerror('Archive failed', f'Archive failed: {err}')
                 return
             log, dup_count, prf = result
             extra = f' ({dup_count} duplicate(s) separated)' if dup_count else ''
-            self._set_status(f'Cleanup finished: {len(log)} item(s) archived{extra}.')
+            self._set_status(f'Archive complete: {len(log)} item(s) moved into custody{extra}.')
             bought = None
             receipt_path = None
             if receipts_module and log:
@@ -6500,7 +6500,7 @@ class StartupManagerGUI(ctk.CTk):
                         on_complete=_open_proof_report,
                     )
             else:
-                messagebox.showinfo('Cleanup', f'Finished cleanup: {len(log)} items archived.{extra}')
+                messagebox.showinfo('Archive complete', f'Archive complete: {len(log)} items moved into custody.{extra}')
             self._brand_phase = 'archived'
             self._update_brand_identity()
             self.refresh_cleanup()
@@ -8699,7 +8699,7 @@ class StartupManagerGUI(ctk.CTk):
 
     def open_cleanup_log(self):
         if not self.restore_log_path.exists():
-            messagebox.showwarning('Open log', f'Cleanup log not found: {self.restore_log_path}')
+            messagebox.showwarning('Open log', f'Archive log not found: {self.restore_log_path}')
             return
         try:
             os.startfile(str(self.restore_log_path))

@@ -73,8 +73,9 @@ def build_recommendations(folder_count=0, registry_count=0, cleanup_count=0,
         recs.append({
             'severity': sev,
             'title': f'Archive {cleanup_count} reviewed candidate(s)',
-            'detail': (f'Move reviewed files into custody to free up {_human_size(cleanup_bytes)}. '
-                       'Nothing is deleted — every move is logged and restorable.'),
+            'detail': (f'Review {_human_size(cleanup_bytes)} for archive. '
+                       'Delete archived copies later to free disk space. '
+                       'Nothing is deleted during archive — every move is logged and restorable.'),
         })
     else:
         recs.append({

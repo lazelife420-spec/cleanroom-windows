@@ -878,10 +878,10 @@ class ProofSummaryCard(tk.Frame):
             btn.config(state='normal')
 
     def show_scan_results(self, count: int, size_text: str, checked: int):
-        self._title_lbl.config(text=f'{count:,} cleanup candidate{"s" if count != 1 else ""}')
+        self._title_lbl.config(text=f'{count:,} archive candidate{"s" if count != 1 else ""}')
         self._badge_lbl.config(text='SCAN RESULTS', fg=self._proof)
         self._summary_lbl.config(
-            text=(f'{size_text} reclaimable · {checked:,} checked for archive.\n'
+            text=(f'{size_text} selected for review · {checked:,} checked for archive.\n'
                   'Open Cleaner to review paths and preview the receipt before archiving.'))
         self._btn_open.config(state='normal')
         self._btn_copy.config(state='normal')
@@ -979,7 +979,7 @@ def brand_identity_block(
     muted: str,
     logo_photo=None,
     default_title: str = 'Cleanroom',
-    default_tagline: str = 'Archive-first cleanup, with receipts.',
+    default_tagline: str = 'Archive-first review, with receipts.',
     default_status: str = '',
     default_pill: str = 'Receipt-backed',
 ) -> dict:
