@@ -3913,15 +3913,15 @@ class StartupManagerGUI(ctk.CTk):
             local_body,
             'All receipts, custody checks, and proof packs stay on this PC. '
             'Nothing is uploaded or shared.',
-            text_color=MUTED, font_size=10, wraplength=680, justify='left',
-        ).pack(anchor='w', pady=(6, 0))
+            text_color=MUTED, font_size=11, wraplength=680, justify='left',
+        ).pack(anchor='w', pady=(8, 0))
 
         app_body = settings_card(general, 'Application', card_bg=CARD_BG, accent=ACCENT)
         ctk_theme.label(
             app_body,
             'Startup behavior, appearance, and window preferences.',
-            text_color=MUTED, font_size=10, wraplength=680, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=700, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
 
         self.set_scan_on_startup = tk.BooleanVar(
             value=bool(load_ui_prefs().get('scan_on_startup', False)))
@@ -3970,8 +3970,8 @@ class StartupManagerGUI(ctk.CTk):
         ctk_theme.label(
             config_body,
             'Cleanup rules live in a local YAML file. Open it to inspect or edit directly.',
-            text_color=MUTED, font_size=10, wraplength=680, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=700, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         self._settings_config_path_lbl = ctk_theme.label(
             config_body, '', text_color=TEXT, font_size=10, wraplength=680, justify='left')
         self._settings_config_path_lbl.pack(anchor='w', pady=(0, 8))
@@ -3988,8 +3988,8 @@ class StartupManagerGUI(ctk.CTk):
             shell_body,
             'Advanced utility — install Cleanroom actions in File Explorer (per-user HKCU). '
             'Choose presets, add custom menus, then Install or Remove from Explorer.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         shell_row = ttk.Frame(shell_body, style='Card.TFrame')
         shell_row.pack(anchor='w')
         self._settings_shell_btn = ttk.Button(
@@ -4018,8 +4018,8 @@ class StartupManagerGUI(ctk.CTk):
         ctk_theme.label(
             scan_body,
             'Folders Cleanroom scans, age thresholds, and quick toggles. Save Settings to apply.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
 
         scan_cols = ttk.Frame(scan_body, style='Card.TFrame')
         scan_cols.pack(fill='both', expand=True)
@@ -4077,8 +4077,8 @@ class StartupManagerGUI(ctk.CTk):
         ctk_theme.label(
             archive_body,
             'Where archived copies are stored and when files become eligible for custody review.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         archive_grid = ttk.Frame(archive_body, style='Card.TFrame')
         archive_grid.pack(fill='x')
         ttk.Label(archive_grid, text='Archive folder:', style='CardInfo.TLabel').grid(
@@ -4111,8 +4111,8 @@ class StartupManagerGUI(ctk.CTk):
             custody_body,
             'Control when archived copies become safe to delete. Deleting from archive removes '
             'the archived copy only — original live files are never touched.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         custody_grid = ttk.Frame(custody_body, style='Card.TFrame')
         custody_grid.pack(fill='x')
         self.set_prune_recent_days = tk.IntVar(value=7)
@@ -4135,8 +4135,8 @@ class StartupManagerGUI(ctk.CTk):
             receipt_body,
             'Cleanroom writes human-readable .cleanroom-receipt files after each archive. '
             'Legacy .txt receipts still open. Receipts stay local — no upload.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         receipt_btns = ttk.Frame(receipt_body, style='Card.TFrame')
         receipt_btns.pack(fill='x')
         ttk.Button(receipt_btns, text='Open Latest Receipt', style='Action.TButton',
@@ -4154,8 +4154,8 @@ class StartupManagerGUI(ctk.CTk):
         ctk_theme.label(
             power_body,
             'Denser tables and tighter spacing for experienced operators.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         ctk_theme.switch(
             power_body, 'Power user mode (denser tables)', self.set_power_var,
             text_color=TEXT, progress_color=ACCENT,
@@ -4167,8 +4167,8 @@ class StartupManagerGUI(ctk.CTk):
         ctk_theme.label(
             safety_body,
             'Exclude patterns and whitelist entries Cleanroom must never touch during scan.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 8))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 10))
         patterns = ttk.Frame(safety_body, style='Card.TFrame')
         patterns.pack(fill='both', expand=True)
         excl_col = ttk.Frame(patterns, style='Card.TFrame')
@@ -4192,8 +4192,8 @@ class StartupManagerGUI(ctk.CTk):
             perf_body,
             'Use the parallel, incremental scanner for large or repeated scans. '
             'Save Settings, then run a new scan to apply changes.',
-            text_color=MUTED, font_size=10, wraplength=720, justify='left',
-        ).pack(anchor='w', pady=(0, 10))
+            text_color=MUTED, font_size=11, wraplength=740, justify='left',
+        ).pack(anchor='w', pady=(0, 12))
 
         perf_header = ttk.Frame(perf_body, style='Card.TFrame')
         perf_header.pack(fill='x', pady=(0, 10))
