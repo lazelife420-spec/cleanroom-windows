@@ -2234,6 +2234,20 @@ class StartupManagerGUI(ctk.CTk):
         self.foresight_sub_lbl.pack(side='left', padx=(8, 0))
         self._add_tooltip(fs_card, 'Free-space trend summary — text only, no chart.')
 
+        free_card = ctk_theme.frame(scroll, CARD_BG, corner_radius=10)
+        free_card.pack(fill='x', pady=(0, 10))
+        self._home_free_space = free_card
+        free_inner = ttk.Frame(free_card, style='Card.TFrame')
+        free_inner.pack(fill='x', padx=12, pady=8)
+        tk.Label(free_inner, text='Archiving moves files into custody. It does not free disk space yet.',
+                 bg=CARD_BG, fg=MUTED, font=('Segoe UI', 9), wraplength=640, justify='left').pack(
+                     side='left', fill='x', expand=True)
+        free_btn = ttk.Button(free_inner, text='Open Archive', style='Action.TButton',
+                              command=lambda: self._navigate_to_tab(6))
+        free_btn.pack(side='right', padx=(12, 0))
+        self._add_tooltip(free_card,
+                          'To free disk space, open Archive and delete archived copies. Original live files are not touched.')
+
         rec_card = ttk.Frame(scroll, style='Card.TFrame')
         rec_card.pack(fill='both', expand=True)
         self._home_rec = rec_card
@@ -2481,6 +2495,14 @@ class StartupManagerGUI(ctk.CTk):
         qa.grid(row=2, column=0, sticky='ew', padx=10, pady=(0, 4))
         qa_inner = ttk.Frame(qa, style='Card.TFrame')
         qa_inner.pack(fill='x', padx=10, pady=8)
+
+        banner = ctk_theme.frame(qa_inner, HEAD_BG, corner_radius=8)
+        banner.pack(fill='x', pady=(0, 10))
+        tk.Label(banner,
+                 text='Archived copies use disk space. Delete archived copies to free space.',
+                 bg=HEAD_BG, fg=TEXT, font=('Segoe UI', 10, 'bold'), wraplength=800, justify='left').pack(
+                     anchor='w', padx=12, pady=8)
+        self._archive_free_space_banner = banner
 
         qa_primary = ttk.Frame(qa_inner, style='Card.TFrame')
         qa_primary.pack(fill='x')
@@ -3194,7 +3216,7 @@ class StartupManagerGUI(ctk.CTk):
             title_color=TEXT,
             state_text='Ready to scan',
             state_color=PROOF,
-            subtitle='',
+            subtitle='Review files, then archive — nothing is deleted.',
             title_font_size=15,
             state_font_size=11,
             subtitle_wrap=480,

@@ -882,7 +882,7 @@ class ProofSummaryCard(tk.Frame):
         self._badge_lbl.config(text='SCAN RESULTS', fg=self._proof)
         self._summary_lbl.config(
             text=(f'{size_text} selected for review · {checked:,} checked for archive.\n'
-                  'Open Cleaner to review paths and preview the receipt before archiving.'))
+                  'Open Cleaner to review paths. To free disk space, open Archive and delete archived copies.'))
         self._btn_open.config(state='normal')
         self._btn_copy.config(state='normal')
         self._btn_view.config(state='normal')
