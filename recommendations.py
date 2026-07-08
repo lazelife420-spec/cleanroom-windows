@@ -73,13 +73,13 @@ def build_recommendations(folder_count=0, registry_count=0, cleanup_count=0,
         recs.append({
             'severity': sev,
             'title': f'Archive {cleanup_count} reviewed candidate(s)',
-            'detail': (f'Reclaim {_human_size(cleanup_bytes)} by moving reviewed files into custody. '
+            'detail': (f'Move reviewed files into custody to free up {_human_size(cleanup_bytes)}. '
                        'Nothing is deleted — every move is logged and restorable.'),
         })
     else:
         recs.append({
             'severity': 'info',
-            'title': 'No cleanup candidates found',
+            'title': 'No archive candidates found',
             'detail': 'Your configured folders look clean. Re-scan periodically to keep it that way.',
         })
 
@@ -88,7 +88,7 @@ def build_recommendations(folder_count=0, registry_count=0, cleanup_count=0,
         recs.append({
             'severity': 'medium',
             'title': f'{large} large file(s) detected',
-            'detail': 'Review big, old files first — they reclaim the most space per item.',
+            'detail': 'Review big, old files first — they offer the most space per item for review.',
         })
 
     partial = reason_counts.get('partial-download', 0)

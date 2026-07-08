@@ -840,7 +840,7 @@ class StartupManagerGUI(ctk.CTk):
         if state in (RECEIPT_READY, RESULTS_READY) and count > 0:
             hero = f'{count} item{"s" if count != 1 else ""} ready to review'
             if display_size:
-                sub = f'{self._format_size(display_size)} can be archived safely'
+                sub = f'{self._format_size(display_size)} selected for archive review'
         self._home_page_state = state
         if hasattr(self, '_home_workflow_steps'):
             if state == RECEIPT_READY:
@@ -1592,7 +1592,7 @@ class StartupManagerGUI(ctk.CTk):
         self._add_tooltip(self._hdr_more_btn,
                           f'More tools — theme ({PALETTES[CURRENT_THEME]["LABEL"]} → '
                           f'{PALETTES[nxt]["LABEL"]}), receipts, proof pack, schedule.')
-        self._add_tooltip(self.tb_scan, 'Scan configured folders for cleanup candidates. (F5 refreshes everything)')
+        self._add_tooltip(self.tb_scan, 'Scan configured folders for archive candidates. (F5 refreshes everything)')
         self._add_tooltip(self.tb_preview, 'Preview what the Cleanroom Receipt will say before you archive anything.')
         self._add_tooltip(self.tb_apply, 'Move checked items to the archive — nothing is permanently deleted.')
         self._add_tooltip(self.tb_restore, 'Open Restore tab and reload archived entries.')
@@ -1697,15 +1697,15 @@ class StartupManagerGUI(ctk.CTk):
                 subtitle = 'Scanning configured folders…'
                 nxt = 'Wait for scan to finish before previewing or archiving.'
             elif count == 0 and getattr(self, '_scan_session_done', False):
-                subtitle = 'Scan complete — no candidates found'
+                subtitle = 'Scan complete — no archive candidates found'
                 nxt = 'Try Settings → Relaxed scan, then Scan again.'
             elif count == 0:
                 subtitle = 'Ready to scan'
                 nxt = ('Scan checks your configured folders for old installers, temp files, '
-                       'and large reclaimable items — see Settings for the exact list.')
+                       'and large items ready for archive review — see Settings for the exact list.')
             else:
-                subtitle = f'{count} candidates · {checked} checked'
-                nxt = f'{checked} item(s) ready — Preview Receipt, then Archive & Clean.'
+                subtitle = f'{count} archive candidates · {checked} checked'
+                nxt = f'{checked} item(s) ready — Preview Receipt, then Archive reviewed items.'
         elif tab_idx == 4:
             entry = self._selected_program() if hasattr(self, 'uninstall_tree') else None
             if entry and program_advice:
@@ -2156,12 +2156,12 @@ class StartupManagerGUI(ctk.CTk):
             cta_row, text=ctk_theme.LABEL_PROOF_LEDGER, style='Action.TButton',
             command=lambda: self._navigate_to_tab(1))
         self.dashboard_secondary_btn.pack(side='left', padx=(8, 0))
-        self._add_tooltip(self.dashboard_primary_btn, 'Scan configured folders for cleanup candidates.')
+        self._add_tooltip(self.dashboard_primary_btn, 'Scan configured folders for archive candidates.')
         self.preview_receipt_btn = self.dashboard_preview_btn
 
         workflow_parts = workflow_step_strip(
             self.optimizer_tab,
-            steps=('Scan', 'Preview Receipt', 'Archive & Clean', 'Restore'),
+            steps=('Scan', 'Preview Receipt', 'Archive reviewed items', 'Restore'),
             card_bg=CARD_BG, accent=ACCENT, proof=PROOF, muted=MUTED,
         )
         workflow_strip = workflow_parts['frame']
@@ -2188,11 +2188,11 @@ class StartupManagerGUI(ctk.CTk):
         self.health_band_lbl = trust_tile['value_lbl']
         self.health_note_lbl = trust_tile['note_lbl']
         self.health_note_lbl.config(text='Evidence only')
-        self._add_tooltip(health_card, 'Cleanup candidates awaiting your review.')
+        self._add_tooltip(health_card, 'Archive candidates awaiting your review.')
 
         self.stat_startup_value = self._stat_card_compact(cards, 1, 'Startup items')
-        self.stat_cleanup_value = self._stat_card_compact(cards, 2, 'Cleanup candidates')
-        self.stat_size_value = self._stat_card_compact(cards, 3, 'Reclaimable space')
+        self.stat_cleanup_value = self._stat_card_compact(cards, 2, 'Archive candidates')
+        self.stat_size_value = self._stat_card_compact(cards, 3, 'Space selected for review')
 
         self._home_scroll = ctk.CTkScrollableFrame(
             self.optimizer_tab, fg_color=BG, corner_radius=0,
@@ -2277,7 +2277,7 @@ class StartupManagerGUI(ctk.CTk):
         self._home_rec_empty = self._build_workspace_empty_panel(
             rec_body,
             'No recommendations yet.',
-            'Scan Downloads, Desktop, Documents, and Temp to surface reclaimable files.\n'
+            'Scan Downloads, Desktop, Documents, and Temp to surface files ready for archive review.\n'
             'Cleanroom shows archive-first guidance with receipts for every action.',
             ctk_theme.LABEL_SCAN,
             self.refresh_cleanup,
@@ -2379,7 +2379,7 @@ class StartupManagerGUI(ctk.CTk):
         self.activity_tree.tag_configure('missing', foreground=MUTED)
         self.activity_empty = self._make_empty_hint(
             self.activity_tree, 'No Cleanroom actions logged yet.\n'
-                                'Scan and Archive & Clean from the Cleaner tab to see actions here.')
+                                'Scan and Archive reviewed items from the Cleaner tab to see actions here.')
         self._activity_feed = []
         self._activity_split_mode = None
 
@@ -2437,7 +2437,7 @@ class StartupManagerGUI(ctk.CTk):
         self._activity_empty_panel = self._build_workspace_empty_panel(
             self._activity_container,
             'No Cleanroom actions yet',
-            'Scan and Archive & Clean from the Cleaner tab — every archive-first '
+            'Scan and Archive reviewed items from the Cleaner tab — every archive-first '
             'action shows up here with a receipt and custody status.',
             'Open Cleaner', lambda: self._navigate_to_tab(3),
         )
@@ -2565,7 +2565,7 @@ class StartupManagerGUI(ctk.CTk):
         self._archive_empty_panel = self._build_workspace_empty_panel(
             self._archive_body,
             'No archived files yet',
-            'Scan and Archive & Clean from the Cleaner tab — files move here first, '
+            'Scan and Archive reviewed items from the Cleaner tab — files move here first, '
             'and originals are never touched until you delete the archived copy.',
             'Refresh', self.refresh_archive_browser,
         )
@@ -2609,7 +2609,7 @@ class StartupManagerGUI(ctk.CTk):
         self.archive_tree.tag_configure('evenrow', background=ROW_ALT)
         self.archive_empty = self._make_empty_hint(
             self.archive_tree, 'No archived files yet.\n'
-                                'Scan and Archive & Clean from the Cleaner tab — files appear here in custody.')
+                                'Scan and Archive reviewed items from the Cleaner tab — files appear here in custody.')
         self._bind_selectable_table(
             self.archive_tree,
             on_select=self._on_archive_select,
@@ -3222,8 +3222,8 @@ class StartupManagerGUI(ctk.CTk):
         self._cleanup_chips = chips
         for col in range(4):
             chips.grid_columnconfigure(col, weight=1)
-        self.cleanup_count_label = cleaner_summary_tile(chips, text='0 candidates', row=0, column=0)
-        self.cleanup_size_label = cleaner_summary_tile(chips, text='0B reclaimable', row=0, column=1)
+        self.cleanup_count_label = cleaner_summary_tile(chips, text='0 archive candidates', row=0, column=0)
+        self.cleanup_size_label = cleaner_summary_tile(chips, text='0B selected for review', row=0, column=1)
         self.cleanup_archive_label = cleaner_summary_tile(chips, text='Archive: —', row=0, column=2)
         self.cleanup_cat_lbl = cleaner_summary_tile(chips, text='', row=0, column=3, padx=(0, 0))
 
@@ -3320,9 +3320,9 @@ class StartupManagerGUI(ctk.CTk):
         self._cleanup_detail_panel = detail
         self._cleanup_empty_panel = self._build_workspace_empty_panel(
             body,
-            'No cleanup candidates yet.',
+            'No archive candidates yet.',
             'Scan Downloads, Desktop, Documents, and Temp for old installers, '
-            'temp files, and large reclaimable items.',
+            'temp files, and large items ready for archive review.',
             ctk_theme.LABEL_SCAN,
             self.refresh_cleanup,
         )
@@ -3344,9 +3344,9 @@ class StartupManagerGUI(ctk.CTk):
         self._scan_counter_folders.grid(row=0, column=0, padx=8)
         self._scan_counter_files = ttk.Label(counters, text='Files checked: 0', style='Badge.TLabel')
         self._scan_counter_files.grid(row=0, column=1, padx=8)
-        self._scan_counter_candidates = ttk.Label(counters, text='Candidates: 0', style='Badge.TLabel')
+        self._scan_counter_candidates = ttk.Label(counters, text='Archive candidates: 0', style='Badge.TLabel')
         self._scan_counter_candidates.grid(row=0, column=2, padx=8)
-        self._scan_counter_size = ttk.Label(counters, text='Reclaimable: 0B', style='Badge.TLabel')
+        self._scan_counter_size = ttk.Label(counters, text='Selected for review: 0B', style='Badge.TLabel')
         self._scan_counter_size.grid(row=1, column=0, padx=8, pady=(6, 0))
         self._scan_counter_elapsed = ttk.Label(counters, text='Elapsed: 0s', style='Badge.TLabel')
         self._scan_counter_elapsed.grid(row=1, column=1, padx=8, pady=(6, 0))
@@ -3364,7 +3364,7 @@ class StartupManagerGUI(ctk.CTk):
         status.grid(row=4, column=0, sticky='ew', padx=10, pady=(0, 8))
         self.cleanup_status_lbl = ttk.Label(status, text='Ready to scan.', style='Info.TLabel')
         self.cleanup_status_lbl.pack(side='left')
-        self._add_tooltip(self.scan_btn, 'Scan configured folders for cleanup candidates.')
+        self._add_tooltip(self.scan_btn, 'Scan configured folders for archive candidates.')
         self._add_tooltip(self.apply_clean_btn, 'Archive the checked candidate files.')
         self._add_tooltip(self.cleaner_preview_btn, 'Preview the Cleanroom Receipt before archiving.')
         self._add_tooltip(self.dedupe_check, 'Enable duplicate detection before archiving.')
@@ -3744,7 +3744,7 @@ class StartupManagerGUI(ctk.CTk):
         self._restore_empty_panel = self._build_workspace_empty_panel(
             restore_frame,
             'No restore entries',
-            'Scan and Archive & Clean from the Cleaner tab — archived files show up '
+            'Scan and Archive reviewed items from the Cleaner tab — archived files show up '
             'here, ready to restore to their original path.',
             'Reload Log', self.refresh_restore,
         )
@@ -3767,7 +3767,7 @@ class StartupManagerGUI(ctk.CTk):
         self.restore_tree.tag_configure('evenrow', background=ROW_ALT)
         self.restore_empty_hint = self._make_empty_hint(
             self.restore_tree, 'No restore entries.\n'
-                                'Scan and Archive & Clean from the Cleaner tab — archived files show up here.')
+                                'Scan and Archive reviewed items from the Cleaner tab — archived files show up here.')
         self._refresh_empty_hint(self.restore_empty_hint, self.restore_tree)
         restore_vscroll = ttk.Scrollbar(restore_left, orient='vertical', command=self.restore_tree.yview)
         restore_hscroll = ttk.Scrollbar(restore_left, orient='horizontal', command=self.restore_tree.xview)
@@ -6114,8 +6114,8 @@ class StartupManagerGUI(ctk.CTk):
         if hasattr(self, '_scan_counter_folders'):
             self._scan_counter_folders.config(text=f'Folders: {folders}')
             self._scan_counter_files.config(text=f'Files checked: {files:,}')
-            self._scan_counter_candidates.config(text=f'Candidates: {cands}')
-            self._scan_counter_size.config(text=f'Reclaimable: {size}')
+            self._scan_counter_candidates.config(text=f'Archive candidates: {cands}')
+            self._scan_counter_size.config(text=f'Selected for review: {size}')
             self._scan_counter_elapsed.config(text=f'Elapsed: {elapsed_txt}')
         if hasattr(self, '_scan_loading_bar'):
             try:
@@ -6297,8 +6297,8 @@ class StartupManagerGUI(ctk.CTk):
                             if 0 <= i < len(self.cleanup_items))
         n = len(self.cleanup_items)
         checked = len(self.cleanup_selected)
-        self.cleanup_count_label.config(text=f'{n} candidates · {checked} checked')
-        self.cleanup_size_label.config(text=f'{self._format_size(selected_size)} reclaimable')
+        self.cleanup_count_label.config(text=f'{n} archive candidates · {checked} checked')
+        self.cleanup_size_label.config(text=f'{self._format_size(selected_size)} selected for review')
         reason_counts = {}
         for item in self.cleanup_items:
             reason = item.get('reason') or 'other'
@@ -6409,7 +6409,7 @@ class StartupManagerGUI(ctk.CTk):
         if cfg is None:
             return
         if not self.cleanup_items:
-            messagebox.showinfo('Cleanup', 'No cleanup candidates available. Scan first.')
+            messagebox.showinfo('Cleanup', 'No archive candidates available. Scan first.')
             return
         items = [self.cleanup_items[i] for i in sorted(self.cleanup_selected)
                  if 0 <= i < len(self.cleanup_items)]
@@ -8580,9 +8580,9 @@ class StartupManagerGUI(ctk.CTk):
         size = self._format_size(self.cleanup_total_size)
         text = (
             'CLEANROOM — SCAN SUMMARY\n\n'
-            f'Candidates: {n:,}\n'
+            f'Archive candidates: {n:,}\n'
             f'Checked for archive: {checked:,}\n'
-            f'Reclaimable: {size}\n\n'
+            f'Selected for review: {size}\n\n'
             'Open Cleaner to review paths and preview the receipt before archiving.'
         )
         try:
