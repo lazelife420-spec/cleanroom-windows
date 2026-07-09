@@ -201,6 +201,17 @@ class CleanroomModal:
         txt.configure(state='disabled')
         return txt
 
+    def entry(self, *, width: int = 260, show: str = '', default: str = ''):
+        """Add a styled single-line text entry and return its StringVar."""
+        var = tk.StringVar(value=default)
+        inp = ctk.CTkEntry(
+            self.body, textvariable=var, show=show,
+            width=width, fg_color=self.colors['head'],
+            border_color=self.colors['border'], text_color=self.colors['text'],
+        )
+        inp.pack(anchor='w', pady=(12, 0))
+        return var, inp
+
     def add_button(self, label: str, command, *, primary: bool = False, side: str = 'right',
                    danger: bool = False):
         fg = self.colors['danger'] if danger else (
