@@ -2,7 +2,7 @@
 from PyInstaller.utils.hooks import collect_all
 from PyInstaller.utils.hooks import copy_metadata
 
-datas = [('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.ico', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.png', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\cleanup_config.yaml', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\register_task.ps1', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\run_scheduled.ps1', '.')]
+datas = [('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\cleanroom-icon.ico', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\cleanroom-icon.png', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\cleanup_config.yaml', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\register_task.ps1', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\run_scheduled.ps1', '.')]
 binaries = []
 hiddenimports = []
 datas += copy_metadata('customtkinter')
@@ -41,7 +41,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.ico'],
+    icon=['C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\cleanroom-icon.ico'],
 )
 coll = COLLECT(
     exe,
