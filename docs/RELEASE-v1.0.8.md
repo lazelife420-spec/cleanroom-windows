@@ -1,4 +1,4 @@
-**Cleanroom is a local-only Windows cleanup utility that archives first, proves every action, and lets you restore before anything is permanently pruned.**
+**Cleanroom is a local-only Windows cleanup utility built on an archive-first proof-loop: archive first, prove every action, and restore before anything is permanently pruned.**
 
 Cleanroom is a Proof Foundry product.
 
