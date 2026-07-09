@@ -1,12 +1,21 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import copy_metadata
+
+datas = [('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.ico', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.png', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\cleanup_config.yaml', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\register_task.ps1', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\run_scheduled.ps1', '.')]
+binaries = []
+hiddenimports = []
+datas += copy_metadata('customtkinter')
+tmp_ret = collect_all('customtkinter')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
     ['C:\\Users\\KickA\\smart_clean_tool\\startup_manager_gui.py'],
     pathex=[],
-    binaries=[],
-    datas=[('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.ico', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\assets\\brand\\proof-foundry-mark.png', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\cleanup_config.yaml', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\register_task.ps1', '.'), ('C:\\Users\\KickA\\smart_clean_tool\\run_scheduled.ps1', '.')],
-    hiddenimports=['pystray', 'pystray._win32'],
+    binaries=binaries,
+    datas=datas,
+    hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

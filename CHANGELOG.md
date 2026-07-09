@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-07-09 — v1.0.8 Functionality rescue: real permanent delete flow
+
+- **Permanently Delete Selected from PC** — Archive Review now has a red danger button that permanently removes selected files from their original locations. This is not an archive action and cannot be undone by Cleanroom.
+- **Typed DELETE confirmation** — Permanent delete requires the user to type `DELETE` in a confirmation dialog before any file is touched.
+- **PC delete receipts** — Every permanent delete writes a `pc_delete_receipt_*.cleanroom-receipt` to the receipts directory, naming every deleted path and byte count.
+- **Delete audit log** — Every permanent delete appends an `action: deleted` row to `cleanup_log.json` alongside existing `archived` rows.
+- **Delete safety module** — New `delete_safety.py` prevents deletion of system directories, drive roots, program files, and resolves symlinks to block bypass attempts.
+- **Context menu delete path** — Right-click on a Cleaner candidate exposes "Permanently delete selected from PC…" for single-item deletes.
+- **Broken reparse points no longer kill scan** — Symlinks/junctions pointing to missing targets are skipped gracefully instead of raising an unhandled error.
+- **Honest archive/review wording** — "Archive review" copy is accurate: archiving moves files into custody; it does not free disk space yet.
+- **Free-space path clarified** — Home and Cleaner direct users to the Archive tab to delete archived copies when they want to reclaim space.
+
 ## 2026-07-01 — v1.0.7 Home/Cleaner v2 UI polish
 
 - **Home v2 layout** — Proof Foundry byline now visible on the Home hero at first launch; positions Cleanroom as a Proof Foundry product immediately.
