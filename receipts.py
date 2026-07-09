@@ -91,3 +91,28 @@ def write_prune_receipt(pruned_entries, bytes_pruned=None, receipt_dir=None, now
         encoding='utf-8',
     )
     return path
+
+
+def format_delete_receipt(deleted_entries, bytes_deleted=None, now=None):
+    return render.format_delete_receipt(
+        deleted_entries,
+        bytes_deleted=bytes_deleted,
+        now=now,
+        motto=brand.APP_MOTTO,
+        product_line=brand.PROOF_FOUNDRY_BYLINE,
+    )
+
+
+def write_delete_receipt(deleted_entries, bytes_deleted=None, receipt_dir=None, now=None):
+    """Write a receipt for permanent deletion from the PC."""
+    if not deleted_entries:
+        return None
+    now = now or datetime.now()
+    rdir = Path(receipt_dir or RECEIPT_DIR)
+    rdir.mkdir(parents=True, exist_ok=True)
+    path = rdir / f'pc_delete_receipt_{now.strftime("%Y%m%d_%H%M%S")}{RECEIPT_EXT}'
+    path.write_text(
+        format_delete_receipt(deleted_entries, bytes_deleted=bytes_deleted, now=now),
+        encoding='utf-8',
+    )
+    return path

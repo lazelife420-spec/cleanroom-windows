@@ -159,6 +159,11 @@ except Exception:
     registry_health = None
 
 try:
+    import delete_safety
+except Exception:
+    delete_safety = None
+
+try:
     import proof as proof_module
 except Exception:
     proof_module = None
@@ -750,7 +755,7 @@ class StartupManagerGUI(ctk.CTk):
         count = len(self.cleanup_items or [])
         show_actions = count > 0 and state not in (LOADING, SCAN_STOPPED)
         scanning = state == LOADING
-        for attr in ('cleaner_preview_btn', 'apply_clean_btn'):
+        for attr in ('cleaner_preview_btn', 'apply_clean_btn', 'delete_live_btn'):
             if not hasattr(self, attr):
                 continue
             btn = getattr(self, attr)
@@ -3238,6 +3243,10 @@ class StartupManagerGUI(ctk.CTk):
         self.apply_clean_btn = ttk.Button(
             cta_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton', command=self.apply_cleanup)
         self.apply_clean_btn.pack(side='left', padx=(8, 0))
+        self.delete_live_btn = ttk.Button(
+            cta_row, text='Permanently Delete Selected from PC…', style='Danger.TButton',
+            command=self.confirm_delete_live_files)
+        self.delete_live_btn.pack(side='left', padx=(8, 0))
 
         chips = ttk.Frame(self.cleanup_tab, style='Content.TFrame')
         chips.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 6))
@@ -3389,6 +3398,9 @@ class StartupManagerGUI(ctk.CTk):
         self._add_tooltip(self.scan_btn, 'Scan configured folders for archive candidates.')
         self._add_tooltip(self.apply_clean_btn, 'Archive the checked candidate files.')
         self._add_tooltip(self.cleaner_preview_btn, 'Preview the Cleanroom Receipt before archiving.')
+        self._add_tooltip(
+            self.delete_live_btn,
+            'Permanently delete the checked candidate files from their original locations. Requires typed confirmation.')
         self._add_tooltip(self.dedupe_check, 'Enable duplicate detection before archiving.')
         self._add_tooltip(self.select_all_btn, 'Check every candidate for cleanup.')
         self._add_tooltip(self.select_none_btn, 'Uncheck every candidate.')
@@ -3487,6 +3499,7 @@ class StartupManagerGUI(ctk.CTk):
             scan_done and bool(self.cleanup_selected)
             and not getattr(self, '_cleaner_loading', False)
         )
+        can_delete_live = scan_done and has and not getattr(self, '_cleaner_loading', False)
         self._show_row_popover(
             event.x_root, event.y_root,
             [
@@ -3500,6 +3513,7 @@ class StartupManagerGUI(ctk.CTk):
                 ('Review risk/details', self._on_cleanup_select, has),
                 ('Exclude from future scans', self._cleanup_exclude_selected, has),
                 ('Archive selected', self.apply_cleanup, can_archive),
+                ('Permanently delete selected from PC…', self._delete_selected_live_files, can_delete_live),
             ],
             title='Candidate',
         )
@@ -6540,6 +6554,154 @@ class StartupManagerGUI(ctk.CTk):
         except Exception:
             return []
 
+    def _cleanup_items_for_delete(self, indices):
+        """Return cleanup item dicts for the given indices, dropping invalid ones."""
+        items = []
+        for idx in indices:
+            if 0 <= idx < len(self.cleanup_items or []):
+                item = self.cleanup_items[idx]
+                path = item.get('path') or ''
+                if not path or not Path(path).exists():
+                    continue
+                if Path(path).is_dir():
+                    continue
+                items.append(item)
+        return items
+
+    def _confirm_delete_live_items(self, items):
+        """Show the strong confirmation dialog and, if accepted, delete the items."""
+        if not items:
+            messagebox.showinfo('Delete from PC', 'No deletable files are selected.')
+            return
+
+        # Apply protected-path filter.
+        if delete_safety is None:
+            messagebox.showerror('Delete from PC', 'Delete safety module unavailable.')
+            return
+        safe, unsafe = delete_safety.filter_deletable_paths(items)
+        if not safe:
+            messagebox.showinfo(
+                'Delete from PC',
+                'Selected files are in protected locations and cannot be deleted by Cleanroom.')
+            return
+        if unsafe:
+            messagebox.showinfo(
+                'Delete from PC',
+                f'{len(unsafe)} selected file(s) are in protected locations and will be skipped.')
+
+        count = len(safe)
+        total_bytes = sum(int(item.get('size') or 0) for item in safe)
+        size_text = self._format_size(total_bytes)
+
+        dlg = CleanroomModal(
+            self, 'Permanently delete selected files from this PC?', width=520, height=400,
+            colors=self._dialog_colors(),
+        )
+        dlg.heading('Permanently delete selected files from this PC?')
+        dlg.message(
+            'This removes the original files from their current locations.\n'
+            'This is not an archive action and cannot be undone by Cleanroom.\n\n'
+            f'Files: {count}\n'
+            f'Size: {size_text}\n\n'
+            'Type DELETE to continue.',
+            wrap=460,
+        )
+        confirm_var, _ = dlg.entry(width=200)
+
+        def _do_delete():
+            if confirm_var.get().strip().upper() != 'DELETE':
+                messagebox.showinfo('Delete from PC', 'Confirmation text did not match. No files were deleted.')
+                return
+            dlg.close()
+            self._run_delete_live_files(safe)
+
+        dlg.add_button('Cancel', dlg.close)
+        dlg.add_button('Permanently Delete', _do_delete, danger=True)
+
+    def _delete_selected_live_files(self):
+        """Right-click action: delete the single selected live file."""
+        idx = self._selected_cleanup_index()
+        if idx is None:
+            messagebox.showinfo('Delete from PC', 'Select a file first.')
+            return
+        items = self._cleanup_items_for_delete([idx])
+        self._confirm_delete_live_items(items)
+
+    def confirm_delete_live_files(self):
+        """Button action: delete all checked live files."""
+        indices = sorted(self.cleanup_selected or [])
+        items = self._cleanup_items_for_delete(indices)
+        self._confirm_delete_live_items(items)
+
+    def _run_delete_live_files(self, items):
+        """Background worker that permanently deletes live files and writes proof."""
+        if cleanup_main is None:
+            messagebox.showerror('Delete from PC', 'Cleanup module unavailable.')
+            return
+        cfg = self._load_cleanup_config()
+        if cfg is None:
+            return
+
+        self.delete_live_btn.configure(state='disabled')
+        self.tb_apply.configure(state='disabled')
+        self._set_status('Permanently deleting selected files…')
+
+        def work():
+            # Force permanent delete even if send2trash is present. The UI promises
+            # permanent deletion; backend falls back to unlink if send2trash fails.
+            cfg_forced = dict(cfg)
+            cfg_forced['force_permanent_delete'] = True
+            archive_dir = cfg.get('archive_dir') or str(Path(__file__).parent / ('archive_' + datetime.now().strftime('%Y%m%d%H%M%S')))
+            log = cleanup_main.apply_actions(items, cfg_forced, archive_dir, permanent_delete=True)
+            ok = [e for e in log if e.get('action') in ('deleted', 'trashed')]
+            failed = [e for e in log if e.get('action') == 'failed']
+            if not failed and len(log) < len(items):
+                # Some entries were silently dropped (e.g., missing at archive time).
+                attempted_paths = {item.get('path') for item in items}
+                seen_paths = {e.get('src') for e in log}
+                for item in items:
+                    p = item.get('path')
+                    if p and p not in seen_paths:
+                        failed.append({'src': p, 'reason': 'skipped or missing', 'size': item.get('size', 0)})
+            bytes_deleted = sum(int(e.get('size') or 0) for e in ok)
+            receipt_path = None
+            if receipts_module and ok:
+                try:
+                    receipt_path = receipts_module.write_delete_receipt(ok, bytes_deleted=bytes_deleted)
+                except Exception:
+                    pass
+            return {
+                'ok': ok,
+                'failed': failed,
+                'bytes_deleted': bytes_deleted,
+                'receipt_path': receipt_path,
+            }
+
+        def done(result, err):
+            self.delete_live_btn.configure(state='normal')
+            self.tb_apply.configure(state='normal')
+            if err is not None:
+                self._set_status('Delete from PC failed.')
+                messagebox.showerror('Delete from PC', f'Delete failed: {err}')
+                return
+            ok = result.get('ok') or []
+            failed = result.get('failed') or []
+            freed = self._format_size(result.get('bytes_deleted', 0))
+            receipt_path = result.get('receipt_path')
+            self._set_status(f'Deleted {len(ok)} file(s) from PC ({freed}).')
+            self._show_delete_result_dialog(
+                deleted=len(ok), skipped=len(failed), freed=freed,
+                title='Delete from PC — Result',
+                heading_text='PC delete complete',
+                live_paths=[e.get('src') for e in failed[:10]],
+                receipt_path=receipt_path,
+                action_key='delete_live',
+            )
+            self.refresh_cleanup()
+            self.refresh_activity()
+
+        self._run_bg(work, done)
+
     def refresh_activity(self):
         if ledger_module is None or proof_module is None:
             return
@@ -7424,12 +7586,12 @@ class StartupManagerGUI(ctk.CTk):
         has_arch = bool(rec.get('dest') and Path(rec.get('dest')).exists())
         has_receipt = bool(rec.get('receipt_path') and Path(rec.get('receipt_path')).is_file())
         loaded = getattr(self, '_archive_loaded', False) and not getattr(self, '_archive_busy', False)
-        safe_rank = archive_custody.PRUNE_SAFE if archive_custody else 'Safe to delete'
-        safe_delete = loaded and has_sel and rec.get('prune_rank') == safe_rank
+        can_delete = loaded and has_sel
         self._show_row_popover(
             event.x_root, event.y_root,
             [
                 ('Restore selected', self._archive_restore_selected, has_sel and loaded),
+                ('Delete archived copy only…', self.confirm_prune_selected, can_delete),
                 ('Open archived copy location', self._archive_open_archive, has_sel and has_arch),
                 ('Open original path', self._archive_open_original, has_sel and has_orig),
                 ('Open receipt', self._archive_open_receipt, has_sel and has_receipt),
@@ -7437,7 +7599,6 @@ class StartupManagerGUI(ctk.CTk):
                 ('Copy archive path', self._archive_copy_path, has_sel),
                 ('Copy original path', self._archive_copy_original_path, has_sel),
                 ('Copy proof', self._archive_copy_proof, has_sel),
-                ('Delete archived copy only…', self.confirm_prune_selected, safe_delete),
                 ('Refresh', self.refresh_archive_browser, True),
             ],
             title='Archive custody',
@@ -7839,7 +8000,10 @@ class StartupManagerGUI(ctk.CTk):
                 freed = self._format_size(result.get('bytes_pruned', 0))
                 rp = result.get('receipt_path')
                 self._show_delete_result_dialog(
-                    deleted=n, skipped=len(skipped), freed=freed, receipt_path=rp)
+                    deleted=n, skipped=len(skipped), freed=freed, receipt_path=rp,
+                    title='Delete from Archive — Result',
+                    heading_text='Archive delete complete',
+                    action_key='archive_prune')
                 self.refresh_activity()
                 self.refresh_restore()
                 if context == 'archive':
@@ -8853,25 +9017,41 @@ class StartupManagerGUI(ctk.CTk):
     # ------------------------------------------------------------------
     # Diagnostics dialog (local-only; no cloud)
     # ------------------------------------------------------------------
-    def _show_delete_result_dialog(self, *, deleted, skipped, freed, receipt_path=None):
+    def _show_delete_result_dialog(
+        self, *, deleted, skipped, freed,
+        title='Delete from Archive — Result',
+        heading_text='Archive delete complete',
+        live_paths=None,
+        receipt_path=None,
+        action_key='archive_prune',
+    ):
         lines = [
-            f'Deleted: {deleted:,} archived file(s) ({freed})',
-            f'Skipped: {skipped:,} item(s)',
-            '',
-            'Original live files were not touched.',
+            f'Deleted: {deleted:,} file(s) ({freed})',
+            f'Skipped/failed: {skipped:,} item(s)',
         ]
+        if live_paths:
+            lines.append('')
+            lines.append('Failed/skipped live paths:')
+            for p in live_paths:
+                lines.append(f'  · {p}')
+        lines.append('')
+        if action_key == 'archive_prune':
+            lines.append('Original live files were not touched.')
+        else:
+            lines.append('Files were permanently removed from this PC.')
         if receipt_path:
+            lines.append('')
             lines.append(f'Receipt: {receipt_path}')
         dlg = CleanroomModal(
-            self, 'Delete from Archive — Result',
-            width=480, height=280, colors=self._dialog_colors(),
+            self, title,
+            width=480, height=320 if live_paths else 280, colors=self._dialog_colors(),
         )
-        dlg.heading('Archive delete complete')
+        dlg.heading(heading_text)
         dlg.message('\n'.join(lines), wrap=420)
         if receipt_path and Path(receipt_path).is_file():
             dlg.add_button(
                 'Open Receipt',
-                lambda: (self._view_receipt_file(receipt_path, action_key='archive_prune'), dlg.close()),
+                lambda: (self._view_receipt_file(receipt_path, action_key=action_key), dlg.close()),
                 side='left', primary=True,
             )
         dlg.add_button('OK', dlg.close, primary=True)
