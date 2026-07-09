@@ -3,7 +3,7 @@
 ; Requires dist\Cleanroom\Cleanroom.exe (run build_exe.ps1 first)
 
 #define AppName "Cleanroom"
-#define AppVersion "1.0.7"
+#define AppVersion "1.0.8"
 #define AppPublisher "The Proof Foundry"
 #define AppExeName "Cleanroom.exe"
 
