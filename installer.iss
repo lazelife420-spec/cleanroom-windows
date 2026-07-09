@@ -18,7 +18,7 @@ DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 OutputDir=dist
 OutputBaseFilename=Cleanroom-Setup-{#AppVersion}
-SetupIconFile=assets\brand\proof-foundry-mark.ico
+SetupIconFile=assets\brand\cleanroom-icon.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -29,6 +29,9 @@ VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=Cleanroom - archive-first cleanup with receipts
 VersionInfoProductName={#AppName}
 VersionInfoProductVersion={#AppVersion}
+
+[InstallDelete]
+Type: files; Name: "{app}\_internal\proof-foundry-mark.ico"
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
