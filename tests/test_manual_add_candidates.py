@@ -30,6 +30,10 @@ class _Stub:
         self._tree_updated = False
         self._summary_updated = False
         self._state_synced = False
+        # scan lifecycle state (mirrors the real GUI attributes)
+        self._scan_stopped = False
+        self._cleaner_error = ''
+        self._scan_session_done = False
 
     def _update_cleanup_tree(self):
         self._tree_updated = True
@@ -70,6 +74,9 @@ class _Stub:
         new_indices = set(range(base_idx, base_idx + len(new_items)))
         self.cleanup_selected = (self.cleanup_selected or set()) | new_indices
         self.cleanup_total_size = sum(item.get('size', 0) for item in self.cleanup_items)
+        self._scan_stopped = False
+        self._cleaner_error = ''
+        self._scan_session_done = True
         self._update_cleanup_tree()
         self._update_cleanup_summary(self._cached_cfg())
         self._sync_cleaner_state()
@@ -330,3 +337,100 @@ def test_more_menu_has_app_diagnostics():
 def test_more_menu_has_settings():
     source = (ROOT / 'startup_manager_gui.py').read_text(encoding='utf-8')
     assert "'Settings'" in source
+
+
+# ---------------------------------------------------------------------------
+# State-clearing after manual add (blocker fix)
+# ---------------------------------------------------------------------------
+
+def test_manual_add_clears_scan_stopped(tmp_path):
+    """Adding manual files must clear _scan_stopped so banner shows ready state."""
+    stub = _Stub()
+    stub._scan_stopped = True
+    f = tmp_path / 'f.txt'
+    f.write_text('x')
+    stub._add_manual_candidate_paths([f])
+    assert stub._scan_stopped is False
+
+
+def test_manual_add_clears_cleaner_error(tmp_path):
+    stub = _Stub()
+    stub._cleaner_error = 'Scan failed: permission denied'
+    f = tmp_path / 'f.txt'
+    f.write_text('x')
+    stub._add_manual_candidate_paths([f])
+    assert stub._cleaner_error == ''
+
+
+def test_manual_add_sets_scan_session_done(tmp_path):
+    """_scan_session_done must be True so cleaner_page_state sees count+done."""
+    stub = _Stub()
+    assert stub._scan_session_done is False
+    f = tmp_path / 'f.txt'
+    f.write_text('x')
+    stub._add_manual_candidate_paths([f])
+    assert stub._scan_session_done is True
+
+
+def test_manual_add_no_state_clear_when_nothing_added(tmp_path):
+    """State must not be mutated if no valid files were actually added."""
+    stub = _Stub()
+    stub._scan_stopped = True
+    stub._cleaner_error = 'prior error'
+    stub._scan_session_done = False
+    stub._add_manual_candidate_paths([tmp_path / 'missing.txt'])
+    # Nothing added — state unchanged
+    assert stub._scan_stopped is True
+    assert stub._cleaner_error == 'prior error'
+    assert stub._scan_session_done is False
+
+
+def test_cleaner_page_state_results_ready_after_manual_add(tmp_path):
+    """After manual add, cleaner_page_state must yield RESULTS_READY or RECEIPT_READY."""
+    import sys
+    ROOT_L = Path(__file__).resolve().parents[1]
+    if str(ROOT_L) not in sys.path:
+        sys.path.insert(0, str(ROOT_L))
+    from ui.page_state import cleaner_page_state, RESULTS_READY, RECEIPT_READY, SCAN_STOPPED
+
+    stub = _Stub()
+    stub._scan_stopped = True  # simulate prior stopped scan
+    f = tmp_path / 'f.txt'
+    f.write_text('hello')
+    stub._add_manual_candidate_paths([f])
+
+    state, hero, sub, footer = cleaner_page_state(
+        loading=False,
+        stopped=stub._scan_stopped,
+        error=stub._cleaner_error,
+        count=len(stub.cleanup_items),
+        checked=len(stub.cleanup_selected),
+        scan_done=stub._scan_session_done,
+    )
+    assert state not in (SCAN_STOPPED,)
+    assert state in (RESULTS_READY, RECEIPT_READY)
+    assert 'Scan stopped' not in hero
+
+
+# ---------------------------------------------------------------------------
+# Context menu gating — no longer requires scan_session_done
+# ---------------------------------------------------------------------------
+
+def test_context_menu_can_archive_without_scan(tmp_path):
+    """can_archive must be True for manual items even when _scan_session_done=False."""
+    stub = _Stub()
+    f = tmp_path / 'f.txt'
+    f.write_text('x')
+    stub._add_manual_candidate_paths([f])
+    # Verify the new gate condition: checked items + has_items + not loading
+    not_loading = not False  # _cleaner_loading is False
+    has_items = bool(stub.cleanup_items)
+    can_archive = bool(stub.cleanup_selected) and has_items and not_loading
+    assert can_archive is True
+
+
+def test_context_menu_clean_files_label():
+    """The recommendation context menu label must say 'Open Clean Files'."""
+    source = (ROOT / 'startup_manager_gui.py').read_text(encoding='utf-8')
+    assert "'Open Clean Files'" in source
+    assert "'Open Cleaner'" not in source

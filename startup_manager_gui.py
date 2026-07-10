@@ -40,6 +40,7 @@ from ui.page_state import (
 from ui.product_dialogs import (
     CleanroomModal,
     show_action_popover,
+    show_grouped_popover,
     show_report_modal,
 )
 from ui.proof_dashboard import (
@@ -1487,9 +1488,12 @@ class StartupManagerGUI(ctk.CTk):
             border=BORDER, on_accent=ON_ACCENT, danger=DANGER, danger_dark=DANGER_DARK,
         )
 
-    def _show_row_popover(self, x, y, items, *, title: str = ''):
-        """Unified dark row action menu."""
-        show_action_popover(self, x, y, items, colors=self._dialog_colors(), title=title)
+    def _show_row_popover(self, x, y, items=None, *, title: str = '', groups=None):
+        """Unified dark row action menu. Pass groups= for a multi-section popover."""
+        if groups is not None:
+            show_grouped_popover(self, x, y, groups, colors=self._dialog_colors(), width=252)
+        else:
+            show_action_popover(self, x, y, items or [], colors=self._dialog_colors(), title=title)
 
     def _build_header(self, parent=None):
         host = parent or self
@@ -2450,7 +2454,7 @@ class StartupManagerGUI(ctk.CTk):
             'No Cleanroom actions yet',
             'Scan and Archive reviewed items from the Cleaner tab — every archive-first '
             'action shows up here with a receipt and custody status.',
-            'Open Cleaner', lambda: self._navigate_to_tab(3),
+            'Open Clean Files', lambda: self._navigate_to_tab(3),
         )
         self._sync_activity_view(loading=False)
 
@@ -3488,27 +3492,29 @@ class StartupManagerGUI(ctk.CTk):
         has = idx is not None
         checked = idx in self.cleanup_selected if idx is not None else False
         scan_done = getattr(self, '_scan_session_done', False)
-        can_archive = (
-            scan_done and bool(self.cleanup_selected)
-            and not getattr(self, '_cleaner_loading', False)
-        )
-        can_delete_live = scan_done and has and not getattr(self, '_cleaner_loading', False)
+        not_loading = not getattr(self, '_cleaner_loading', False)
+        has_items = bool(self.cleanup_items)
+        can_archive = bool(self.cleanup_selected) and has_items and not_loading
+        can_delete_live = has and has_items and not_loading
         self._show_row_popover(
             event.x_root, event.y_root,
-            [
-                ('Check selected' if not checked else 'Uncheck selected',
-                 lambda: self._toggle_cleanup_index(idx) if idx is not None else None, has),
-                ('Select all in category', self._cleanup_select_in_category, has),
-                ('Open file location', self._cleanup_open_location, has),
-                ('Copy path', self._cleanup_copy_path, has),
-                ('Copy item details', self._cleanup_copy_item_details, has),
-                ('Preview receipt for selection', self._cleanup_preview_single, has),
-                ('Review risk/details', self._on_cleanup_select, has),
-                ('Exclude from future scans', self._cleanup_exclude_selected, has),
-                ('Archive selected', self.apply_cleanup, can_archive),
-                ('Permanently delete selected from PC…', self._delete_selected_live_files, can_delete_live),
+            groups=[
+                ('Actions', [
+                    ('Archive selected', self.apply_cleanup, can_archive),
+                    ('Permanently delete selected from PC…', self._delete_selected_live_files, can_delete_live),
+                ]),
+                ('File', [
+                    ('Open file location', self._cleanup_open_location, has),
+                    ('Copy path', self._cleanup_copy_path, has),
+                    ('Preview receipt for selection', self._cleanup_preview_single, has),
+                ]),
+                ('Selection', [
+                    ('Check selected' if not checked else 'Uncheck selected',
+                     lambda: self._toggle_cleanup_index(idx) if idx is not None else None, has),
+                    ('Select all in category', self._cleanup_select_in_category, has),
+                    ('Exclude from future scans', self._cleanup_exclude_selected, has),
+                ]),
             ],
-            title='Candidate',
         )
         return 'break'
 
@@ -3712,7 +3718,7 @@ class StartupManagerGUI(ctk.CTk):
                 ('Open receipt', self.preview_cleanup_receipt, has_receipt),
                 ('Open Proof Ledger', lambda: self._navigate_to_tab(1), True),
                 ('Review candidates', lambda: self._navigate_to_tab(3), is_archive),
-                ('Open Cleaner (large files)', self._recommendation_open_large_files, is_large),
+                ('Open Clean Files (large files)', self._recommendation_open_large_files, is_large),
             ],
             title='Recommendation',
         )
@@ -6683,6 +6689,13 @@ class StartupManagerGUI(ctk.CTk):
         self.cleanup_selected = (self.cleanup_selected or set()) | new_indices
         self.cleanup_total_size = sum(
             item.get('size', 0) for item in self.cleanup_items)
+        # Clear any stale scan-stopped / scan-error state so the hero and
+        # status banner reflect the manual items, not the previous scan result.
+        self._scan_stopped = False
+        self._cleaner_error = ''
+        # Mark session done so cleaner_page_state sees count+scan_done and
+        # renders RESULTS_READY / RECEIPT_READY instead of IDLE_READY.
+        self._scan_session_done = True
         self._update_cleanup_tree()
         self._update_cleanup_summary(self._cached_cfg())
         self._sync_cleaner_state()
@@ -7612,7 +7625,7 @@ class StartupManagerGUI(ctk.CTk):
         menu.add_command(label='Copy details', command=self._recommendation_copy_details)
         menu.add_separator()
         menu.add_command(label='Scan now', command=self.refresh_cleanup)
-        menu.add_command(label='Open Cleaner', command=lambda: self._navigate_to_tab(3))
+        menu.add_command(label='Open Clean Files', command=lambda: self._navigate_to_tab(3))
         menu.add_command(label='Open Startup', command=lambda: self._navigate_to_tab(2))
         self._rec_context_menu = menu
 
@@ -8776,7 +8789,7 @@ class StartupManagerGUI(ctk.CTk):
         review_count = cleanup_count
         if review_count == 0:
             tone, band_text = ACCENT, 'Nothing pending'
-            note_text = 'Open Cleaner to scan and find archive-first candidates.'
+            note_text = 'Open Clean Files to scan and find archive-first candidates.'
         else:
             if review_count == 1:
                 band_text = '1 item ready to review'
@@ -8865,7 +8878,7 @@ class StartupManagerGUI(ctk.CTk):
             f'Archive candidates: {n:,}\n'
             f'Checked for archive: {checked:,}\n'
             f'Selected for review: {size}\n\n'
-            'Open Cleaner to review paths and preview the receipt before archiving.'
+            'Open Clean Files to review paths and preview the receipt before archiving.'
         )
         try:
             self.clipboard_clear()
