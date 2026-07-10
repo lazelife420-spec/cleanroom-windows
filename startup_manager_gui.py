@@ -40,6 +40,7 @@ from ui.page_state import (
 from ui.product_dialogs import (
     CleanroomModal,
     show_action_popover,
+    show_grouped_popover,
     show_report_modal,
 )
 from ui.proof_dashboard import (
@@ -542,7 +543,7 @@ class StartupManagerGUI(ctk.CTk):
                 pass
         else:
             default_map = {
-                'Home': 0, 'Activity': 1, 'Proof Ledger': 1, 'Startup': 2, 'Cleaner': 3,
+                'Home': 0, 'Activity': 1, 'Proof Ledger': 1, 'Startup': 2, 'Cleaner': 3, 'Clean Files': 3,
                 'Archive': 6, 'Settings': 7,
             }
             label = load_ui_prefs().get('default_tab', 'Home')
@@ -1400,7 +1401,7 @@ class StartupManagerGUI(ctk.CTk):
         self.tab_control.add(self.optimizer_tab, text='  🏠 Home  ')
         self.tab_control.add(self.activity_tab, text='  📋 Proof Ledger  ')
         self.tab_control.add(self.startup_tab, text='  🚀 Startup  ')
-        self.tab_control.add(self.cleanup_tab, text='  🧹 Cleaner  ')
+        self.tab_control.add(self.cleanup_tab, text='  🧹 Clean Files  ')
         self.tab_control.add(self.uninstall_tab, text='  🗑 Uninstaller  ')
         self.tab_control.add(self.restore_tab, text='  ↩ Restore  ')
         self.tab_control.add(self.archive_tab, text='  🗂️ Archive  ')
@@ -1487,9 +1488,12 @@ class StartupManagerGUI(ctk.CTk):
             border=BORDER, on_accent=ON_ACCENT, danger=DANGER, danger_dark=DANGER_DARK,
         )
 
-    def _show_row_popover(self, x, y, items, *, title: str = ''):
-        """Unified dark row action menu."""
-        show_action_popover(self, x, y, items, colors=self._dialog_colors(), title=title)
+    def _show_row_popover(self, x, y, items=None, *, title: str = '', groups=None):
+        """Unified dark row action menu. Pass groups= for a multi-section popover."""
+        if groups is not None:
+            show_grouped_popover(self, x, y, groups, colors=self._dialog_colors(), width=252)
+        else:
+            show_action_popover(self, x, y, items or [], colors=self._dialog_colors(), title=title)
 
     def _build_header(self, parent=None):
         host = parent or self
@@ -1516,23 +1520,15 @@ class StartupManagerGUI(ctk.CTk):
             more_groups=(
                 ('Receipts', (
                     ('Latest Receipt', self.open_last_receipt),
-                    ('Receipt Viewer', self.open_last_receipt),
                     ('Proof Pack', self.export_audit),
                 )),
-                ('Custody', (
-                    ('Verify Custody', self.verify_custody),
+                ('Archive', (
                     ('Open Archive Folder', self.open_archive_folder),
-                    ('Custody Check', self.verify_custody),
-                )),
-                ('Tools', (
-                    ('Explorer Context Menus', self.open_shell_context_menu_tool),
-                    ('Registry Snapshot', self.open_registry_health),
-                    ('Cleanroom Rewind', self.open_time_machine),
                     ('Schedule Archive Review', self.schedule_optimization),
                 )),
                 ('Diagnostics', (
-                    ('Local Logs', self._show_diagnostics_dialog),
                     ('App Diagnostics', self._show_diagnostics_dialog),
+                    ('Settings', self._open_settings),
                 )),
             ),
         )
@@ -1946,7 +1942,7 @@ class StartupManagerGUI(ctk.CTk):
         )
         for idx, label, tip in (
             (0, 'Home', 'Proof home — custody status and next archive-first action.'),
-            (3, 'Cleaner', 'Scan folders and archive reviewed files to custody.'),
+            (3, 'Clean Files', 'Add files manually or scan folders and archive reviewed files to custody.'),
             (6, 'Archive', 'Archive custody — browse, restore, or delete archived copies to free disk space.'),
             (5, 'Restore', 'Restore archived files from the cleanup log.'),
             (1, 'Proof Ledger', 'Every action has a receipt — verify custody and restore.'),
@@ -2458,7 +2454,7 @@ class StartupManagerGUI(ctk.CTk):
             'No Cleanroom actions yet',
             'Scan and Archive reviewed items from the Cleaner tab — every archive-first '
             'action shows up here with a receipt and custody status.',
-            'Open Cleaner', lambda: self._navigate_to_tab(3),
+            'Open Clean Files', lambda: self._navigate_to_tab(3),
         )
         self._sync_activity_view(loading=False)
 
@@ -3216,12 +3212,12 @@ class StartupManagerGUI(ctk.CTk):
 
         hero_parts = hero_state_panel(
             self.cleanup_tab,
-            title='Cleaner',
+            title='Clean Files',
             card_bg=CARD_BG,
             title_color=TEXT,
-            state_text='Ready to scan',
+            state_text='Ready',
             state_color=PROOF,
-            subtitle='Review files, then archive — nothing is deleted.',
+            subtitle='Add files or scan folders — then archive or permanently delete.',
             title_font_size=15,
             state_font_size=11,
             subtitle_wrap=480,
@@ -3231,9 +3227,15 @@ class StartupManagerGUI(ctk.CTk):
         self.cleanup_status_hero = hero_parts['state_lbl']
         self.cleanup_msg_hero = hero_parts['subtitle_lbl']
         cta_row = hero_parts['action_row']
+        self.add_files_btn = ttk.Button(
+            cta_row, text='Add Files…', style='Action.TButton', command=self._add_manual_files)
+        self.add_files_btn.pack(side='left', ipadx=6, ipady=2)
+        self.add_folder_btn = ttk.Button(
+            cta_row, text='Add Folder…', style='Action.TButton', command=self._add_manual_folder)
+        self.add_folder_btn.pack(side='left', padx=(8, 0), ipadx=6, ipady=2)
         self.scan_btn = ttk.Button(
             cta_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton', command=self.refresh_cleanup)
-        self.scan_btn.pack(side='left', ipadx=8, ipady=2)
+        self.scan_btn.pack(side='left', padx=(8, 0), ipadx=8, ipady=2)
         self.stop_scan_btn = ttk.Button(
             cta_row, text='Stop Scan', style='Action.TButton', command=self.stop_scan)
         self.cleaner_preview_btn = ttk.Button(
@@ -3349,14 +3351,7 @@ class StartupManagerGUI(ctk.CTk):
 
         self._cleanup_tree_card = tree_card
         self._cleanup_detail_panel = detail
-        self._cleanup_empty_panel = self._build_workspace_empty_panel(
-            body,
-            'No archive candidates yet.',
-            'Scan Downloads, Desktop, Documents, and Temp for old installers, '
-            'temp files, and large items ready for archive review.',
-            ctk_theme.LABEL_SCAN,
-            self.refresh_cleanup,
-        )
+        self._cleanup_empty_panel = self._build_cleaner_empty_panel(body)
         self._cleanup_loading_panel = ctk_theme.frame(body, CARD_BG, corner_radius=12)
         scan_inner = ttk.Frame(self._cleanup_loading_panel, style='Card.TFrame')
         scan_inner.place(relx=0.5, rely=0.44, anchor='center')
@@ -3395,6 +3390,8 @@ class StartupManagerGUI(ctk.CTk):
         status.grid(row=4, column=0, sticky='ew', padx=10, pady=(0, 8))
         self.cleanup_status_lbl = ttk.Label(status, text='Ready to scan.', style='Info.TLabel')
         self.cleanup_status_lbl.pack(side='left')
+        self._add_tooltip(self.add_files_btn, 'Pick one or more files to add directly to the Clean Files list.')
+        self._add_tooltip(self.add_folder_btn, 'Pick a folder — regular files inside it are added to the list.')
         self._add_tooltip(self.scan_btn, 'Scan configured folders for archive candidates.')
         self._add_tooltip(self.apply_clean_btn, 'Archive the checked candidate files.')
         self._add_tooltip(self.cleaner_preview_btn, 'Preview the Cleanroom Receipt before archiving.')
@@ -3495,27 +3492,29 @@ class StartupManagerGUI(ctk.CTk):
         has = idx is not None
         checked = idx in self.cleanup_selected if idx is not None else False
         scan_done = getattr(self, '_scan_session_done', False)
-        can_archive = (
-            scan_done and bool(self.cleanup_selected)
-            and not getattr(self, '_cleaner_loading', False)
-        )
-        can_delete_live = scan_done and has and not getattr(self, '_cleaner_loading', False)
+        not_loading = not getattr(self, '_cleaner_loading', False)
+        has_items = bool(self.cleanup_items)
+        can_archive = bool(self.cleanup_selected) and has_items and not_loading
+        can_delete_live = has and has_items and not_loading
         self._show_row_popover(
             event.x_root, event.y_root,
-            [
-                ('Check selected' if not checked else 'Uncheck selected',
-                 lambda: self._toggle_cleanup_index(idx) if idx is not None else None, has),
-                ('Select all in category', self._cleanup_select_in_category, has),
-                ('Open file location', self._cleanup_open_location, has),
-                ('Copy path', self._cleanup_copy_path, has),
-                ('Copy item details', self._cleanup_copy_item_details, has),
-                ('Preview receipt for selection', self._cleanup_preview_single, has),
-                ('Review risk/details', self._on_cleanup_select, has),
-                ('Exclude from future scans', self._cleanup_exclude_selected, has),
-                ('Archive selected', self.apply_cleanup, can_archive),
-                ('Permanently delete selected from PC…', self._delete_selected_live_files, can_delete_live),
+            groups=[
+                ('Actions', [
+                    ('Archive selected', self.apply_cleanup, can_archive),
+                    ('Permanently delete selected from PC…', self._delete_selected_live_files, can_delete_live),
+                ]),
+                ('File', [
+                    ('Open file location', self._cleanup_open_location, has),
+                    ('Copy path', self._cleanup_copy_path, has),
+                    ('Preview receipt for selection', self._cleanup_preview_single, has),
+                ]),
+                ('Selection', [
+                    ('Check selected' if not checked else 'Uncheck selected',
+                     lambda: self._toggle_cleanup_index(idx) if idx is not None else None, has),
+                    ('Select all in category', self._cleanup_select_in_category, has),
+                    ('Exclude from future scans', self._cleanup_exclude_selected, has),
+                ]),
             ],
-            title='Candidate',
         )
         return 'break'
 
@@ -3719,7 +3718,7 @@ class StartupManagerGUI(ctk.CTk):
                 ('Open receipt', self.preview_cleanup_receipt, has_receipt),
                 ('Open Proof Ledger', lambda: self._navigate_to_tab(1), True),
                 ('Review candidates', lambda: self._navigate_to_tab(3), is_archive),
-                ('Open Cleaner (large files)', self._recommendation_open_large_files, is_large),
+                ('Open Clean Files (large files)', self._recommendation_open_large_files, is_large),
             ],
             title='Recommendation',
         )
@@ -6627,11 +6626,142 @@ class StartupManagerGUI(ctk.CTk):
         items = self._cleanup_items_for_delete([idx])
         self._confirm_delete_live_items(items)
 
+    def _build_cleaner_empty_panel(self, parent):
+        """Empty state for Clean Files tab — shows Add Files, Add Folder, and Scan buttons."""
+        panel = ctk_theme.frame(parent, CARD_BG, corner_radius=12)
+        inner = ttk.Frame(panel, style='Card.TFrame')
+        inner.place(relx=0.5, rely=0.42, anchor='center')
+        ttk.Label(
+            inner, text='No files selected yet.',
+            font=('Segoe UI', 16, 'bold'), background=CARD_BG,
+        ).pack(anchor='center')
+        ttk.Label(
+            inner,
+            text='Add files manually, pick a folder to enumerate its files, or scan your configured folders.',
+            style='Info.TLabel', wraplength=440, justify='center',
+        ).pack(anchor='center', pady=(8, 16))
+        btn_row = ttk.Frame(inner, style='Card.TFrame')
+        btn_row.pack(anchor='center')
+        ttk.Button(
+            btn_row, text='Add Files…', style='Action.TButton',
+            command=self._add_manual_files,
+        ).pack(side='left', padx=(0, 8))
+        ttk.Button(
+            btn_row, text='Add Folder…', style='Action.TButton',
+            command=self._add_manual_folder,
+        ).pack(side='left', padx=(0, 8))
+        ttk.Button(
+            btn_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton',
+            command=self.refresh_cleanup,
+        ).pack(side='left')
+        return panel
+
+    def _add_manual_candidate_paths(self, paths, reason='manual'):
+        """Add a sequence of Path-like objects as manual Clean Files candidates.
+
+        Only existing regular files (not directories, not symlinks to dirs) are
+        added.  Duplicate paths already present in cleanup_items are skipped.
+        Each accepted file is selected by default.
+        """
+        existing_paths = {(item.get('path') or '') for item in (self.cleanup_items or [])}
+        new_items = []
+        for p in paths:
+            p = Path(p)
+            try:
+                if not p.exists() or not p.is_file():
+                    continue
+                if str(p) in existing_paths:
+                    continue
+                new_items.append({
+                    'path': str(p),
+                    'size': p.stat().st_size,
+                    'reason': reason,
+                    'name': p.name,
+                })
+                existing_paths.add(str(p))
+            except OSError:
+                continue
+        if not new_items:
+            return
+        base_idx = len(self.cleanup_items or [])
+        self.cleanup_items = list(self.cleanup_items or []) + new_items
+        new_indices = set(range(base_idx, base_idx + len(new_items)))
+        self.cleanup_selected = (self.cleanup_selected or set()) | new_indices
+        self.cleanup_total_size = sum(
+            item.get('size', 0) for item in self.cleanup_items)
+        # Clear any stale scan-stopped / scan-error state so the hero and
+        # status banner reflect the manual items, not the previous scan result.
+        self._scan_stopped = False
+        self._cleaner_error = ''
+        # Mark session done so cleaner_page_state sees count+scan_done and
+        # renders RESULTS_READY / RECEIPT_READY instead of IDLE_READY.
+        self._scan_session_done = True
+        self._update_cleanup_tree()
+        self._update_cleanup_summary(self._cached_cfg())
+        self._sync_cleaner_state()
+
+    def _add_manual_files(self):
+        """Open a file picker and add selected regular files to Clean Files."""
+        paths = filedialog.askopenfilenames(
+            title='Add Files to Clean Files',
+            parent=self,
+        )
+        if paths:
+            self._add_manual_candidate_paths(paths, reason='manual')
+
+    def _add_manual_folder(self):
+        """Open a folder picker and add regular files inside it to Clean Files.
+
+        The folder itself is NOT added — only regular files directly inside it
+        (non-recursive, top-level only).  No directories are added as candidates.
+        """
+        folder = filedialog.askdirectory(
+            title='Add Folder — files inside will be listed',
+            parent=self,
+            mustexist=True,
+        )
+        if not folder:
+            return
+        folder_path = Path(folder)
+        try:
+            file_paths = [p for p in folder_path.iterdir() if p.is_file()]
+        except OSError as exc:
+            messagebox.showerror('Add Folder', f'Cannot read folder:\n{exc}')
+            return
+        if not file_paths:
+            messagebox.showinfo(
+                'Add Folder',
+                f'No regular files found directly inside:\n{folder_path}',
+            )
+            return
+        self._add_manual_candidate_paths(file_paths, reason='manual-folder')
+
     def confirm_delete_live_files(self):
         """Button action: delete all checked live files."""
         indices = sorted(self.cleanup_selected or [])
         items = self._cleanup_items_for_delete(indices)
         self._confirm_delete_live_items(items)
+
+    def _remove_deleted_candidates(self, deleted_paths: set):
+        """Remove paths from cleanup_items/selected in-place after a live delete."""
+        if not deleted_paths or not self.cleanup_items:
+            return
+        new_items = []
+        old_to_new = {}
+        for i, item in enumerate(self.cleanup_items):
+            if (item.get('path') or '') not in deleted_paths:
+                old_to_new[i] = len(new_items)
+                new_items.append(item)
+        self.cleanup_items = new_items
+        self.cleanup_selected = {
+            old_to_new[i] for i in (self.cleanup_selected or set())
+            if i in old_to_new
+        }
+        self.cleanup_total_size = sum(
+            item.get('size', 0) for item in self.cleanup_items)
+        self._update_cleanup_tree()
+        self._update_cleanup_summary(self._cached_cfg())
+        self._sync_cleaner_state()
 
     def _run_delete_live_files(self, items):
         """Background worker that permanently deletes live files and writes proof."""
@@ -6689,6 +6819,19 @@ class StartupManagerGUI(ctk.CTk):
             freed = self._format_size(result.get('bytes_deleted', 0))
             receipt_path = result.get('receipt_path')
             self._set_status(f'Deleted {len(ok)} file(s) from PC ({freed}).')
+            # Remove deleted paths from candidate list in-place — no re-scan.
+            deleted_paths = {e.get('src') or e.get('path') for e in ok}
+            self._remove_deleted_candidates(deleted_paths)
+
+            def _after_dialog():
+                # Fired only when user clicks OK/Close — not before.
+                self.refresh_activity()
+                # Return focus to a neutral widget, not the Scan button.
+                try:
+                    self.cleanup_tree.focus_set()
+                except Exception:
+                    pass
+
             self._show_delete_result_dialog(
                 deleted=len(ok), skipped=len(failed), freed=freed,
                 title='Delete from PC — Result',
@@ -6696,9 +6839,8 @@ class StartupManagerGUI(ctk.CTk):
                 live_paths=[e.get('src') for e in failed[:10]],
                 receipt_path=receipt_path,
                 action_key='delete_live',
+                on_close=_after_dialog,
             )
-            self.refresh_cleanup()
-            self.refresh_activity()
 
         self._run_bg(work, done)
 
@@ -7516,7 +7658,7 @@ class StartupManagerGUI(ctk.CTk):
         menu.add_command(label='Copy details', command=self._recommendation_copy_details)
         menu.add_separator()
         menu.add_command(label='Scan now', command=self.refresh_cleanup)
-        menu.add_command(label='Open Cleaner', command=lambda: self._navigate_to_tab(3))
+        menu.add_command(label='Open Clean Files', command=lambda: self._navigate_to_tab(3))
         menu.add_command(label='Open Startup', command=lambda: self._navigate_to_tab(2))
         self._rec_context_menu = menu
 
@@ -8680,7 +8822,7 @@ class StartupManagerGUI(ctk.CTk):
         review_count = cleanup_count
         if review_count == 0:
             tone, band_text = ACCENT, 'Nothing pending'
-            note_text = 'Open Cleaner to scan and find archive-first candidates.'
+            note_text = 'Open Clean Files to scan and find archive-first candidates.'
         else:
             if review_count == 1:
                 band_text = '1 item ready to review'
@@ -8769,7 +8911,7 @@ class StartupManagerGUI(ctk.CTk):
             f'Archive candidates: {n:,}\n'
             f'Checked for archive: {checked:,}\n'
             f'Selected for review: {size}\n\n'
-            'Open Cleaner to review paths and preview the receipt before archiving.'
+            'Open Clean Files to review paths and preview the receipt before archiving.'
         )
         try:
             self.clipboard_clear()
@@ -9024,6 +9166,7 @@ class StartupManagerGUI(ctk.CTk):
         live_paths=None,
         receipt_path=None,
         action_key='archive_prune',
+        on_close=None,
     ):
         lines = [
             f'Deleted: {deleted:,} file(s) ({freed})',
@@ -9054,7 +9197,16 @@ class StartupManagerGUI(ctk.CTk):
                 lambda: (self._view_receipt_file(receipt_path, action_key=action_key), dlg.close()),
                 side='left', primary=True,
             )
-        dlg.add_button('OK', dlg.close, primary=True)
+
+        def _ok():
+            dlg.close()
+            if on_close is not None:
+                try:
+                    on_close()
+                except Exception:
+                    pass
+
+        dlg.add_button('OK', _ok, primary=True)
 
     def _show_custody_verify_summary(self, result):
         verified = result.get('verified', 0)

@@ -151,7 +151,22 @@ class CleanroomModal:
         self.win.bind('<Escape>', lambda _e: self.win.destroy())
         if not resizable:
             self.win.resizable(False, False)
-        self.win.geometry(f'{width}x{height}')
+        # Center over parent, falling back to screen center if parent not yet mapped.
+        self.win.update_idletasks()
+        try:
+            px = parent.winfo_rootx()
+            py = parent.winfo_rooty()
+            pw = parent.winfo_width()
+            ph = parent.winfo_height()
+            x = px + (pw - width) // 2
+            y = py + (ph - height) // 2
+        except Exception:
+            sw = self.win.winfo_screenwidth()
+            sh = self.win.winfo_screenheight()
+            x = (sw - width) // 2
+            y = (sh - height) // 2
+        self.win.geometry(f'{width}x{height}+{max(0, x)}+{max(0, y)}')
+        self.win.focus_force()
 
         outer = ctk.CTkFrame(
             self.win, fg_color=self.colors['card'], corner_radius=12,
