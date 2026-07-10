@@ -6742,6 +6742,27 @@ class StartupManagerGUI(ctk.CTk):
         items = self._cleanup_items_for_delete(indices)
         self._confirm_delete_live_items(items)
 
+    def _remove_deleted_candidates(self, deleted_paths: set):
+        """Remove paths from cleanup_items/selected in-place after a live delete."""
+        if not deleted_paths or not self.cleanup_items:
+            return
+        new_items = []
+        old_to_new = {}
+        for i, item in enumerate(self.cleanup_items):
+            if (item.get('path') or '') not in deleted_paths:
+                old_to_new[i] = len(new_items)
+                new_items.append(item)
+        self.cleanup_items = new_items
+        self.cleanup_selected = {
+            old_to_new[i] for i in (self.cleanup_selected or set())
+            if i in old_to_new
+        }
+        self.cleanup_total_size = sum(
+            item.get('size', 0) for item in self.cleanup_items)
+        self._update_cleanup_tree()
+        self._update_cleanup_summary(self._cached_cfg())
+        self._sync_cleaner_state()
+
     def _run_delete_live_files(self, items):
         """Background worker that permanently deletes live files and writes proof."""
         if cleanup_main is None:
@@ -6798,6 +6819,19 @@ class StartupManagerGUI(ctk.CTk):
             freed = self._format_size(result.get('bytes_deleted', 0))
             receipt_path = result.get('receipt_path')
             self._set_status(f'Deleted {len(ok)} file(s) from PC ({freed}).')
+            # Remove deleted paths from candidate list in-place — no re-scan.
+            deleted_paths = {e.get('src') or e.get('path') for e in ok}
+            self._remove_deleted_candidates(deleted_paths)
+
+            def _after_dialog():
+                # Fired only when user clicks OK/Close — not before.
+                self.refresh_activity()
+                # Return focus to a neutral widget, not the Scan button.
+                try:
+                    self.cleanup_tree.focus_set()
+                except Exception:
+                    pass
+
             self._show_delete_result_dialog(
                 deleted=len(ok), skipped=len(failed), freed=freed,
                 title='Delete from PC — Result',
@@ -6805,9 +6839,8 @@ class StartupManagerGUI(ctk.CTk):
                 live_paths=[e.get('src') for e in failed[:10]],
                 receipt_path=receipt_path,
                 action_key='delete_live',
+                on_close=_after_dialog,
             )
-            self.refresh_cleanup()
-            self.refresh_activity()
 
         self._run_bg(work, done)
 
@@ -9133,6 +9166,7 @@ class StartupManagerGUI(ctk.CTk):
         live_paths=None,
         receipt_path=None,
         action_key='archive_prune',
+        on_close=None,
     ):
         lines = [
             f'Deleted: {deleted:,} file(s) ({freed})',
@@ -9163,7 +9197,16 @@ class StartupManagerGUI(ctk.CTk):
                 lambda: (self._view_receipt_file(receipt_path, action_key=action_key), dlg.close()),
                 side='left', primary=True,
             )
-        dlg.add_button('OK', dlg.close, primary=True)
+
+        def _ok():
+            dlg.close()
+            if on_close is not None:
+                try:
+                    on_close()
+                except Exception:
+                    pass
+
+        dlg.add_button('OK', _ok, primary=True)
 
     def _show_custody_verify_summary(self, result):
         verified = result.get('verified', 0)

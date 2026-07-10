@@ -434,3 +434,104 @@ def test_context_menu_clean_files_label():
     source = (ROOT / 'startup_manager_gui.py').read_text(encoding='utf-8')
     assert "'Open Clean Files'" in source
     assert "'Open Cleaner'" not in source
+
+
+# ---------------------------------------------------------------------------
+# _remove_deleted_candidates (modal-OK / no-auto-scan fix)
+# ---------------------------------------------------------------------------
+
+class _StubWithRemove(_Stub):
+    """Extends _Stub with _remove_deleted_candidates mirroring the real impl."""
+
+    def _remove_deleted_candidates(self, deleted_paths: set):
+        if not deleted_paths or not self.cleanup_items:
+            return
+        new_items = []
+        old_to_new = {}
+        for i, item in enumerate(self.cleanup_items):
+            if (item.get('path') or '') not in deleted_paths:
+                old_to_new[i] = len(new_items)
+                new_items.append(item)
+        self.cleanup_items = new_items
+        self.cleanup_selected = {
+            old_to_new[i] for i in (self.cleanup_selected or set())
+            if i in old_to_new
+        }
+        self.cleanup_total_size = sum(
+            item.get('size', 0) for item in self.cleanup_items)
+        self._update_cleanup_tree()
+        self._update_cleanup_summary(self._cached_cfg())
+        self._sync_cleaner_state()
+
+
+def test_remove_deleted_candidates_removes_path(tmp_path):
+    stub = _StubWithRemove()
+    f = tmp_path / 'f.txt'
+    f.write_text('x')
+    stub._add_manual_candidate_paths([f])
+    assert len(stub.cleanup_items) == 1
+    stub._remove_deleted_candidates({str(f)})
+    assert len(stub.cleanup_items) == 0
+
+
+def test_remove_deleted_candidates_keeps_other(tmp_path):
+    stub = _StubWithRemove()
+    f1 = tmp_path / 'keep.txt'
+    f2 = tmp_path / 'delete.txt'
+    f1.write_text('a')
+    f2.write_text('b')
+    stub._add_manual_candidate_paths([f1, f2])
+    stub._remove_deleted_candidates({str(f2)})
+    assert len(stub.cleanup_items) == 1
+    assert stub.cleanup_items[0]['path'] == str(f1)
+
+
+def test_remove_deleted_candidates_updates_selected(tmp_path):
+    stub = _StubWithRemove()
+    f1 = tmp_path / 'keep.txt'
+    f2 = tmp_path / 'delete.txt'
+    f1.write_text('a')
+    f2.write_text('b')
+    stub._add_manual_candidate_paths([f1, f2])
+    # Both should be selected (index 0 and 1)
+    assert stub.cleanup_selected == {0, 1}
+    stub._remove_deleted_candidates({str(f2)})
+    # f1 moves to index 0, f2 gone → selected should be {0}
+    assert stub.cleanup_selected == {0}
+
+
+def test_remove_deleted_candidates_noop_on_empty(tmp_path):
+    stub = _StubWithRemove()
+    # No crash when cleanup_items is empty
+    stub._remove_deleted_candidates({str(tmp_path / 'x.txt')})
+    assert stub.cleanup_items == []
+
+
+def test_no_auto_scan_after_delete_in_source():
+    """done() in _run_delete_live_files must not call refresh_cleanup() directly."""
+    source = (ROOT / 'startup_manager_gui.py').read_text(encoding='utf-8')
+    # Find the done() function body inside _run_delete_live_files
+    import re
+    m = re.search(
+        r'def _run_delete_live_files.*?def refresh_activity',
+        source, re.DOTALL,
+    )
+    assert m is not None, '_run_delete_live_files block not found'
+    block = m.group(0)
+    assert 'self.refresh_cleanup()' not in block, (
+        'refresh_cleanup() must not be called inside _run_delete_live_files done() '
+        '— it would auto-scan while the result dialog is open'
+    )
+
+
+def test_delete_result_dialog_has_on_close_param():
+    """_show_delete_result_dialog must accept on_close so refresh only fires after OK."""
+    source = (ROOT / 'startup_manager_gui.py').read_text(encoding='utf-8')
+    assert 'on_close=None' in source
+
+
+def test_modal_centering_in_source():
+    """CleanroomModal must position itself over the parent window."""
+    source = (ROOT / 'ui' / 'product_dialogs.py').read_text(encoding='utf-8')
+    assert 'winfo_rootx' in source
+    assert 'winfo_rooty' in source
