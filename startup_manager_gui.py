@@ -1303,10 +1303,10 @@ class StartupManagerGUI(ctk.CTk):
                     bordercolor=BG, arrowcolor=MUTED)
         s.map('TScrollbar', background=[('active', BORDER)])
         s.configure('TButton', background=HEAD_BG, foreground=TEXT, bordercolor=BORDER)
-        s.configure('Sidebar.TButton', font=('Segoe UI', 10), padding=(10, 8), anchor='w',
+        s.configure('Sidebar.TButton', font=('Segoe UI', 11), padding=(12, 10), anchor='w',
                     background=SIDEBAR_BG, foreground=TEXT, borderwidth=0)
         s.map('Sidebar.TButton', background=[('active', ACCENT_SOFT)])
-        s.configure('Sidebar.Selected.TButton', font=('Segoe UI', 10, 'bold'), padding=(10, 8),
+        s.configure('Sidebar.Selected.TButton', font=('Segoe UI', 11, 'bold'), padding=(12, 10),
                     anchor='w', background=ACCENT_SOFT, foreground=ACCENT, borderwidth=0)
         s.map('Sidebar.Selected.TButton', background=[('active', ACCENT_SOFT)])
         s.configure('Action.TButton', font=('Segoe UI', 10), padding=(10, 6),
@@ -1526,7 +1526,7 @@ class StartupManagerGUI(ctk.CTk):
                     ('Open Archive Folder', self.open_archive_folder),
                     ('Schedule Archive Review', self.schedule_optimization),
                 )),
-                ('Diagnostics', (
+                ('Settings', (
                     ('App Diagnostics', self._show_diagnostics_dialog),
                     ('Settings', self._open_settings),
                 )),
@@ -1592,7 +1592,7 @@ class StartupManagerGUI(ctk.CTk):
         self._add_tooltip(self._hdr_settings_btn, 'Open Settings (Ctrl+,)')
         self._add_tooltip(self._hdr_more_btn,
                           f'More tools — theme ({PALETTES[CURRENT_THEME]["LABEL"]} → '
-                          f'{PALETTES[nxt]["LABEL"]}), receipts, proof pack, schedule.')
+                          f'{PALETTES[nxt]["LABEL"]}), receipts, archive, settings.')
         self._add_tooltip(self.tb_scan, 'Scan configured folders for archive candidates. (F5 refreshes everything)')
         self._add_tooltip(self.tb_preview, 'Preview what the Cleanroom Receipt will say before you archive anything.')
         self._add_tooltip(self.tb_apply, 'Move checked items to the archive — nothing is permanently deleted.')
@@ -1671,7 +1671,7 @@ class StartupManagerGUI(ctk.CTk):
         ctx = (ctk_theme.TAB_CONTEXT[tab_idx] if tab_idx < len(ctk_theme.TAB_CONTEXT)
                else ctk_theme.TAB_CONTEXT[0])
         page_titles = (
-            'Home', ctk_theme.LABEL_PROOF_LEDGER, 'Startup Manager', 'Cleaner',
+            'Home', ctk_theme.LABEL_PROOF_LEDGER, 'Startup Manager', 'Clean Files',
             'Uninstaller', 'Restore', 'Archive', 'Control Room',
         )
         page_title = page_titles[tab_idx] if tab_idx < len(page_titles) else ctx['title']
@@ -1925,7 +1925,7 @@ class StartupManagerGUI(ctk.CTk):
         sidebar.grid_columnconfigure(0, weight=1)
 
         nav_scroll = ctk.CTkScrollableFrame(
-            sidebar, fg_color=SIDEBAR_BG, corner_radius=0, width=214,
+            sidebar, fg_color=SIDEBAR_BG, corner_radius=0, width=240,
             scrollbar_button_color=BORDER, scrollbar_button_hover_color=HEAD_BG,
         )
         nav_scroll.grid(row=0, column=0, sticky='nsew', padx=4, pady=(4, 2))
@@ -1938,17 +1938,26 @@ class StartupManagerGUI(ctk.CTk):
         section_kw = dict(sidebar_bg=SIDEBAR_BG, muted=MUTED, text_color=TEXT, hover_bg=HEAD_BG)
 
         _, main_body = collapsible_section(
-            nav_scroll, 'Main', start_open=True, **section_kw,
+            nav_scroll, 'Dashboard', start_open=True, **section_kw,
         )
+        btn = sidebar_nav_button(
+            main_body, 'Home', lambda: self._navigate_to_tab(0), **nav_kw)
+        btn.pack(fill='x', pady=2, padx=6)
+        self._nav_buttons.append((0, btn))
+        self._add_tooltip(btn, 'Proof home — custody status and next archive-first action.')
+
+        clean_toggle, clean_body = collapsible_section(
+            nav_scroll, 'Clean', start_open=True, **section_kw,
+        )
+        self._sidebar_clean_toggle = clean_toggle
+        self._sidebar_clean_body = clean_body
         for idx, label, tip in (
-            (0, 'Home', 'Proof home — custody status and next archive-first action.'),
-            (3, 'Clean Files', 'Add files manually or scan folders and archive reviewed files to custody.'),
-            (6, 'Archive', 'Archive custody — browse, restore, or delete archived copies to free disk space.'),
-            (5, 'Restore', 'Restore archived files from the cleanup log.'),
-            (1, 'Proof Ledger', 'Every action has a receipt — verify custody and restore.'),
+            (3, 'Clean Files', 'Scan folders and archive reviewed files to custody.'),
+            (6, 'Archive', 'Browse archived custody — restore or delete archive copies.'),
+            (5, 'Restore', 'Restore archived files to their original locations.'),
         ):
             btn = sidebar_nav_button(
-                main_body, label, lambda i=idx: self._navigate_to_tab(i), **nav_kw)
+                clean_body, label, lambda i=idx: self._navigate_to_tab(i), **nav_kw)
             btn.pack(fill='x', pady=2, padx=6)
             self._nav_buttons.append((idx, btn))
             self._add_tooltip(btn, tip)
@@ -1969,26 +1978,19 @@ class StartupManagerGUI(ctk.CTk):
             self._add_tooltip(btn, tip)
 
         tools_toggle, tools_body = collapsible_section(
-            nav_scroll, 'Tools', start_open=False, **section_kw,
+            nav_scroll, 'Proof', start_open=False, **section_kw,
         )
         self._sidebar_tools_toggle = tools_toggle
         self._sidebar_tools_body = tools_body
         tools = [
-            ('Explorer Menus', self.open_shell_context_menu_tool,
-             'Build and install Windows Explorer right-click menus (HKCU, per-user).\n'
-             'Add presets or custom menus, then Install to Explorer.'),
-            ('Registry Snapshot', self.open_registry_health,
-             'Find registry entries pointing at missing files.'),
-            ('Rewind', self.open_time_machine,
-             'Roll back whole days of Cleanroom actions.'),
-            ('Receipt', self.open_last_receipt,
+            ('Proof Ledger', lambda: self._navigate_to_tab(1),
+             'Every action has a receipt — verify custody and review history.'),
+            ('Receipts', self.open_last_receipt,
              'Open the most recent Cleanroom receipt from disk.'),
             ('Proof Pack', self.export_audit,
              'Generate a shareable HTML proof report.'),
             ('Custody Check', self.verify_custody,
              'Audit history — prove archived items are still on disk.'),
-            ('Lights Out', self._open_lights_out,
-             'Separate companion app — opens release page after confirmation (no auto-install).'),
         ]
         for i, (label, cmd, tip) in enumerate(tools):
             btn = sidebar_nav_button(tools_body, label, cmd, **nav_kw)
@@ -2011,11 +2013,14 @@ class StartupManagerGUI(ctk.CTk):
                         text_color=MUTED, font_size=9).pack(side='left', anchor='w')
 
     def _sync_sidebar_sections(self, tab_idx: int):
-        """Expand System when a system tab is active."""
+        """Expand the relevant sidebar section when its tab is active."""
         try:
             if tab_idx in (2, 4) and hasattr(self, '_sidebar_sys_body'):
                 if not self._sidebar_sys_body.winfo_ismapped() and self._sidebar_sys_toggle:
                     self._sidebar_sys_toggle.invoke()
+            if tab_idx in (3, 5, 6) and hasattr(self, '_sidebar_clean_body'):
+                if not self._sidebar_clean_body.winfo_ismapped() and self._sidebar_clean_toggle:
+                    self._sidebar_clean_toggle.invoke()
         except Exception:
             pass
 
@@ -2127,7 +2132,7 @@ class StartupManagerGUI(ctk.CTk):
             self.optimizer_tab,
             card_bg=CARD_BG,
             title_color=TEXT,
-            state_text='Ready to scan',
+            state_text='Ready to clean',
             state_color=PROOF,
             subtitle='',
             title_font_size=0,
@@ -2143,7 +2148,8 @@ class StartupManagerGUI(ctk.CTk):
         self.dashboard_msg_lbl = hero_parts['subtitle_lbl']
         cta_row = hero_parts['action_row']
         self.dashboard_primary_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton', command=self.refresh_cleanup)
+            cta_row, text='Open Clean Files', style='Primary.TButton',
+            command=lambda: self._navigate_to_tab(3))
         self.dashboard_primary_btn.pack(side='left', ipadx=10, ipady=2)
         self.dashboard_preview_btn = ttk.Button(
             cta_row, text=ctk_theme.LABEL_PREVIEW_RECEIPT, style='Action.TButton',
@@ -2154,11 +2160,41 @@ class StartupManagerGUI(ctk.CTk):
             command=self.apply_cleanup, state='disabled')
         self.dashboard_archive_btn.pack(side='left', padx=(8, 0))
         self.dashboard_secondary_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_PROOF_LEDGER, style='Action.TButton',
+            cta_row, text='Open Proof Ledger', style='Action.TButton',
             command=lambda: self._navigate_to_tab(1))
         self.dashboard_secondary_btn.pack(side='left', padx=(8, 0))
-        self._add_tooltip(self.dashboard_primary_btn, 'Scan configured folders for archive candidates.')
+        self._add_tooltip(self.dashboard_primary_btn, 'Open Clean Files to scan folders and review archive candidates.')
         self.preview_receipt_btn = self.dashboard_preview_btn
+
+        tools_row = ttk.Frame(self.optimizer_tab, style='Content.TFrame')
+        tools_row.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 4))
+        for col in range(3):
+            tools_row.grid_columnconfigure(col, weight=1)
+
+        def _home_tool_card(parent, title, desc, action_text, command):
+            card = ctk_theme.frame(parent, CARD_BG, corner_radius=10)
+            card.grid(sticky='ew', padx=4, pady=4)
+            inner = ttk.Frame(card, style='Card.TFrame')
+            inner.pack(fill='both', expand=True, padx=12, pady=12)
+            tk.Label(inner, text=title, bg=CARD_BG, fg=TEXT,
+                     font=('Segoe UI', 11, 'bold')).pack(anchor='w')
+            tk.Label(inner, text=desc, bg=CARD_BG, fg=MUTED,
+                     font=('Segoe UI', 9), wraplength=260, justify='left').pack(anchor='w', pady=(8, 10))
+            ttk.Button(inner, text=action_text, style='Action.TButton', command=command).pack(anchor='w')
+            return card
+
+        tool_defs = [
+            ('Clean Files', 'Scan folders and archive reviewed files for custody.', 'Open Clean Files', lambda: self._navigate_to_tab(3)),
+            ('Archive', 'Browse archived items, restore or delete archived copies.', 'Open Archive', lambda: self._navigate_to_tab(6)),
+            ('Restore', 'Restore archived files to their original locations.', 'Open Restore', lambda: self._navigate_to_tab(5)),
+            ('Startup Manager', 'Manage startup programs that launch with Windows.', 'Open Startup', lambda: self._navigate_to_tab(2)),
+            ('Uninstaller', 'Review installed apps and remove leftovers safely.', 'Open Uninstaller', lambda: self._navigate_to_tab(4)),
+            ('Proof Ledger', 'View receipts, audit records, and custody history.', 'Open Proof Ledger', lambda: self._navigate_to_tab(1)),
+        ]
+        for i, (title, desc, action_text, cmd) in enumerate(tool_defs):
+            card = _home_tool_card(tools_row, title, desc, action_text, cmd)
+            card.grid(row=i // 3, column=i % 3, sticky='ew')
+        self._home_tool_cards = tools_row
 
         workflow_parts = workflow_step_strip(
             self.optimizer_tab,
@@ -2476,7 +2512,7 @@ class StartupManagerGUI(ctk.CTk):
 
         hdr = page_header(
             self.archive_tab, title='Archive',
-            subtitle='Browse archived items, restore them, or permanently delete archived copies only.',
+            subtitle='Browse archived items, restore them, or permanently delete archived copies only. Use Delete to free space — original live files are never touched.',
             card_bg=CARD_BG, subtitle_wrap=640,
         )
         hdr['frame'].grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
@@ -2500,7 +2536,7 @@ class StartupManagerGUI(ctk.CTk):
         banner = ctk_theme.frame(qa_inner, HEAD_BG, corner_radius=8)
         banner.pack(fill='x', pady=(0, 10))
         tk.Label(banner,
-                 text='Archived copies use disk space. Delete archived copies to free space.',
+                 text='Archived copies still use disk space. Delete selected archived copies only when you are ready.',
                  bg=HEAD_BG, fg=TEXT, font=('Segoe UI', 10, 'bold'), wraplength=800, justify='left').pack(
                      anchor='w', padx=12, pady=8)
         self._archive_free_space_banner = banner
@@ -5718,7 +5754,7 @@ class StartupManagerGUI(ctk.CTk):
             except Exception:
                 pass
 
-    def _show_delete_archive_confirm(self, recs, *, title='Delete from Archive', on_confirm, preview=None):
+    def _show_delete_archive_confirm(self, recs, *, title='Permanently delete archived copies', on_confirm, preview=None):
         """Summary-only delete confirmation with eligible vs skipped buckets."""
         selected = len(recs)
         if preview is None and archive_custody is not None:
@@ -5765,7 +5801,7 @@ class StartupManagerGUI(ctk.CTk):
         dlg = CleanroomModal(
             self, title, width=500, height=360, colors=self._dialog_colors(),
         )
-        dlg.heading('Delete from archive custody')
+        dlg.heading('Permanently delete archived copies')
         summary_lines = [
             f'Selected: {selected:,}',
             f'Eligible to delete now: {eligible:,}',
@@ -5773,7 +5809,7 @@ class StartupManagerGUI(ctk.CTk):
             f'Will be skipped: {skipped_display:,}',
             '',
             'Original live files are not touched.',
-            'This permanently removes archived copies from Cleanroom custody.',
+            'This permanently removes archived copies from Cleanroom custody and frees disk space.',
         ]
         if reason_counts:
             summary_lines.append('')
@@ -5783,7 +5819,7 @@ class StartupManagerGUI(ctk.CTk):
         dlg.message('\n'.join(summary_lines), wrap=440)
 
         delete_lbl = (
-            f'Delete {eligible:,} eligible item{"s" if eligible != 1 else ""}'
+            f'Delete {eligible:,} eligible archived cop{"y" if eligible == 1 else "ies"}'
             if eligible else 'Nothing eligible to delete')
 
         def _confirm_delete():
