@@ -18,7 +18,7 @@ LABEL_RESTORE = 'Restore'
 LABEL_RESTORE_SELECTED = 'Restore Selected'
 LABEL_RESTORE_NOW = 'Restore Now'
 LABEL_RESTORE_ALL = 'Restore All Shown'
-LABEL_DELETE_ARCHIVE = 'Delete from Archive…'
+LABEL_DELETE_ARCHIVE = 'Delete archived copies…'
 LABEL_OPEN_ARCHIVE = 'Open Archive Folder'
 
 # Product type scale (Segoe UI)
