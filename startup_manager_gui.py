@@ -848,17 +848,6 @@ class StartupManagerGUI(ctk.CTk):
             if display_size:
                 sub = f'{self._format_size(display_size)} selected for archive review'
         self._home_page_state = state
-        if hasattr(self, '_home_workflow_steps'):
-            if state == RECEIPT_READY:
-                step_idx = 2
-            elif state == RESULTS_READY:
-                step_idx = 1
-            elif state == EMPTY_DONE and getattr(self, '_brand_phase', None) == 'archived':
-                step_idx = 3
-            else:
-                step_idx = 0
-            set_workflow_step_index(
-                self._home_workflow_steps, step_idx, accent=ACCENT, proof=PROOF, muted=MUTED)
         if state == ERROR:
             tone = SEVERITY_COLORS.get('high', ACCENT)
         elif state in (LOADING, RECEIPT_READY):
@@ -881,52 +870,9 @@ class StartupManagerGUI(ctk.CTk):
             self._set_status(status)
         if not hasattr(self, 'dashboard_primary_btn'):
             return
-        scanning = self._cleaner_loading
         checked_n = len(self.cleanup_selected or set()) if scan_done else 0
-        if scanning:
-            for attr in ('dashboard_primary_btn', 'dashboard_preview_btn', 'dashboard_archive_btn'):
-                if hasattr(self, attr):
-                    getattr(self, attr).configure(state='disabled')
-            self.dashboard_primary_btn.configure(text='Scanning…')
-            self._sync_global_actions(LOADING, 0, False)
-            return
-        if state == RECEIPT_READY:
-            self.dashboard_primary_btn.configure(
-                text='Review Candidates', command=lambda: self._navigate_to_tab(3))
-            self.dashboard_preview_btn.configure(state='normal')
-            self.dashboard_archive_btn.configure(
-                state='normal' if checked_n > 0 else 'disabled')
-            self.dashboard_secondary_btn.configure(
-                text='Proof Ledger', command=lambda: self._navigate_to_tab(1))
-        elif state == RESULTS_READY:
-            self.dashboard_primary_btn.configure(
-                text='Review Candidates', command=lambda: self._navigate_to_tab(3))
-            self.dashboard_preview_btn.configure(state='disabled')
-            self.dashboard_archive_btn.configure(state='disabled')
-            self.dashboard_secondary_btn.configure(
-                text='Proof Ledger', command=lambda: self._navigate_to_tab(1))
-        elif state == EMPTY_DONE:
-            self.dashboard_primary_btn.configure(
-                text='Scan Again', command=self.refresh_cleanup)
-            self.dashboard_preview_btn.configure(state='disabled')
-            self.dashboard_archive_btn.configure(state='disabled')
-            self.dashboard_secondary_btn.configure(
-                text='Proof Ledger', command=lambda: self._navigate_to_tab(1))
-        elif custody_missing:
-            self.dashboard_primary_btn.configure(
-                text='Review custody', command=lambda: self._navigate_to_tab(1))
-            self.dashboard_preview_btn.configure(state='disabled')
-            self.dashboard_archive_btn.configure(state='disabled')
-            self.dashboard_secondary_btn.configure(
-                text='Open Archive', command=lambda: self._navigate_to_tab(6))
-        else:
-            self.dashboard_primary_btn.configure(
-                text=ctk_theme.LABEL_SCAN, command=self.refresh_cleanup)
-            self.dashboard_preview_btn.configure(state='disabled')
-            self.dashboard_archive_btn.configure(state='disabled')
-            self.dashboard_secondary_btn.configure(
-                text='Proof Ledger', command=lambda: self._navigate_to_tab(1))
-        self.preview_receipt_btn = self.dashboard_preview_btn
+        self.dashboard_primary_btn.configure(
+            text='Open Clean Files', command=lambda: self._navigate_to_tab(3))
         self._sync_global_actions(state, checked_n, scan_done)
         self._update_brand_identity()
 
@@ -1383,6 +1329,7 @@ class StartupManagerGUI(ctk.CTk):
         self._shell_pane.pack(fill='both', expand=True, pady=(0, 6))
         sidebar_host = ttk.Frame(self._shell_pane)
         content_host = ttk.Frame(self._shell_pane)
+        self._content_host = content_host
         self._shell_pane.add(sidebar_host, weight=0)
         self._shell_pane.add(content_host, weight=1)
         self._build_sidebar(sidebar_host)
@@ -2125,222 +2072,130 @@ class StartupManagerGUI(ctk.CTk):
             self._update_responsive_layout()
 
     def _build_optimizer_tab(self):
-        self.optimizer_tab.grid_rowconfigure(3, weight=1)
+        # row 0 = hero (natural height), row 1 = card grid (natural height),
+        # row 2 = spacer that absorbs all remaining vertical space.
+        # Cards must NOT stretch; only the spacer row gets weight=1.
+        self.optimizer_tab.grid_rowconfigure(0, weight=0)
+        self.optimizer_tab.grid_rowconfigure(1, weight=0)
+        self.optimizer_tab.grid_rowconfigure(2, weight=1)
         self.optimizer_tab.grid_columnconfigure(0, weight=1)
 
+        # ── Hero ────────────────────────────────────────────────────────────
         hero_parts = hero_state_panel(
             self.optimizer_tab,
             card_bg=CARD_BG,
             title_color=TEXT,
-            state_text='Ready to clean',
+            state_text='Ready to review your system',
             state_color=PROOF,
-            subtitle='',
+            subtitle='Choose a primary tool below, or start with Clean Files.',
             title_font_size=0,
-            state_font_size=13,
-            subtitle_wrap=480,
+            state_font_size=16,
+            subtitle_wrap=520,
             byline=brand.APP_PUBLIC_BYLINE,
             muted=MUTED,
             art_photo=self._load_photo_art(brand.ICON_PNG_PATH, max_size=(72, 72)),
         )
         hero = hero_parts['frame']
-        hero.grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
+        hero.grid(row=0, column=0, sticky='ew', padx=16, pady=(10, 6))
         self.dashboard_status_lbl = hero_parts['state_lbl']
         self.dashboard_msg_lbl = hero_parts['subtitle_lbl']
         cta_row = hero_parts['action_row']
         self.dashboard_primary_btn = ttk.Button(
             cta_row, text='Open Clean Files', style='Primary.TButton',
             command=lambda: self._navigate_to_tab(3))
-        self.dashboard_primary_btn.pack(side='left', ipadx=10, ipady=2)
-        self.dashboard_preview_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_PREVIEW_RECEIPT, style='Action.TButton',
-            command=self.preview_cleanup_receipt, state='disabled')
-        self.dashboard_preview_btn.pack(side='left', padx=(8, 0))
-        self.dashboard_archive_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton',
-            command=self.apply_cleanup, state='disabled')
-        self.dashboard_archive_btn.pack(side='left', padx=(8, 0))
-        self.dashboard_secondary_btn = ttk.Button(
-            cta_row, text='Open Proof Ledger', style='Action.TButton',
-            command=lambda: self._navigate_to_tab(1))
-        self.dashboard_secondary_btn.pack(side='left', padx=(8, 0))
-        self._add_tooltip(self.dashboard_primary_btn, 'Open Clean Files to scan folders and review archive candidates.')
+        self.dashboard_primary_btn.pack(side='left', ipadx=16, ipady=5)
+        self.dashboard_latest_receipt_btn = ttk.Button(
+            cta_row, text='Latest Receipt', style='Action.TButton',
+            command=self.open_last_receipt)
+        self.dashboard_latest_receipt_btn.pack(side='left', padx=(12, 0))
+        self.dashboard_preview_btn = self.dashboard_latest_receipt_btn
         self.preview_receipt_btn = self.dashboard_preview_btn
+        ttk.Button(
+            cta_row, text='Proof Pack', style='Action.TButton',
+            command=self.export_audit).pack(side='left', padx=(8, 0))
+        ttk.Button(
+            cta_row, text='Settings', style='Action.TButton',
+            command=lambda: self._navigate_to_tab(7)).pack(side='left', padx=(8, 0))
+        self._add_tooltip(self.dashboard_primary_btn,
+                          'Open Clean Files to scan folders and review archive candidates.')
 
-        tools_row = ttk.Frame(self.optimizer_tab, style='Content.TFrame')
-        tools_row.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 4))
-        for col in range(3):
-            tools_row.grid_columnconfigure(col, weight=1)
+        # ── Tool card grid ───────────────────────────────────────────────────
+        # Card height is fixed at 155 px; gaps are 18 px.
+        # The outer container uses grid so each card row has a fixed height.
+        _CARD_H   = 155   # px per card row
+        _CARD_PAD = 18    # gap between cards
+        _CARD_IPAD_X = 20  # internal horizontal padding
+        _CARD_IPAD_Y = 16  # internal vertical padding
 
-        def _home_tool_card(parent, title, desc, action_text, command):
+        # Per-card emoji icons
+        _CARD_ICONS = ['🗂️', '📦', '↩️', '🚀', '🗑️', '📋']
+
+        tools_grid = ttk.Frame(self.optimizer_tab, style='Content.TFrame')
+        tools_grid.grid(row=1, column=0, sticky='ew', padx=16, pady=(4, 12))
+
+        # Three columns, equal weight so they share horizontal space
+        tools_grid.grid_columnconfigure(0, weight=1, uniform='col')
+        tools_grid.grid_columnconfigure(1, weight=1, uniform='col')
+        tools_grid.grid_columnconfigure(2, weight=1, uniform='col')
+        # Two card rows — fixed height, no expansion
+        tools_grid.grid_rowconfigure(0, weight=0, minsize=_CARD_H)
+        tools_grid.grid_rowconfigure(1, weight=0, minsize=_CARD_H)
+
+        def _home_tool_card(parent, icon, title, desc, action_text, command, row, col):
             card = ctk_theme.frame(parent, CARD_BG, corner_radius=10)
-            card.grid(sticky='ew', padx=4, pady=4)
-            inner = ttk.Frame(card, style='Card.TFrame')
-            inner.pack(fill='both', expand=True, padx=12, pady=12)
-            tk.Label(inner, text=title, bg=CARD_BG, fg=TEXT,
-                     font=('Segoe UI', 11, 'bold')).pack(anchor='w')
+            card.grid(row=row, column=col,
+                      sticky='nsew',
+                      padx=(_CARD_PAD // 2, _CARD_PAD // 2),
+                      pady=(_CARD_PAD // 2, _CARD_PAD // 2))
+
+            # inner frame holds content with consistent left-aligned layout
+            inner = tk.Frame(card, bg=CARD_BG)
+            inner.pack(fill='both', expand=True,
+                       padx=_CARD_IPAD_X, pady=_CARD_IPAD_Y)
+
+            # Icon + title on the same line
+            title_row = tk.Frame(inner, bg=CARD_BG)
+            title_row.pack(anchor='w', fill='x')
+            tk.Label(title_row, text=icon, bg=CARD_BG, fg=TEXT,
+                     font=('Segoe UI', 15)).pack(side='left', padx=(0, 6))
+            tk.Label(title_row, text=title, bg=CARD_BG, fg=TEXT,
+                     font=('Segoe UI', 15, 'bold'), anchor='w').pack(side='left')
+
+            # Description directly below the title
             tk.Label(inner, text=desc, bg=CARD_BG, fg=MUTED,
-                     font=('Segoe UI', 9), wraplength=260, justify='left').pack(anchor='w', pady=(8, 10))
-            ttk.Button(inner, text=action_text, style='Action.TButton', command=command).pack(anchor='w')
+                     font=('Segoe UI', 12), anchor='w', justify='left',
+                     wraplength=260).pack(anchor='w', fill='x', pady=(6, 0))
+
+            # Spacer pushes button to the bottom
+            tk.Frame(inner, bg=CARD_BG).pack(fill='both', expand=True)
+
+            # Action button — consistent label and left-aligned
+            ttk.Button(inner, text=action_text, style='Action.TButton',
+                       command=command).pack(anchor='w', pady=(4, 0))
             return card
 
         tool_defs = [
-            ('Clean Files', 'Scan folders and archive reviewed files for custody.', 'Open Clean Files', lambda: self._navigate_to_tab(3)),
-            ('Archive', 'Browse archived items, restore or delete archived copies.', 'Open Archive', lambda: self._navigate_to_tab(6)),
-            ('Restore', 'Restore archived files to their original locations.', 'Open Restore', lambda: self._navigate_to_tab(5)),
-            ('Startup Manager', 'Manage startup programs that launch with Windows.', 'Open Startup', lambda: self._navigate_to_tab(2)),
-            ('Uninstaller', 'Review installed apps and remove leftovers safely.', 'Open Uninstaller', lambda: self._navigate_to_tab(4)),
-            ('Proof Ledger', 'View receipts, audit records, and custody history.', 'Open Proof Ledger', lambda: self._navigate_to_tab(1)),
+            ('🧹', 'Clean Files',      'Find files and review them before archiving.',      'Open Clean Files',    lambda: self._navigate_to_tab(3)),
+            ('📦', 'Archive',          'Review files held safely in archive custody.',       'Open Archive',        lambda: self._navigate_to_tab(6)),
+            ('⟲',  'Restore',          'Return archived files to their original locations.', 'Open Restore',        lambda: self._navigate_to_tab(5)),
+            ('🚀', 'Startup Manager',  'Choose which programs launch with Windows.',         'Open Startup',        lambda: self._navigate_to_tab(2)),
+            ('🗑️', 'Uninstaller',      'Review and remove installed applications.',          'Open Uninstaller',    lambda: self._navigate_to_tab(4)),
+            ('📋', 'Proof Ledger',     'View receipts and the history of completed actions.','Open Ledger',         lambda: self._navigate_to_tab(1)),
         ]
-        for i, (title, desc, action_text, cmd) in enumerate(tool_defs):
-            card = _home_tool_card(tools_row, title, desc, action_text, cmd)
-            card.grid(row=i // 3, column=i % 3, sticky='ew')
-        self._home_tool_cards = tools_row
+        for i, (icon, title, desc, action_text, cmd) in enumerate(tool_defs):
+            _home_tool_card(tools_grid, icon, title, desc, action_text, cmd,
+                            row=i // 3, col=i % 3)
 
-        workflow_parts = workflow_step_strip(
-            self.optimizer_tab,
-            steps=('Scan', 'Preview Receipt', 'Archive reviewed items', 'Restore'),
-            card_bg=CARD_BG, accent=ACCENT, proof=PROOF, muted=MUTED,
-        )
-        workflow_strip = workflow_parts['frame']
-        workflow_strip.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 4))
-        self._home_workflow_steps = workflow_parts['step_labels']
-        self._add_tooltip(workflow_strip, 'Cleanroom\'s archive-first workflow — the highlighted step is next.')
+        self._home_tool_cards = tools_grid
 
-        cards = ttk.Frame(self.optimizer_tab, style='Content.TFrame')
-        cards.grid(row=2, column=0, sticky='ew', padx=10, pady=(0, 4))
-        self._home_cards = cards
-        for col in range(4):
-            cards.grid_columnconfigure(col, weight=1)
+        # Spacer row absorbs remaining vertical space so cards stay at natural height
+        tk.Frame(self.optimizer_tab, bg=BG).grid(row=2, column=0, sticky='nsew')
 
-        trust_tile = trust_stat_tile(
-            cards, caption='TO REVIEW', card_bg=CARD_BG, text_color=TEXT, muted=MUTED,
-        )
-        health_card = trust_tile['frame']
-        health_card.configure(highlightbackground=BORDER, highlightthickness=1)
-        health_card.grid(row=0, column=0, sticky='ew', padx=(0, 6))
-        self.health_canvas = trust_tile['canvas']
-        self.health_canvas.pack(side='left', padx=(0, 6))
-        health_text = trust_tile['text_col']
-        health_text.pack(side='left', fill='x', expand=True)
-        self.health_band_lbl = trust_tile['value_lbl']
-        self.health_note_lbl = trust_tile['note_lbl']
-        self.health_note_lbl.config(text='Evidence only')
-        self._add_tooltip(health_card, 'Archive candidates awaiting your review.')
-
-        self.stat_startup_value = self._stat_card_compact(cards, 1, 'Startup items')
-        self.stat_cleanup_value = self._stat_card_compact(cards, 2, 'Archive candidates')
-        self.stat_size_value = self._stat_card_compact(cards, 3, 'Space selected for review')
-
-        self._home_scroll = ctk.CTkScrollableFrame(
-            self.optimizer_tab, fg_color=BG, corner_radius=0,
-            scrollbar_button_color=BORDER, scrollbar_button_hover_color=HEAD_BG,
-        )
-        self._home_scroll.grid(row=3, column=0, sticky='nsew', padx=10, pady=(0, 8))
-        self._home_recent = self._home_scroll
-        scroll = self._home_scroll
-
-        ttk.Label(scroll, text='Recent proof', font=('Segoe UI', 11, 'bold'),
-                  background=BG).pack(anchor='w', pady=(0, 4))
-        recent_row = ttk.Frame(scroll, style='Content.TFrame')
-        recent_row.pack(fill='x', pady=(0, 10))
-        for col in range(3):
-            recent_row.grid_columnconfigure(col, weight=1)
-        tile_kw = dict(card_bg=CARD_BG, text_color=TEXT, muted=MUTED, accent=PROOF)
-        rc, self.recent_receipt_lbl = recent_proof_tile(
-            recent_row, title='Latest receipt', command=self.open_last_receipt, **tile_kw)
-        rc.grid(row=0, column=0, sticky='ew', padx=(0, 8))
-        ac, self.recent_archive_lbl = recent_proof_tile(
-            recent_row, title='Latest archive action', command=self.open_archive_browser_tab, **tile_kw)
-        ac.grid(row=0, column=1, sticky='ew', padx=(0, 8))
-        pc, self.recent_proofpack_lbl = recent_proof_tile(
-            recent_row, title='Latest proof pack', command=self.export_audit, **tile_kw)
-        pc.grid(row=0, column=2, sticky='ew')
-
-        fs_card = ctk_theme.frame(scroll, CARD_BG, corner_radius=10)
-        fs_card.pack(fill='x', pady=(0, 10))
-        self._home_fs = fs_card
-        fs_inner = ttk.Frame(fs_card, style='Card.TFrame')
-        fs_inner.pack(fill='x', padx=12, pady=8)
-        ttk.Label(fs_inner, text='Disk foresight', font=('Segoe UI', 9, 'bold'),
-                  background=CARD_BG).pack(side='left')
-        self.foresight_lbl = tk.Label(fs_inner, text='Collecting…', bg=CARD_BG, fg=TEXT,
-                                      font=('Segoe UI', 10, 'bold'))
-        self.foresight_lbl.pack(side='left', padx=(10, 0))
-        self.foresight_sub_lbl = tk.Label(fs_inner, text='', bg=CARD_BG, fg=MUTED,
-                                          font=('Segoe UI', 9))
-        self.foresight_sub_lbl.pack(side='left', padx=(8, 0))
-        self._add_tooltip(fs_card, 'Free-space trend summary — text only, no chart.')
-
-        free_card = ctk_theme.frame(scroll, CARD_BG, corner_radius=10)
-        free_card.pack(fill='x', pady=(0, 10))
-        self._home_free_space = free_card
-        free_inner = ttk.Frame(free_card, style='Card.TFrame')
-        free_inner.pack(fill='x', padx=12, pady=8)
-        tk.Label(free_inner, text='Archiving moves files into custody. It does not free disk space yet.',
-                 bg=CARD_BG, fg=MUTED, font=('Segoe UI', 9), wraplength=640, justify='left').pack(
-                     side='left', fill='x', expand=True)
-        free_btn = ttk.Button(free_inner, text='Open Archive', style='Action.TButton',
-                              command=lambda: self._navigate_to_tab(6))
-        free_btn.pack(side='right', padx=(12, 0))
-        self._add_tooltip(free_card,
-                          'To free disk space, open Archive and delete archived copies. Original live files are not touched.')
-
-        rec_card = ttk.Frame(scroll, style='Card.TFrame')
-        rec_card.pack(fill='both', expand=True)
-        self._home_rec = rec_card
-        rec_card.grid_rowconfigure(1, weight=1)
-        rec_card.grid_columnconfigure(0, weight=1)
-        ttk.Label(rec_card, text='Next recommended action', font=('Segoe UI', 11, 'bold'),
-                  background=CARD_BG).grid(row=0, column=0, sticky='w', padx=10, pady=(6, 2))
-        rec_body = ttk.Frame(rec_card, style='Card.TFrame')
-        rec_body.grid(row=1, column=0, sticky='nsew', padx=10, pady=(0, 8))
-        rec_body.grid_rowconfigure(0, weight=1)
-        rec_body.grid_columnconfigure(0, weight=1)
-
-        self._home_rec_pane, rec_left, rec_right = create_horizontal_pane(rec_body)
-        self._bind_pane(self._home_rec_pane, 'home_rec_split', default=480)
-
-        self._rec_cards_scroll = ctk.CTkScrollableFrame(
-            rec_left, fg_color=CARD_BG, corner_radius=8,
-            scrollbar_button_color=BORDER, scrollbar_button_hover_color=HEAD_BG,
-        )
-        self._rec_cards_scroll.pack(fill='both', expand=True, padx=4, pady=4)
-
-        self._proof_summary = ProofSummaryCard(
-            rec_right,
-            panel_bg=BG,
-            card_bg=CARD_BG,
-            accent=ACCENT,
-            proof=PROOF,
-            text_color=TEXT,
-            muted=MUTED,
-            on_open_receipt=self.open_last_receipt,
-            on_copy_proof=self._recommendation_copy_details,
-            on_view_details=self._recommendation_primary_action,
-        )
-        self._proof_summary.pack(fill='both', expand=True, padx=(4, 0))
-        self._proof_summary.show_idle()
-
-        self._rec_card_frames = []
         self._dashboard_recommendations = []
+        self._rec_card_frames = []
         self._rec_context_menu = None
-
-        self._home_rec_empty = self._build_workspace_empty_panel(
-            rec_body,
-            'No recommendations yet.',
-            'Scan Downloads, Desktop, Documents, and Temp to surface files ready for archive review.\n'
-            'Cleanroom shows archive-first guidance with receipts for every action.',
-            ctk_theme.LABEL_SCAN,
-            self.refresh_cleanup,
-        )
-        self._home_rec_empty_panel = self._home_rec_empty
-        self.schedule_btn = self.dashboard_secondary_btn
-        self.open_archive_btn = self.dashboard_secondary_btn
-        self.open_log_btn = self.dashboard_secondary_btn
-        self.prune_btn = self.dashboard_secondary_btn
         self.receipt_btn = self.dashboard_primary_btn
-        self.reg_health_btn = self.dashboard_secondary_btn
-        self.diagnostics_btn = self.dashboard_secondary_btn
+        self.reg_health_btn = self.dashboard_latest_receipt_btn
 
     def _build_activity_tab(self):
         """Proof ledger — every action Cleanroom ever took, with custody status."""
@@ -8872,14 +8727,17 @@ class StartupManagerGUI(ctk.CTk):
             else:
                 tone = SEVERITY_COLORS['high']
 
-        self._draw_review_gauge(review_count, tone)
-        self.health_band_lbl.config(text=band_text, fg=tone)
-        self.health_note_lbl.config(text=note_text)
-        self.stat_startup_value.config(text=str(startup_count))
-        self.stat_cleanup_value.config(text=str(cleanup_count))
-        self.stat_size_value.config(text=self._format_size(display_size))
+        if hasattr(self, 'health_band_lbl'):
+            self._draw_review_gauge(review_count, tone)
+            self.health_band_lbl.config(text=band_text, fg=tone)
+            self.health_note_lbl.config(text=note_text)
+        if hasattr(self, 'stat_startup_value'):
+            self.stat_startup_value.config(text=str(startup_count))
+            self.stat_cleanup_value.config(text=str(cleanup_count))
+            self.stat_size_value.config(text=self._format_size(display_size))
 
-        self._populate_recommendation_cards(recs)
+        if hasattr(self, '_rec_cards_scroll'):
+            self._populate_recommendation_cards(recs)
         self._dashboard_recommendations = list(recs)
         if hasattr(self, '_home_rec_pane'):
             sync_table_empty_view(
@@ -8893,7 +8751,8 @@ class StartupManagerGUI(ctk.CTk):
             self._selected_rec_idx = None
         self._sync_home_proof_panel()
 
-        self.refresh_foresight()
+        if hasattr(self, 'foresight_lbl'):
+            self.refresh_foresight()
         self._refresh_header_proof_badges()
         self._update_dashboard_cta()
         self._update_recent_proof()
