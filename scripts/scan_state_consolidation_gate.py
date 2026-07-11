@@ -22,8 +22,8 @@ def main() -> int:
         failed.append('missing unified page state sync')
     if 'to archive' in GUI.split('def refresh_dashboard', 1)[-1].split('def ', 1)[0]:
         failed.append('refresh_dashboard still uses "to archive" gauge copy')
-    if 'Review Candidates' not in GUI:
-        failed.append('Home primary CTA not Review Candidates')
+    if 'Open Clean Files' not in GUI:
+        failed.append('Home primary CTA not Open Clean Files')
     if 'dashboard_preview_btn' not in GUI or 'preview_receipt_btn = self.dashboard_preview_btn' not in GUI:
         failed.append('preview_receipt_btn not aliased to dashboard_preview_btn')
     if failed:
