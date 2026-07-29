@@ -3,20 +3,51 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / 'main.py'
-CFG = ROOT / 'cleanup_config.yaml'
+
+# Finite ceiling for any subprocess-based test so the suite can never
+# hang indefinitely because the spawned command does not terminate.
+_SUBPROCESS_TIMEOUT = 60
 
 
-def test_main_json_output():
-    # Run main.py in JSON dry-run mode
-    p = subprocess.run([sys.executable, str(MAIN), '--config', str(CFG), '--json'], capture_output=True, text=True, check=True)
+def test_main_json_output(tmp_path):
+    # Run main.py in JSON dry-run mode against a hermetic temp tree so
+    # the test does not scan the developer's real Downloads/Desktop/Temp.
+    test_root = tmp_path / 'scan_root'
+    test_root.mkdir()
+    (test_root / 'candidate.txt').write_text('candidate content', encoding='utf-8')
+    (test_root / 'installer.exe').write_text('fake installer', encoding='utf-8')
+    cfg_path = tmp_path / 'cleanup_config.yaml'
+    cfg = {
+        'paths': [str(test_root)],
+        'dry_run': True,
+        'age_days': {'temp': -1, 'installers': -1},
+        'size_threshold_mb': 0,
+        'extensions_archive': ['.exe', '.zip'],
+        'exclude_patterns': [],
+        'whitelist': [],
+        'archive_dir': str(tmp_path / 'cleanup_archive'),
+        'log_file': str(tmp_path / 'cleanup_log.json'),
+        'plan_file': str(tmp_path / 'cleanup_plan.json'),
+        'confirm_threshold_bytes': 5368709120,
+        'telemetry': {'enabled': False, 'usage_log': str(tmp_path / 'usage_log.json')},
+    }
+    import yaml
+    cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding='utf-8')
+    p = subprocess.run(
+        [sys.executable, str(MAIN), '--config', str(cfg_path), '--json'],
+        capture_output=True, text=True, check=True,
+        timeout=_SUBPROCESS_TIMEOUT,
+    )
     data = json.loads(p.stdout)
     assert 'candidates' in data
     assert isinstance(data['candidates'], list)
-    # Expect at least one candidate from previous runs
     assert data['count'] == len(data['candidates'])
     assert data['total_bytes'] >= 0
+    assert any(str(test_root) in c['path'] for c in data['candidates'])
 
 
 def _import_main():

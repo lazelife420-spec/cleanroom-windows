@@ -9637,12 +9637,12 @@ def open_receipt_standalone(path_str):
 
             def _close():
                 try:
-                    dlg.destroy()
+                    dlg._modal.win.destroy()
                 except Exception:
                     pass
                 root.quit()
 
-            dlg.protocol('WM_DELETE_WINDOW', _close)
+            dlg._modal.win.protocol('WM_DELETE_WINDOW', _close)
             root.mainloop()
         else:
             messagebox.showerror('Receipt', 'Receipt viewer unavailable.', parent=root)
