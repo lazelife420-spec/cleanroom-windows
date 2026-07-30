@@ -30,10 +30,12 @@ from ui.page_state import (
     EMPTY_DONE,
     ERROR,
     IDLE_READY,
+    LIMIT_REACHED_WITH_RESULTS,
     LOADING,
     RECEIPT_READY,
     RESULTS_READY,
-    SCAN_STOPPED,
+    STOPPED_EMPTY,
+    STOPPED_WITH_RESULTS,
     cleaner_page_state,
     home_page_state,
 )
@@ -467,6 +469,7 @@ class StartupManagerGUI(ctk.CTk):
         self._cleaner_loading = False
         self._cleaner_error = ''
         self._scan_stopped = False
+        self._scan_limit_reached = False
         self._scan_cancel_event = threading.Event()
         self._scan_skip_folders: set[str] = set()
         self._scan_progress: dict = {}
@@ -696,8 +699,13 @@ class StartupManagerGUI(ctk.CTk):
         return bool(getattr(self, '_cleaner_loading', False))
 
     def _scan_display_metrics(self):
-        """Counts for Home/Cleaner hero — never show stale cache while scanning."""
-        if getattr(self, '_cleaner_loading', False) or getattr(self, '_scan_stopped', False):
+        """Counts for Home/Cleaner hero — never show stale cache while scanning.
+
+        A stopped scan is deliberately NOT zeroed here: cancellation keeps
+        whatever candidates were already found (see _finish_scan_worker), and
+        those must still be reflected in the hero/footer counts.
+        """
+        if getattr(self, '_cleaner_loading', False):
             return 0, 0, False
         items = self.cleanup_items or []
         session = getattr(self, '_scan_session_done', False)
@@ -723,6 +731,7 @@ class StartupManagerGUI(ctk.CTk):
         state, hero, sub, footer = cleaner_page_state(
             loading=self._cleaner_loading,
             stopped=getattr(self, '_scan_stopped', False),
+            limit_reached=getattr(self, '_scan_limit_reached', False),
             error=self._cleaner_error,
             count=count if scan_done else 0,
             checked=checked,
@@ -754,7 +763,7 @@ class StartupManagerGUI(ctk.CTk):
             self.apply_clean_btn.configure(
                 style='Primary.TButton' if state == RECEIPT_READY else 'Action.TButton')
         count = len(self.cleanup_items or [])
-        show_actions = count > 0 and state not in (LOADING, SCAN_STOPPED)
+        show_actions = count > 0 and state not in (LOADING, STOPPED_EMPTY)
         scanning = state == LOADING
         for attr in ('cleaner_preview_btn', 'apply_clean_btn', 'delete_live_btn'):
             if not hasattr(self, attr):
@@ -833,6 +842,7 @@ class StartupManagerGUI(ctk.CTk):
         state, hero, sub, status = home_page_state(
             loading=self._cleaner_loading,
             stopped=getattr(self, '_scan_stopped', False),
+            limit_reached=getattr(self, '_scan_limit_reached', False),
             error=self._cleaner_error,
             count=count if scan_done else 0,
             checked=checked,
@@ -3355,8 +3365,9 @@ class StartupManagerGUI(ctk.CTk):
         self._scan_loading_title.pack(anchor='center')
         self._scan_loading_sub = ttk.Label(
             scan_inner, text='Reviewing configured folders for candidates.',
-            style='Info.TLabel', wraplength=520, justify='center')
+            style='Info.TLabel', wraplength=480, justify='center')
         self._scan_loading_sub.pack(anchor='center', pady=(8, 12))
+        self._scan_loading_sub_tip = ToolTip(self._scan_loading_sub, '')
         self._scan_loading_bar = ttk.Progressbar(scan_inner, mode='indeterminate', length=360)
         self._scan_loading_bar.pack(anchor='center', pady=(0, 12))
         counters = ttk.Frame(scan_inner, style='Card.TFrame')
@@ -3374,7 +3385,7 @@ class StartupManagerGUI(ctk.CTk):
         scan_btn_row = ttk.Frame(scan_inner, style='Card.TFrame')
         scan_btn_row.pack(anchor='center', pady=(12, 0))
         self._scan_loading_stop = ttk.Button(
-            scan_btn_row, text='Stop Scan', style='Action.TButton', command=self.stop_scan)
+            scan_btn_row, text='Stop Scan', style='Danger.TButton', command=self.stop_scan)
         self._scan_loading_stop.pack(side='left', padx=(0, 8))
         self.skip_scan_folder_btn = ttk.Button(
             scan_btn_row, text='Skip Folder', style='Action.TButton', command=self.skip_scan_folder)
@@ -6128,12 +6139,25 @@ class StartupManagerGUI(ctk.CTk):
             messagebox.showerror('Archive config error', f'Unable to load cleanup config:\n{e}')
             return None
 
+    @staticmethod
+    def _middle_truncate(text: str, max_chars: int = 70) -> str:
+        """Shorten a long path for display, keeping the start and the end
+        (drive/root and filename) — the informative parts of a Windows path."""
+        if not text or len(text) <= max_chars:
+            return text
+        keep = max_chars - 1
+        head = keep * 2 // 3
+        tail = keep - head
+        return f'{text[:head]}…{text[-tail:]}'
+
     def _sync_scan_progress_ui(self):
         prog = getattr(self, '_scan_progress', None) or {}
         folder = (prog.get('current_folder') or '').strip()
-        sub = f'Scanning: {folder}' if folder else 'Reviewing configured folders for candidates.'
+        sub = f'Scanning: {self._middle_truncate(folder)}' if folder else 'Reviewing configured folders for candidates.'
         if hasattr(self, '_scan_loading_sub'):
             self._scan_loading_sub.config(text=sub)
+        if hasattr(self, '_scan_loading_sub_tip'):
+            self._scan_loading_sub_tip.text = folder
         folders = int(prog.get('folders_scanned', 0) or 0)
         files = int(prog.get('files_checked', 0) or 0)
         cands = int(prog.get('candidates_found', 0) or 0)
@@ -6205,6 +6229,7 @@ class StartupManagerGUI(ctk.CTk):
             'exclude_patterns': list(cfg.get('exclude_patterns') or []),
         }
         self._scan_stopped = False
+        self._scan_limit_reached = False
         self._scan_skip_folders = set()
         self._cleaner_loading = True
         self._cleaner_error = ''
@@ -6221,26 +6246,38 @@ class StartupManagerGUI(ctk.CTk):
 
         def work():
             skip_folders = self._scan_skip_folders
+            last_progress = {}
 
             def skip_check(folder):
                 return folder in skip_folders
+
+            def track_progress(prog):
+                last_progress.clear()
+                last_progress.update(prog)
+                progress_cb(prog)
 
             if cfg.get('performance_scan'):
                 items = cleanup_main.scan_candidates_fast(
                     cfg,
                     cancel_check=self._scan_cancel_event.is_set,
-                    on_progress=progress_cb,
+                    on_progress=track_progress,
                     skip_folder_check=skip_check,
                 )
             else:
                 items = cleanup_main.scan_candidates(
                     cfg,
                     cancel_check=self._scan_cancel_event.is_set,
-                    on_progress=progress_cb,
+                    on_progress=track_progress,
                     skip_folder_check=skip_check,
                 )
             cancelled = self._scan_cancel_event.is_set()
-            return {'items': items, 'cancelled': cancelled, 'cfg': cfg}
+            return {
+                'items': items,
+                'cancelled': cancelled,
+                'cfg': cfg,
+                'limit_reached': bool(last_progress.get('limit_reached')),
+                'limit_reason': last_progress.get('limit_reason') or '',
+            }
 
         def done(result, err):
             if worker_id != self._scan_worker_id:
@@ -6268,10 +6305,14 @@ class StartupManagerGUI(ctk.CTk):
         cancelled = False
         items = []
         cfg = None
+        limit_reached = False
+        limit_reason = ''
         if isinstance(result, dict):
             items = result.get('items') or []
             cancelled = bool(result.get('cancelled'))
             cfg = result.get('cfg')
+            limit_reached = bool(result.get('limit_reached'))
+            limit_reason = result.get('limit_reason') or ''
 
         self._scan_diag['worker_exit'] = 'cancelled' if cancelled else ('error' if err else 'completed')
         self._scan_diag['stop_completed'] = cancelled
@@ -6280,6 +6321,7 @@ class StartupManagerGUI(ctk.CTk):
         if err is not None and not cancelled:
             self._cleaner_error = str(err)
             self._scan_stopped = False
+            self._scan_limit_reached = False
             self._sync_cleaner_state()
             self._sync_home_state()
             self._update_context_panel()
@@ -6287,10 +6329,18 @@ class StartupManagerGUI(ctk.CTk):
             return
 
         if cancelled:
+            # A user-requested stop keeps whatever candidates were already
+            # found — it is not a failure and must not discard partial work.
             self._scan_stopped = True
-            self.cleanup_items = []
-            self.cleanup_selected = set()
-            self.cleanup_total_size = 0
+            self._scan_limit_reached = False
+            self.cleanup_items = items
+            self.cleanup_selected = set(range(len(items)))
+            self.cleanup_total_size = sum(item.get('size', 0) for item in items)
+            if cfg is not None:
+                self._last_cfg = cfg
+                self._update_cleanup_summary(cfg)
+            self._update_cleanup_tree()
+            self._scan_session_done = True
             self._sync_cleaner_state()
             self._sync_home_state()
             self._update_context_panel()
@@ -6298,6 +6348,9 @@ class StartupManagerGUI(ctk.CTk):
             return
 
         self._scan_stopped = False
+        self._scan_limit_reached = limit_reached
+        if limit_reached:
+            logger.warning('Scan stopped at safety limit: %s', limit_reason)
         self.cleanup_items = items
         self.cleanup_selected = set(range(len(items)))
         self.cleanup_total_size = sum(item.get('size', 0) for item in items)
@@ -6687,6 +6740,7 @@ class StartupManagerGUI(ctk.CTk):
         # Clear any stale scan-stopped / scan-error state so the hero and
         # status banner reflect the manual items, not the previous scan result.
         self._scan_stopped = False
+        self._scan_limit_reached = False
         self._cleaner_error = ''
         # Mark session done so cleaner_page_state sees count+scan_done and
         # renders RESULTS_READY / RECEIPT_READY instead of IDLE_READY.

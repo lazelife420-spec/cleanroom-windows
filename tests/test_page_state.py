@@ -2,10 +2,12 @@
 from ui.page_state import (
     EMPTY_DONE,
     IDLE_READY,
+    LIMIT_REACHED_WITH_RESULTS,
     LOADING,
     RECEIPT_READY,
     RESULTS_READY,
-    SCAN_STOPPED,
+    STOPPED_EMPTY,
+    STOPPED_WITH_RESULTS,
     cleaner_page_state,
     home_page_state,
 )
@@ -37,23 +39,50 @@ def test_cleaner_loading_with_progress():
         },
     )
     assert state == LOADING
-    assert 'Downloads' in sub
+    # Hero subtitle stays generic — the raw current-folder path is shown only
+    # in the scan card (middle-truncated with a tooltip), not duplicated here.
+    assert 'Downloads' not in sub
+    assert sub == 'Scanning your selected locations for archive candidates.'
     assert '644' in footer
     assert '2 candidate' in footer
 
 
-def test_cleaner_scan_stopped():
+def test_cleaner_scan_stopped_empty():
     state, hero, _, footer = cleaner_page_state(stopped=True)
-    assert state == SCAN_STOPPED
+    assert state == STOPPED_EMPTY
     assert hero == 'Scan stopped'
-    assert 'no files' in footer.lower()
+    assert 'no candidates found yet' in footer.lower()
 
 
-def test_home_scan_stopped():
+def test_home_scan_stopped_empty():
     state, hero, _, status = home_page_state(stopped=True)
-    assert state == SCAN_STOPPED
+    assert state == STOPPED_EMPTY
     assert 'Scan stopped' in hero
-    assert 'no files' in status.lower()
+    assert 'no candidates found yet' in status.lower()
+
+
+def test_cleaner_scan_stopped_with_results():
+    state, hero, _, footer = cleaner_page_state(
+        stopped=True, count=13249, checked=13249, scan_done=True)
+    assert state == STOPPED_WITH_RESULTS
+    assert hero == 'Scan stopped'
+    assert footer == 'Scan stopped — 13,249 candidate(s) kept for review.'
+
+
+def test_home_scan_stopped_with_results():
+    state, hero, _, status = home_page_state(
+        stopped=True, count=7, checked=7, scan_done=True)
+    assert state == STOPPED_WITH_RESULTS
+    assert 'Scan stopped' in hero
+    assert status == 'Scan stopped — 7 candidate(s) kept for review.'
+
+
+def test_cleaner_limit_reached_with_results():
+    state, hero, _, footer = cleaner_page_state(
+        limit_reached=True, count=500, checked=500, scan_done=True)
+    assert state == LIMIT_REACHED_WITH_RESULTS
+    assert 'limit' in hero.lower()
+    assert '500 candidate(s) kept for review' in footer
 
 
 def test_cleaner_empty_after_scan():

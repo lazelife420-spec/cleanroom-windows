@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import cleanup_log_io
+import scan_traversal
 
 logger = logging.getLogger(__name__)
 
@@ -185,10 +186,9 @@ def _path_is_under(path: Path, parent: Path) -> bool:
         return False
 
 
-def _scan_roots(cfg):
-    """Configured roots minus archive/custody dirs (not parent of log paths)."""
-    paths = cfg.get('paths', []) or []
-    exclude_patterns = cfg.get('exclude_patterns', []) or []
+def _skip_path_prefixes(cfg):
+    """Cleanroom-owned dirs (archive/custody) that must never be scanned,
+    whether configured as a top-level root or nested under one."""
     skip_roots: list[Path] = []
     archive = cfg.get('archive_dir')
     if archive:
@@ -197,6 +197,14 @@ def _scan_roots(cfg):
         skip_roots.append(user_config_dir())
     except Exception:
         pass
+    return skip_roots
+
+
+def _scan_roots(cfg):
+    """Configured roots minus archive/custody dirs (not parent of log paths)."""
+    paths = cfg.get('paths', []) or []
+    exclude_patterns = cfg.get('exclude_patterns', []) or []
+    skip_roots = _skip_path_prefixes(cfg)
 
     roots: list[Path] = []
     for root in paths:
@@ -247,6 +255,9 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
     folder_file_counts: dict[str, int] = {}
     folder_started: dict[str, float] = {}
     summarized_folders: list[str] = []
+    skip_prefixes = _skip_path_prefixes(cfg)
+    scan_bounds = scan_traversal.ScanBounds(**(cfg.get('scan_bounds') or {}))
+    walk_stats = scan_traversal.WalkStats()
 
     def is_under_skipped(folder: str) -> bool:
         fp = Path(folder)
@@ -291,6 +302,8 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
             'exclude_patterns': list(exclude_patterns),
             'stop_requested': bool(cancel_check and cancel_check()),
             'cancelled': cancelled,
+            'limit_reached': walk_stats.limit_reached,
+            'limit_reason': walk_stats.limit_reason,
         }
 
     _emit_scan_progress(on_progress, snapshot())
@@ -302,7 +315,13 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
         folders_scanned += 1
         folder_started[str(rootp)] = time.time()
         _emit_scan_progress(on_progress, snapshot(str(rootp)))
-        for f in rootp.rglob('*'):
+        for f in scan_traversal.walk_bounded(
+            rootp,
+            skip_path_prefixes=skip_prefixes,
+            bounds=scan_bounds,
+            stats=walk_stats,
+            cancel_check=cancel_check,
+        ):
             if cancel_check and cancel_check():
                 cancelled = True
                 break
@@ -362,7 +381,12 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
                 continue
             if size >= size_threshold and is_older_than(f, 7):
                 candidates.append({'path': path_str, 'reason': 'large-file', 'size': size})
+        if not cancelled and cancel_check and cancel_check():
+            cancelled = True
         if cancelled:
+            break
+        if walk_stats.limit_reached:
+            logger.warning('Scan limit reached: %s', walk_stats.limit_reason)
             break
         elapsed_folder = time.time() - folder_started.get(str(rootp), started)
         if elapsed_folder >= SLOW_FOLDER_SECONDS:
