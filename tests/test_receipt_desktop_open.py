@@ -300,3 +300,25 @@ class TestViewerNoTk:
         assert app._state.has_errors is True
         assert 'not a cleanroom receipt' in app._state.error.lower()
         _safe_destroy(app)
+
+    def test_viewer_reverify_custody(self, tmp_path, monkeypatch):
+        from brand import APP_MOTTO
+        from receipt_core import render
+
+        receipt_file = tmp_path / 'receipt_20260101_120000.cleanroom-receipt'
+        receipt_file.write_text(
+            render.format_receipt(
+                [{'src': 'C:\\x.txt', 'dest': 'C:\\x2.txt',
+                  'reason': 'large-file', 'size': 100,
+                  'when': '2026-01-01T00:00:00'}],
+                motto=APP_MOTTO,
+            ),
+            encoding='utf-8',
+        )
+
+        app = _make_viewer_app(monkeypatch, receipt_path=receipt_file)
+        before = app._state.result
+        app._reverify_custody()
+        assert app._state.result is not None
+        assert app._state.result is not before
+        _safe_destroy(app)
