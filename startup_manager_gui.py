@@ -1345,6 +1345,7 @@ class StartupManagerGUI(ctk.CTk):
         self.restore_tab = ttk.Frame(self.tab_control, style='Content.TFrame')
         self.archive_tab = ttk.Frame(self.tab_control, style='Content.TFrame')
         self.settings_tab = ttk.Frame(self.tab_control, style='Content.TFrame')
+        self.all_tools_tab = ttk.Frame(self.tab_control, style='Content.TFrame')
         self.tab_control.add(self.optimizer_tab, text='  🏠 Home  ')
         self.tab_control.add(self.activity_tab, text='  📋 Proof Ledger  ')
         self.tab_control.add(self.startup_tab, text='  🚀 Startup  ')
@@ -1353,6 +1354,7 @@ class StartupManagerGUI(ctk.CTk):
         self.tab_control.add(self.restore_tab, text='  ↩ Restore  ')
         self.tab_control.add(self.archive_tab, text='  🗂️ Archive  ')
         self.tab_control.add(self.settings_tab, text='  ⚙ Settings  ')
+        self.tab_control.add(self.all_tools_tab, text='  🧰 All Tools  ')
 
         self._build_optimizer_tab()
         self._build_activity_tab()
@@ -1362,6 +1364,7 @@ class StartupManagerGUI(ctk.CTk):
         self._build_restore_tab()
         self._build_archive_tab()
         self._build_settings_tab()
+        self._build_all_tools_tab()
         self._build_statusbar()
         self._hide_notebook_tabs()
         self.tab_control.bind('<<NotebookTabChanged>>', self._sync_nav_buttons)
@@ -1884,14 +1887,22 @@ class StartupManagerGUI(ctk.CTk):
         )
         section_kw = dict(sidebar_bg=SIDEBAR_BG, muted=MUTED, text_color=TEXT, hover_bg=HEAD_BG)
 
-        _, main_body = collapsible_section(
+        main_toggle, main_body = collapsible_section(
             nav_scroll, 'Dashboard', start_open=True, **section_kw,
         )
+        self._sidebar_main_toggle = main_toggle
+        self._sidebar_main_body = main_body
         btn = sidebar_nav_button(
             main_body, 'Home', lambda: self._navigate_to_tab(0), **nav_kw)
         btn.pack(fill='x', pady=2, padx=6)
         self._nav_buttons.append((0, btn))
         self._add_tooltip(btn, 'Proof home — custody status and next archive-first action.')
+
+        btn = sidebar_nav_button(
+            main_body, 'All Tools', lambda: self._navigate_to_tab(8), **nav_kw)
+        btn.pack(fill='x', pady=2, padx=6)
+        self._nav_buttons.append((8, btn))
+        self._add_tooltip(btn, 'Every Cleanroom tool in one place.')
 
         clean_toggle, clean_body = collapsible_section(
             nav_scroll, 'Clean', start_open=True, **section_kw,
@@ -1962,6 +1973,9 @@ class StartupManagerGUI(ctk.CTk):
     def _sync_sidebar_sections(self, tab_idx: int):
         """Expand the relevant sidebar section when its tab is active."""
         try:
+            if tab_idx in (0, 8) and hasattr(self, '_sidebar_main_body'):
+                if not self._sidebar_main_body.winfo_ismapped() and self._sidebar_main_toggle:
+                    self._sidebar_main_toggle.invoke()
             if tab_idx in (2, 4) and hasattr(self, '_sidebar_sys_body'):
                 if not self._sidebar_sys_body.winfo_ismapped() and self._sidebar_sys_toggle:
                     self._sidebar_sys_toggle.invoke()
@@ -2196,6 +2210,96 @@ class StartupManagerGUI(ctk.CTk):
         self._rec_context_menu = None
         self.receipt_btn = self.dashboard_primary_btn
         self.reg_health_btn = self.dashboard_latest_receipt_btn
+
+    def _build_all_tools_tab(self):
+        """Catalog of every Cleanroom tool — one card per real action."""
+        self.all_tools_tab.grid_rowconfigure(0, weight=0)
+        self.all_tools_tab.grid_rowconfigure(1, weight=1)
+        self.all_tools_tab.grid_columnconfigure(0, weight=1)
+
+        hdr = page_header(
+            self.all_tools_tab, title='All Tools',
+            subtitle='Every Cleanroom tool in one place. Choose a card to open its destination.',
+            card_bg=CARD_BG, subtitle_wrap=560,
+        )
+        hdr['frame'].grid(row=0, column=0, sticky='ew', padx=16, pady=(10, 6))
+
+        body = ctk.CTkScrollableFrame(
+            self.all_tools_tab, fg_color=BG, corner_radius=0,
+            scrollbar_button_color=BORDER, scrollbar_button_hover_color=ACCENT_SOFT,
+        )
+        body.grid(row=1, column=0, sticky='nsew', padx=16, pady=(0, 12))
+
+        _CARD_H = 155
+        _CARD_PAD = 18
+        _CARD_IPAD_X = 20
+        _CARD_IPAD_Y = 16
+
+        self._all_tools_cards = []
+
+        sections = (
+            ('File Management', (
+                ('🧹', 'Clean Files', 'Find files and review them before archiving.', 'Open Clean Files', lambda: self._navigate_to_tab(3), None),
+                ('📦', 'Archive', 'Review files held safely in archive custody.', 'Open Archive', lambda: self._navigate_to_tab(6), None),
+                ('↩', 'Restore', 'Return archived files to their original locations.', 'Open Restore', lambda: self._navigate_to_tab(5), None),
+            )),
+            ('System', (
+                ('🚀', 'Startup Manager', 'Choose which programs launch with Windows.', 'Open Startup', lambda: self._navigate_to_tab(2), None),
+                ('🗑️', 'Uninstaller', 'Review and remove installed applications.', 'Open Uninstaller', lambda: self._navigate_to_tab(4), None),
+                ('🩺', 'Registry Health', 'Find and safely archive orphaned registry issues.', 'Open Registry', self.open_registry_health, 'Limited'),
+            )),
+            ('Proof', (
+                ('📋', 'Proof Ledger', 'View receipts and the history of completed actions.', 'Open Ledger', lambda: self._navigate_to_tab(1), None),
+                ('🧾', 'Latest Receipt', 'Open the most recent Cleanroom receipt from disk.', 'Open Receipt', self.open_last_receipt, None),
+                ('📦', 'Proof Pack', 'Generate a shareable HTML proof report.', 'Open Pack', self.export_audit, None),
+                ('✅', 'Custody Check', 'Audit history — prove archived items are still on disk.', 'Check Custody', self.verify_custody, None),
+                ('🕐', 'Cleanroom Rewind', 'Roll back a whole day of archive-first actions.', 'Open Rewind', self.open_time_machine, 'Limited'),
+            )),
+            ('Maintenance & Support', (
+                ('⏰', 'Schedule Archive Review', 'Schedule a daily or weekly archive-first review.', 'Open Schedule', self.schedule_optimization, None),
+                ('🔧', 'App Diagnostics', 'Check app health and copy diagnostic info.', 'Open Diagnostics', self._show_diagnostics_dialog, None),
+                ('⚙', 'Settings', 'Configure paths, themes, and Cleanroom preferences.', 'Open Settings', lambda: self._navigate_to_tab(7), None),
+            )),
+        )
+
+        for section_title, cards in sections:
+            section = ctk_theme.frame(body, BG, corner_radius=0)
+            section.pack(fill='x', pady=(14, 0))
+            tk.Label(section, text=section_title, bg=BG, fg=TEXT,
+                     font=('Segoe UI', 15, 'bold'), anchor='w').pack(anchor='w', pady=(0, 8))
+            grid = ttk.Frame(section, style='Content.TFrame')
+            grid.pack(fill='x')
+            max_row = (len(cards) - 1) // 3
+            for r in range(max_row + 1):
+                grid.grid_rowconfigure(r, weight=0, minsize=_CARD_H)
+            for c in range(3):
+                grid.grid_columnconfigure(c, weight=1, uniform='col')
+            for i, (icon, title, desc, action_text, cmd, badge) in enumerate(cards):
+                card = ctk_theme.frame(grid, CARD_BG, corner_radius=10)
+                card.grid(row=i // 3, column=i % 3, sticky='nsew',
+                          padx=(_CARD_PAD // 2, _CARD_PAD // 2),
+                          pady=(_CARD_PAD // 2, _CARD_PAD // 2))
+                inner = tk.Frame(card, bg=CARD_BG)
+                inner.pack(fill='both', expand=True, padx=_CARD_IPAD_X, pady=_CARD_IPAD_Y)
+                title_row = tk.Frame(inner, bg=CARD_BG)
+                title_row.pack(anchor='w', fill='x')
+                tk.Label(title_row, text=icon, bg=CARD_BG, fg=TEXT,
+                         font=('Segoe UI', 15)).pack(side='left', padx=(0, 6))
+                tk.Label(title_row, text=title, bg=CARD_BG, fg=TEXT,
+                         font=('Segoe UI', 15, 'bold'), anchor='w').pack(side='left')
+                if badge:
+                    ttk.Label(title_row, text=badge, style='Badge.TLabel').pack(side='right', anchor='ne')
+                tk.Label(inner, text=desc, bg=CARD_BG, fg=MUTED,
+                         font=('Segoe UI', 12), anchor='w', justify='left',
+                         wraplength=260).pack(anchor='w', fill='x', pady=(6, 0))
+                tk.Frame(inner, bg=CARD_BG).pack(fill='both', expand=True)
+                ttk.Button(inner, text=action_text, style='Action.TButton',
+                           command=cmd).pack(anchor='w', pady=(4, 0))
+                self._all_tools_cards.append({
+                    'title': title,
+                    'badge': badge,
+                    'command': cmd,
+                })
 
     def _build_activity_tab(self):
         """Proof ledger — every action Cleanroom ever took, with custody status."""

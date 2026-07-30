@@ -529,3 +529,26 @@ def test_uninstaller_leftover_archive_shows_in_restore(sandbox, tmp_path):
     assert str(leftover) in srcs
     raws = [raw for _, _, _, raw in app.restore_entries if isinstance(raw, dict)]
     assert any(r.get('reason') == 'uninstall-leftover' for r in raws)
+
+
+def test_all_tools_page_has_fourteen_real_cards(sandbox):
+    app = sandbox['app']
+    app._navigate_to_tab(8)
+    app.update_idletasks()
+    assert app.tab_control.index('current') == 8
+    assert len(app._all_tools_cards) == 14
+
+    expected = [
+        'Clean Files', 'Archive', 'Restore',
+        'Startup Manager', 'Uninstaller', 'Registry Health',
+        'Proof Ledger', 'Latest Receipt', 'Proof Pack', 'Custody Check', 'Cleanroom Rewind',
+        'Schedule Archive Review', 'App Diagnostics', 'Settings',
+    ]
+    titles = [c['title'] for c in app._all_tools_cards]
+    assert titles == expected
+
+    badges = [c['badge'] for c in app._all_tools_cards if c['badge']]
+    assert badges == ['Limited', 'Limited']
+    assert 'Disk Foresight' not in titles
+    for c in app._all_tools_cards:
+        assert callable(c['command'])
