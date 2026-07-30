@@ -23,6 +23,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         '--open', dest='receipt_path',
         help='Path to a .cleanroom-receipt or legacy .txt receipt file',
     )
+    p.add_argument(
+        'positional_path', nargs='?', default=None,
+        help='Path to a receipt file (used by file association)',
+    )
     return p.parse_args(argv)
 
 
@@ -40,7 +44,8 @@ def open_receipt_standalone(path: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    app = ReceiptViewerApp(receipt_path=args.receipt_path)
+    receipt_path = args.receipt_path or args.positional_path
+    app = ReceiptViewerApp(receipt_path=receipt_path)
     app.mainloop()
     return 0
 

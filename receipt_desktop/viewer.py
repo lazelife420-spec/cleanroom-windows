@@ -269,6 +269,14 @@ class ReceiptViewerApp(ctk.CTk):
             self._render_error()
             return
 
+        if receipt.legacy and receipt.receipt_type == ReceiptType.UNKNOWN_LEGACY:
+            self._state = ViewerState(
+                error='This .txt file is not a Cleanroom receipt. '
+                      'Legacy receipts must begin with a CLEANROOM receipt title.',
+            )
+            self._render_error()
+            return
+
         result = validate(receipt)
         self._state = ViewerState(
             receipt=receipt, result=result, file_path=str(p),
