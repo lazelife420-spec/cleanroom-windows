@@ -206,6 +206,14 @@ class ReceiptViewerApp(ctk.CTk):
         btn_row = ctk.CTkFrame(c_, fg_color='transparent')
         btn_row.pack(fill='x', padx=16, pady=(4, 12))
 
+        self._cust_reverify_btn = ctk.CTkButton(
+            btn_row, text='Re-verify', command=self._reverify_custody,
+            fg_color=_P['ACCENT_SOFT'], hover_color=_P['ACCENT'],
+            text_color=_P['TEXT'], font=_font(10), corner_radius=6,
+            height=28,
+        )
+        self._cust_reverify_btn.pack(side='left', padx=(0, 8))
+
         self._cust_copy_btn = ctk.CTkButton(
             btn_row, text='Copy Custody Summary', command=self._copy_custody,
             fg_color=_P['HEAD'], hover_color=_P['ACCENT_SOFT'],
@@ -266,6 +274,14 @@ class ReceiptViewerApp(ctk.CTk):
             receipt = parse_file(p)
         except Exception as exc:
             self._state = ViewerState(error=f'Parse error: {exc}')
+            self._render_error()
+            return
+
+        if receipt.legacy and receipt.receipt_type == ReceiptType.UNKNOWN_LEGACY:
+            self._state = ViewerState(
+                error='This .txt file is not a Cleanroom receipt. '
+                      'Legacy receipts must begin with a CLEANROOM receipt title.',
+            )
             self._render_error()
             return
 
@@ -558,6 +574,21 @@ class ReceiptViewerApp(ctk.CTk):
             for e in result.errors:
                 lines.append(e)
         return '\n'.join(lines)
+
+    def _reverify_custody(self) -> None:
+        """Re-run the custody validation against the current receipt."""
+        if self._state.receipt is None:
+            return
+        try:
+            self._state.result = validate(self._state.receipt)
+        except Exception:
+            return
+        self._render_custody()
+        trust = self._state.trust_display
+        self._trust_badge.configure(
+            text=f'Trust: {trust}',
+            text_color=_P['PROOF'] if trust == '100/100' else _P['DANGER'],
+        )
 
     def _copy_custody(self) -> None:
         text = self._build_custody_summary_text()

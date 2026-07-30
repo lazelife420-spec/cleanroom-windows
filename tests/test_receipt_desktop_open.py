@@ -63,6 +63,11 @@ class TestAppCLI:
         args = parse_args(['--open', r'C:\foo\receipt.cleanroom-receipt'])
         assert args.receipt_path == r'C:\foo\receipt.cleanroom-receipt'
 
+    def test_parse_args_positional_path(self):
+        from receipt_desktop.app import parse_args
+        args = parse_args([r'C:\foo\receipt.cleanroom-receipt'])
+        assert args.positional_path == r'C:\foo\receipt.cleanroom-receipt'
+
     def test_open_receipt_standalone_missing_file(self, tmp_path):
         from receipt_desktop.app import open_receipt_standalone
         rc = open_receipt_standalone(str(tmp_path / 'nonexistent.cleanroom-receipt'))
@@ -284,4 +289,36 @@ class TestViewerNoTk:
         assert app._state.loaded is True
         assert app._state.receipt is not None
         assert app._state.receipt.legacy is True
+        _safe_destroy(app)
+
+    def test_viewer_rejects_unrelated_txt(self, tmp_path, monkeypatch):
+        random_txt = tmp_path / 'notes.txt'
+        random_txt.write_text('This is just a plain text file.', encoding='utf-8')
+
+        app = _make_viewer_app(monkeypatch, receipt_path=random_txt)
+        assert app._state.loaded is False
+        assert app._state.has_errors is True
+        assert 'not a cleanroom receipt' in app._state.error.lower()
+        _safe_destroy(app)
+
+    def test_viewer_reverify_custody(self, tmp_path, monkeypatch):
+        from brand import APP_MOTTO
+        from receipt_core import render
+
+        receipt_file = tmp_path / 'receipt_20260101_120000.cleanroom-receipt'
+        receipt_file.write_text(
+            render.format_receipt(
+                [{'src': 'C:\\x.txt', 'dest': 'C:\\x2.txt',
+                  'reason': 'large-file', 'size': 100,
+                  'when': '2026-01-01T00:00:00'}],
+                motto=APP_MOTTO,
+            ),
+            encoding='utf-8',
+        )
+
+        app = _make_viewer_app(monkeypatch, receipt_path=receipt_file)
+        before = app._state.result
+        app._reverify_custody()
+        assert app._state.result is not None
+        assert app._state.result is not before
         _safe_destroy(app)
