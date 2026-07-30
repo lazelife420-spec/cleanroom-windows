@@ -10,6 +10,7 @@ from tkinter import messagebox
 import customtkinter as ctk
 
 import brand
+import receipt_bridge
 from ui import ctk_theme
 from ui.product_dialogs import CleanroomModal
 from ui.receipt_identity import receipt_context
@@ -246,4 +247,8 @@ class ReceiptViewerDialog:
 
 
 def show_receipt(parent, text, receipt_path=None, preview=False, **kwargs):
+    if 'receipt_available' not in kwargs:
+        kwargs['receipt_available'] = receipt_bridge.is_available()
+    if 'open_in_receipt' not in kwargs and receipt_bridge.is_available():
+        kwargs['open_in_receipt'] = receipt_bridge.open_receipt
     return ReceiptViewerDialog(parent, text, receipt_path=receipt_path, preview=preview, **kwargs)
