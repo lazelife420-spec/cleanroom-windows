@@ -15,7 +15,7 @@ Cleanroom is a Proof Foundry product.
 ## Highlights
 
 - **All Tools page** — New catalog tab with 14 real Cleanroom actions across File Management, System, Proof, and Maintenance & Support sections.
-- **Honest `Limited` badges** — Registry Health and Cleanroom Rewind carry `Limited` badges.
+- **Honest `Limited` badges** — registry checks and Cleanroom Rewind carry `Limited` badges.
 - **No fake tools** — Disk Foresight stays excluded because it has no independent view or usable entry point.
 - **Receipt viewer fix** — Fixes a crash when opening `.cleanroom-receipt` files standalone by closing the modal receipt viewer window correctly.
 - **Hermetic subprocess test fix** — `test_main_json_output` no longer hangs the test suite and uses an isolated config.
