@@ -178,3 +178,91 @@ def test_scan_bounds_default_backstop_is_generous():
     assert bounds.max_depth > 0
     assert bounds.max_files > 100_000
     assert bounds.time_budget_s > 60
+
+
+def test_max_depth_bound_is_enforced(tmp_path):
+    """A tight max_depth stops descent past the bound and is recorded on
+    stats, instead of silently walking arbitrarily deep trees. Once the
+    bound trips the whole walk stops promptly (a global backstop, not just
+    a prune of the one deep branch) — scandir entry order is not
+    guaranteed, so only the guaranteed invariants are asserted: the file
+    beyond the bound never appears, and the reason is recorded."""
+    root = tmp_path / 'r'
+    cur = root
+    for level in range(6):
+        cur = cur / f'd{level}'
+    cur.mkdir(parents=True)
+    (cur / 'deep.txt').write_text('x')
+    (root / 'shallow.txt').write_text('x')
+
+    stats = scan_traversal.WalkStats()
+    bounds = scan_traversal.ScanBounds(max_depth=2, max_files=10_000, time_budget_s=900)
+    files = list(scan_traversal.walk_bounded(root, bounds=bounds, stats=stats))
+
+    assert 'deep.txt' not in {f.name for f in files}
+    assert stats.limit_reached is True
+    assert 'depth' in stats.limit_reason
+
+
+def test_max_files_bound_is_enforced(tmp_path):
+    """A tight max_files stops the walk after the limit instead of
+    examining every file in a runaway tree."""
+    root = tmp_path / 'r'
+    root.mkdir()
+    for i in range(50):
+        (root / f'f{i}.txt').write_text('x')
+
+    stats = scan_traversal.WalkStats()
+    bounds = scan_traversal.ScanBounds(max_depth=60, max_files=10, time_budget_s=900)
+    files = list(scan_traversal.walk_bounded(root, bounds=bounds, stats=stats))
+
+    assert len(files) == 10
+    assert stats.files_examined == 10
+    assert stats.limit_reached is True
+    assert 'max files' in stats.limit_reason
+
+
+def test_time_budget_bound_is_enforced(tmp_path):
+    """A zero/negative time budget trips on the very first directory —
+    deterministic without relying on clock resolution or sleeps."""
+    root = tmp_path / 'r'
+    root.mkdir()
+    (root / 'f.txt').write_text('x')
+
+    stats = scan_traversal.WalkStats()
+    bounds = scan_traversal.ScanBounds(max_depth=60, max_files=10_000, time_budget_s=-1)
+    files = list(scan_traversal.walk_bounded(root, bounds=bounds, stats=stats))
+
+    assert files == []
+    assert stats.limit_reached is True
+    assert 'time budget' in stats.limit_reason
+
+
+def test_scan_candidates_reports_limit_reached_with_partial_results(tmp_path):
+    """End-to-end through main.scan_candidates: a tight scan_bounds config
+    still returns the candidates found before the limit tripped, and flags
+    limit_reached in the final progress snapshot — not just "no more items"."""
+    import main as cleanup_main
+
+    root = tmp_path / 'scanroot'
+    root.mkdir()
+    for i in range(40):
+        (root / f'candidate_{i}.zip').write_bytes(b'x' * 10)
+
+    cfg = {
+        'paths': [str(root)],
+        'age_days': {'temp': -1, 'installers': -1},
+        'size_threshold_mb': 0,
+        'extensions_archive': ['.zip'],
+        'exclude_patterns': [],
+        'whitelist': [],
+        'scan_bounds': {'max_files': 15},
+    }
+    snapshots = []
+    items = cleanup_main.scan_candidates(cfg, on_progress=snapshots.append)
+
+    assert 0 < len(items) <= 15
+    final = snapshots[-1]
+    assert final.get('completed') is True
+    assert final.get('limit_reached') is True
+    assert 'max files' in final.get('limit_reason', '')
