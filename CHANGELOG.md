@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-07-29 — v1.0.9 All Tools catalog and receipt viewer hardening
+
+- **All Tools page** — New catalog tab with 14 real Cleanroom actions across File Management, System, Proof, and Maintenance & Support sections.
+- **Honest Limited badges** — Registry Health and Cleanroom Rewind carry `Limited` badges.
+- **No fake tools** — Disk Foresight stays excluded because it has no independent view or usable entry point.
+- **Receipt viewer fix** — Fixes a crash when opening `.cleanroom-receipt` files standalone by closing the modal receipt viewer window correctly.
+- **Hermetic subprocess test fix** — `test_main_json_output` no longer hangs the test suite and uses an isolated config.
+- **No behavior changes** — archive-first cleanup, receipts, custody trust score, restore, tray, and `.cleanroom-receipt` file association remain unchanged.
+
 ## 2026-07-09 — v1.0.8 Functionality rescue: real permanent delete flow
 
 - **Permanently Delete Selected from PC** — Archive Review now has a red danger button that permanently removes selected files from their original locations. This is not an archive action and cannot be undone by Cleanroom.
