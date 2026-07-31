@@ -408,7 +408,7 @@ def test_uninstaller_checkboxes_and_chips(sandbox):
     app = sandbox['app']
     # Let the startup program scan settle (result or error) so a late rescan
     # can't overwrite the deterministic list injected below.
-    pump(app, lambda: app.uninst_status_lbl.cget('text') != 'Scanning installed programs…',
+    pump(app, lambda: app.uninst_status_lbl.cget('text') != 'Loading installed programs…',
          timeout=30)
 
     def day(days_ago):
