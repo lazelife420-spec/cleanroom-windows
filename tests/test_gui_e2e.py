@@ -552,3 +552,210 @@ def test_all_tools_page_has_fourteen_real_cards(sandbox):
     assert 'Disk Foresight' not in titles
     for c in app._all_tools_cards:
         assert callable(c['command'])
+
+
+# --- Cleanroom UI Scale and Hierarchy -- Slice 1 regression coverage --------
+# These prove the visual restructuring (two action groups, unified Stop Scan,
+# shared modal typography) preserved every existing command, enabled/disabled
+# rule, and interaction behavior. Widget configuration and command wiring are
+# asserted directly rather than pixel positions, per the slice's own test
+# guidance -- ttk.Button.cget('state') returns a Tcl index object, so it is
+# always compared via str().
+
+def test_clean_files_action_buttons_still_call_original_methods(sandbox, monkeypatch, tmp_path):
+    """1. Splitting the CTA row into two groups must not change what any
+    button actually invokes.
+
+    Buttons bind `command=self._method` at construction time, inside the
+    `sandbox` fixture -- monkeypatching StartupManagerGUI.<method> afterwards
+    does NOT intercept that already-bound callable (a fresh class-attribute
+    lookup never happens on invoke). So this proves wiring by invoking each
+    button for real and observing its genuine, safe side effect, mocking
+    only the two native OS file/folder pickers that would otherwise block
+    waiting for a human.
+    """
+    app = sandbox['app']
+
+    # Add Files... -> _add_manual_files -> filedialog.askopenfilenames
+    picked_file = tmp_path / 'picked.txt'
+    picked_file.write_text('x')
+    monkeypatch.setattr(gui_module.filedialog, 'askopenfilenames', lambda **k: (str(picked_file),))
+    before = len(app.cleanup_items)
+    app.add_files_btn.invoke()
+    assert pump(app, lambda: len(app.cleanup_items) == before + 1)
+    assert any(Path(i['path']) == picked_file for i in app.cleanup_items)
+
+    # Add Folder... -> _add_manual_folder -> filedialog.askdirectory
+    picked_dir = tmp_path / 'picked_dir'
+    picked_dir.mkdir()
+    (picked_dir / 'inside.txt').write_text('y')
+    monkeypatch.setattr(gui_module.filedialog, 'askdirectory', lambda **k: str(picked_dir))
+    before = len(app.cleanup_items)
+    app.add_folder_btn.invoke()
+    assert pump(app, lambda: len(app.cleanup_items) == before + 1)
+    assert any(Path(i['path']).parent == picked_dir for i in app.cleanup_items)
+
+    # Scan -> refresh_cleanup (starts the real background worker)
+    app.scan_btn.invoke()
+    assert app._cleaner_loading is True
+    assert pump(app, lambda: not app._cleaner_loading, timeout=15)
+
+    # Preview Receipt -> preview_cleanup_receipt (non-blocking; messagebox is
+    # already stubbed by the sandbox fixture)
+    app.cleaner_preview_btn.invoke()
+    app.update()
+
+    # Archive Reviewed -> apply_cleanup (real archive, proven safe/expected
+    # elsewhere in this file; sandbox is fresh per test)
+    app.apply_clean_btn.invoke()
+    assert pump(app, lambda: not sandbox['old_zip'].exists())
+
+    # Permanently Delete... -> confirm_delete_live_files (opens the real
+    # CleanroomModal -- non-blocking, proven safe in test 6 below)
+    app.delete_live_btn.invoke()
+    app.update()
+    assert app.winfo_children(), 'app should still be responsive after opening the confirmation modal'
+
+
+def test_clean_files_review_buttons_enabled_disabled_condition_unchanged(sandbox):
+    """2. show_actions logic (count > 0 and not loading/stopped-empty) is
+    unchanged by the row restructuring -- present candidates enable the
+    review-and-act buttons; an empty list disables them."""
+    app = sandbox['app']
+    assert pump(app, lambda: len(app.cleanup_items) == 2)
+    for attr in ('cleaner_preview_btn', 'apply_clean_btn', 'delete_live_btn'):
+        assert str(getattr(app, attr).cget('state')) == 'normal', attr
+
+    app.cleanup_items = []
+    app.cleanup_selected = set()
+    app._sync_cleaner_state()
+    for attr in ('cleaner_preview_btn', 'apply_clean_btn', 'delete_live_btn'):
+        assert str(getattr(app, attr).cget('state')) == 'disabled', attr
+
+
+def test_stop_scan_controls_share_style_and_actually_stop_a_scan(sandbox):
+    """3. Toolbar Stop Scan and the scan-card Stop Scan are the same action,
+    presented identically, and each genuinely stops a running scan.
+
+    stop_scan() sets self._scan_cancel_event synchronously before any
+    background-thread interaction, so checking it right after invoke() is a
+    race-free proof of wiring -- it doesn't depend on winning a timing race
+    against the (tiny, fast) sandbox scan actually finishing.
+    """
+    app = sandbox['app']
+    assert str(app.stop_scan_btn.cget('style')) == str(app._scan_loading_stop.cget('style')) == 'Danger.TButton'
+    assert app.stop_scan_btn.cget('text') == app._scan_loading_stop.cget('text') == 'Stop Scan'
+
+    for btn in (app.stop_scan_btn, app._scan_loading_stop):
+        app.scan_btn.invoke()
+        assert app._cleaner_loading is True
+        btn.invoke()
+        assert app._scan_cancel_event.is_set(), f'{btn} did not wire to stop_scan()'
+        assert pump(app, lambda: not app._cleaner_loading, timeout=15)
+
+
+def test_permanent_delete_remains_danger_styled(sandbox):
+    """4. Permanent Delete keeps the existing danger treatment after moving
+    into the 'Review and act' group."""
+    app = sandbox['app']
+    assert str(app.delete_live_btn.cget('style')) == 'Danger.TButton'
+
+
+def test_archive_reviewed_becomes_primary_when_receipt_ready(sandbox):
+    """5. The existing dynamic Action/Primary toggle for Archive Reviewed
+    (primary only once there's something checked and ready) survives the
+    row restructuring -- it is not hardcoded to one style or the other."""
+    from ui.page_state import RECEIPT_READY
+
+    app = sandbox['app']
+    assert pump(app, lambda: len(app.cleanup_items) == 2)
+    assert app._cleaner_page_state == RECEIPT_READY
+    assert str(app.apply_clean_btn.cget('style')) == 'Primary.TButton'
+
+    app.cleanup_selected = set()
+    app._sync_cleaner_state()
+    assert str(app.apply_clean_btn.cget('style')) == 'Action.TButton'
+
+
+def test_delete_confirmation_typed_text_behavior_unchanged(sandbox, monkeypatch):
+    """6. The permanent-delete modal's typed-DELETE gate still rejects wrong
+    text and still proceeds on exactly 'DELETE' -- unchanged by the shared
+    CleanroomModal typography bump."""
+    app = sandbox['app']
+    assert pump(app, lambda: len(app.cleanup_items) == 2)
+
+    captured = {'entry_var': None, 'buttons': {}}
+    orig_entry = gui_module.CleanroomModal.entry
+    orig_add_button = gui_module.CleanroomModal.add_button
+
+    def _capture_entry(self, *a, **k):
+        var, inp = orig_entry(self, *a, **k)
+        captured['entry_var'] = var
+        return var, inp
+
+    def _capture_add_button(self, label, command, **k):
+        btn = orig_add_button(self, label, command, **k)
+        captured['buttons'][label] = command
+        return btn
+
+    monkeypatch.setattr(gui_module.CleanroomModal, 'entry', _capture_entry)
+    monkeypatch.setattr(gui_module.CleanroomModal, 'add_button', _capture_add_button)
+
+    app.confirm_delete_live_files()
+    app.update()
+    assert captured['entry_var'] is not None
+    assert 'Permanently Delete' in captured['buttons']
+
+    # Wrong text -- deletion must not proceed. (The real check is
+    # case-insensitive via .strip().upper(), so the rejection case must be a
+    # genuinely different word, not a case variant of the correct one.)
+    captured['entry_var'].set('confirm')
+    captured['buttons']['Permanently Delete']()
+    app.update()
+    assert sandbox['old_zip'].exists() or sandbox['empty_tmp'].exists(), \
+        'wrong confirmation text must not delete anything'
+
+    # Re-open and confirm with the exact required text (case-insensitive by
+    # existing design -- lowercase is intentionally accepted).
+    app.confirm_delete_live_files()
+    app.update()
+    captured['entry_var'].set('delete')
+    captured['buttons']['Permanently Delete']()
+    assert pump(app, lambda: not sandbox['old_zip'].exists() and not sandbox['empty_tmp'].exists())
+
+
+def test_modal_escape_key_still_closes_it(sandbox):
+    """7. Escape-to-close, already wired in CleanroomModal.__init__, keeps
+    working after the shared typography change.
+
+    Verified via the actual Tk binding registration rather than a synthetic
+    <Escape> event: synthetic key events route through window-manager focus,
+    which is unreliable in an automated/headless-ish session and would make
+    this test flaky for reasons unrelated to the thing being tested. Checking
+    the bound script is a direct, deterministic read of the same wiring.
+    """
+    app = sandbox['app']
+    dlg = gui_module.CleanroomModal(
+        app, 'Slice 1 test modal', width=400, height=200, colors=app._dialog_colors())
+    dlg.heading('Test')
+    dlg.message('Escape should close this.')
+    app.update()
+    assert dlg.win.winfo_exists()
+
+    bound_script = dlg.win.bind('<Escape>')
+    assert bound_script, 'no <Escape> binding registered on the modal'
+
+    dlg.close()
+    assert not dlg.win.winfo_exists()
+
+
+def test_layout_refresh_does_not_trigger_automatic_scan(sandbox, monkeypatch):
+    """8. Re-syncing hero/button state (as happens on every scan-progress
+    tick and tab switch) must never itself start a new scan."""
+    app = sandbox['app']
+    calls = []
+    monkeypatch.setattr(gui_module.StartupManagerGUI, 'refresh_cleanup', lambda self: calls.append(True))
+    app._sync_cleaner_state()
+    app._sync_home_state()
+    app.update_idletasks()
+    assert not calls

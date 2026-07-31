@@ -180,7 +180,7 @@ class CleanroomModal:
         self.footer = ctk.CTkFrame(outer, fg_color=self.colors['card'])
         self.footer.pack(fill='x', padx=16, pady=(0, 16))
 
-    def heading(self, text: str, *, size: int = 16):
+    def heading(self, text: str, *, size: int = ctk_theme.TYPE_SECTION):
         ctk_theme.label(
             self.body, text, text_color=self.colors['accent'],
             font_size=size, weight='bold',
@@ -189,13 +189,13 @@ class CleanroomModal:
     def subheading(self, text: str):
         ctk_theme.label(
             self.body, text, text_color=self.colors['muted'],
-            font_size=11, wraplength=460, justify='left',
+            font_size=ctk_theme.TYPE_TABLE, wraplength=460, justify='left',
         ).pack(anchor='w', pady=(6, 0))
 
     def message(self, text: str, *, wrap: int = 460):
         ctk_theme.label(
             self.body, text, text_color=self.colors['text'],
-            font_size=11, wraplength=wrap, justify='left',
+            font_size=ctk_theme.TYPE_BODY, wraplength=wrap, justify='left',
         ).pack(anchor='w', pady=(12, 0))
 
     def scroll_text(self, text: str, *, height: int = 220, mono: bool = False):
