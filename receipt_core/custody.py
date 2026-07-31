@@ -1,4 +1,5 @@
 """Custody verification and OS-measured disk proof (RECEIPT Core)."""
+import os
 import shutil
 from pathlib import Path
 
@@ -22,21 +23,92 @@ def volume_of(path):
         return 'C:\\'
 
 
+# Entries whose `dest` is a descriptive outcome marker ("permanently deleted",
+# "Recycle Bin") rather than a filesystem path. Written by main.py::apply_actions
+# for permanent-delete/trash operations. Checking Path.exists() on these would
+# always be False and would misreport a successful deletion as a custody gap.
+_DESCRIPTIVE_DEST_ACTIONS = {'deleted', 'trashed'}
+
+# Entries that mark a *previously archived* destination as intentionally
+# removed from custody (archive_custody.py::apply_prune). The dest is a real
+# path, but it is expected to be gone now — that is the point of a prune, not
+# a gap. Cross-referenced below so the original 'archived' entry for the same
+# destination doesn't independently register as missing.
+_CUSTODY_REMOVING_ACTIONS = {'prune'}
+
+# Legacy/unknown-action entries (including entries with no 'action' key at
+# all, which predate this field) are treated exactly as before: their dest is
+# checked as a real path. This is a deny-list, not an allow-list, on purpose —
+# an unrecognized action must never silently stop being checked.
+
+
+def _normalize_action(action):
+    """Case/whitespace-insensitive action comparison. Non-string or missing
+    actions normalize to '' (never matches a real action name)."""
+    if not isinstance(action, str):
+        return ''
+    return action.strip().lower()
+
+
+def _normalize_dest(dest):
+    """Normalize a dest for identity comparison (case-fold + path separators)
+    so a later prune record excuses the earlier archive entry only when it's
+    genuinely the same destination -- never a filename-only match, which
+    could wrongly suppress a real gap for a different file that happens to
+    share a name. Non-path-like values fall back to a plain string form."""
+    text = str(dest)
+    try:
+        return os.path.normcase(os.path.normpath(text))
+    except Exception:
+        return text
+
+
 def verify_entries(entries):
     """Custody check over cleanup-log entries: does each archived artifact
     (file, folder, or .reg export) still exist where the log says it is?
 
+    Entries recording an intentional, successful removal from custody —
+    permanent delete, trash, or archive prune — are not path-checked: their
+    destination is either not a real path, or is a real path that is
+    *supposed* to be gone. Only entries claiming custody of something that
+    should still be retrievable are verified against the filesystem.
+
+    Malformed entries (non-dict list items, non-string dest values) are
+    skipped defensively rather than raising -- a corrupt log row must not
+    crash the whole custody pass.
+
     Returns {'total', 'verified', 'missing', 'missing_items', 'bytes_in_custody'}.
     """
+    pruned_dests = set()
+    for e in entries:
+        if not isinstance(e, dict):
+            continue
+        if _normalize_action(e.get('action')) not in _CUSTODY_REMOVING_ACTIONS:
+            continue
+        dest = e.get('dest')
+        if dest:
+            pruned_dests.add(_normalize_dest(dest))
+
     total = verified = 0
     missing_items = []
     bytes_in_custody = 0
     for e in entries:
+        if not isinstance(e, dict):
+            continue
         dest = e.get('dest')
         if not dest:
             continue
+        action = _normalize_action(e.get('action'))
+        if action in _DESCRIPTIVE_DEST_ACTIONS or action in _CUSTODY_REMOVING_ACTIONS:
+            continue
+        if _normalize_dest(dest) in pruned_dests:
+            continue
         total += 1
-        p = Path(dest)
+        try:
+            p = Path(dest)
+        except Exception:
+            missing_items.append(str(e.get('src') or dest))
+            continue
         if p.exists():
             verified += 1
             try:
