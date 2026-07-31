@@ -1,11 +1,25 @@
-"""Window geometry defaults for responsive layout."""
+"""Window geometry and Home page layout gates."""
+# ruff: noqa: E402
+import json
+import os
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import tkinter as tk
+from tkinter import messagebox
+
+import startup_manager_admin
+import startup_manager_gui as gui_module
 from ui import window_geometry
 
+
+# ─────────────────────────────────────────────────────────────
+# Window geometry
+# ─────────────────────────────────────────────────────────────
 
 def test_default_and_minimum_window_sizes():
     assert window_geometry.DEFAULT_SIZE == (1150, 720)
@@ -14,39 +28,304 @@ def test_default_and_minimum_window_sizes():
     assert window_geometry.MIN_SIZE[1] >= 580
 
 
+class _WindowGeometry:
+    def __init__(self, w, h, fpixels=96.0):
+        self._sw = w
+        self._sh = h
+        self._fp = fpixels
+
+    def update_idletasks(self):
+        return None
+
+    def winfo_screenwidth(self):
+        return self._sw
+
+    def winfo_screenheight(self):
+        return self._sh
+
+    def winfo_fpixels(self, _unit):
+        return self._fp
+
+
 def test_saved_geometry_clamps_tall_aspect():
-    class _W:
-        def update_idletasks(self):
-            return None
-
-        def winfo_screenwidth(self):
-            return 1920
-
-        def winfo_screenheight(self):
-            return 1080
-
-        def winfo_fpixels(self, _unit):
-            return 96.0
-
-    w, h, *_ = window_geometry.compute_geometry(_W(), {'window_geometry': {'w': 900, 'h': 900}})
+    w, h, *_ = window_geometry.compute_geometry(_WindowGeometry(1920, 1080), {'window_geometry': {'w': 900, 'h': 900}})
     assert h <= int(w * window_geometry.MAX_HEIGHT_RATIO) + 1
     assert h < 900
 
 
 def test_saved_geometry_clamps_excess_width():
-    class _W:
-        def update_idletasks(self):
-            return None
-
-        def winfo_screenwidth(self):
-            return 2560
-
-        def winfo_screenheight(self):
-            return 1440
-
-        def winfo_fpixels(self, _unit):
-            return 96.0
-
-    w, h, *_ = window_geometry.compute_geometry(_W(), {'window_geometry': {'w': 2200, 'h': 700}})
+    w, h, *_ = window_geometry.compute_geometry(_WindowGeometry(2560, 1440), {'window_geometry': {'w': 2200, 'h': 700}})
     assert w <= 2560 - window_geometry.MARGIN
     assert w < 2200
+
+
+# ─────────────────────────────────────────────────────────────
+# Home page layout gates
+# ─────────────────────────────────────────────────────────────
+
+def _display_available():
+    try:
+        root = tk.Tk()
+        root.destroy()
+        return True
+    except Exception:
+        return False
+
+
+_home_gates = pytest.mark.skipif(
+    os.environ.get('GITHUB_ACTIONS') == 'true' or not _display_available(),
+    reason='GUI layout gates run locally; CI uses screenshot capture gate instead',
+)
+
+
+@pytest.fixture
+def home_app(tmp_path, monkeypatch):
+    monkeypatch.setenv('CLEANROOM_DISABLE_ANIMATIONS', '1')
+
+    scan_dir = tmp_path / 'scan'
+    scan_dir.mkdir()
+    archive_dir = tmp_path / 'archive'
+    log_path = tmp_path / 'cleanup_log.json'
+    cfg_path = tmp_path / 'config.yaml'
+    cfg_path.write_text(
+        f'paths:\n  - {scan_dir}\n'
+        'age_days:\n  temp: 7\n  installers: 30\n'
+        'size_threshold_mb: 200\n'
+        "extensions_archive: ['.zip']\n"
+        'exclude_patterns: []\nwhitelist: []\n'
+        f'archive_dir: {archive_dir}\n'
+        f'log_file: {log_path}\n'
+        'confirm_threshold_bytes: 99999999999999\n',
+        encoding='utf-8')
+
+    store = tmp_path / 'disabled_startup.json'
+    store.write_text(json.dumps([]), encoding='utf-8')
+    monkeypatch.setattr(startup_manager_admin, 'DISABLED_STORE', store)
+
+    import foresight as foresight_module
+    import receipts as receipts_module
+    monkeypatch.setattr(receipts_module, 'RECEIPT_DIR', tmp_path / 'receipts')
+    monkeypatch.setattr(foresight_module, 'HISTORY_PATH', tmp_path / 'disk_history.json')
+    monkeypatch.setattr(foresight_module, 'HEALTH_PATH', tmp_path / 'health_history.json')
+
+    # Auto-answer every dialog so tests never block on a modal popup.
+    monkeypatch.setattr(messagebox, 'showinfo', lambda *a, **k: None)
+    monkeypatch.setattr(messagebox, 'showwarning', lambda *a, **k: None)
+    monkeypatch.setattr(messagebox, 'showerror', lambda *a, **k: None)
+    monkeypatch.setattr(messagebox, 'askyesno', lambda *a, **k: True)
+
+    # Tray is tested elsewhere.
+    gui_module.StartupManagerGUI._init_tray = lambda self, attempt=0: None
+
+    app = gui_module.StartupManagerGUI(config_path=cfg_path, restore_log_path=log_path)
+    app._finish_launch_sequence()
+    app.update_idletasks()
+    app._update_home_card_layout()
+    app.update_idletasks()
+
+    try:
+        yield app
+    finally:
+        try:
+            if hasattr(app, '_shutdown_app'):
+                app._shutdown_app(reason='test-teardown')
+            else:
+                from ui.tray import shutdown_all_trays
+                shutdown_all_trays()
+                app.destroy()
+        except Exception:
+            pass
+
+
+def _set_geometry(app, w, h):
+    try:
+        app.minsize(1, 1)
+    except Exception:
+        pass
+    sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+    x = max(0, (sw - w) // 2)
+    y = max(0, (sh - h) // 2)
+    app.geometry(f'{w}x{h}+{x}+{y}')
+    app.update_idletasks()
+    app._update_home_card_layout()
+    app.update_idletasks()
+
+
+@_home_gates
+def test_home_has_six_cards(home_app):
+    assert len(home_app._home_tool_cards) == 6
+
+
+@_home_gates
+def test_home_desktop_layout_three_columns(home_app):
+    _set_geometry(home_app, 1150, 720)
+    grid = home_app._home_tool_grid
+    cols = grid.grid_size()[0]
+    assert cols == 3, f'expected 3 columns, got {cols}'
+    for i, card in enumerate(home_app._home_tool_cards):
+        info = card['frame'].grid_info()
+        assert int(info.get('row', -1)) == i // 3
+        assert int(info.get('column', -1)) == i % 3
+
+
+@_home_gates
+def test_home_grid_columns_have_nonzero_weight(home_app):
+    _set_geometry(home_app, 1150, 720)
+    grid = home_app._home_tool_grid
+    for c in range(3):
+        assert grid.grid_columnconfigure(c)['weight'] == 1
+
+
+@_home_gates
+def test_home_grid_rows_have_nonzero_weight(home_app):
+    _set_geometry(home_app, 1150, 720)
+    grid = home_app._home_tool_grid
+    for r in range(2):
+        assert grid.grid_rowconfigure(r)['weight'] == 1
+
+
+@_home_gates
+def test_home_no_fixed_empty_spacer_row(home_app):
+    _set_geometry(home_app, 1150, 720)
+    assert home_app.optimizer_tab.grid_rowconfigure(1)['weight'] == 1
+    # No hidden spacer should be weighting the second tab row.
+    assert home_app.optimizer_tab.grid_rowconfigure(2)['weight'] == 0
+
+
+@_home_gates
+def test_home_cards_keep_original_commands(home_app):
+    for card in home_app._home_tool_cards:
+        assert callable(card['command'])
+        assert card['btn'].cget('text') == card['action_text']
+
+
+@_home_gates
+def test_home_card_cta_reachable(home_app):
+    _set_geometry(home_app, 1150, 720)
+    for card in home_app._home_tool_cards:
+        btn = card['btn']
+        assert btn.winfo_ismapped()
+        assert btn.winfo_width() >= 28
+        assert btn.winfo_height() >= 18
+        assert btn.winfo_x() >= 0
+        assert btn.winfo_y() >= 0
+
+
+@_home_gates
+def test_home_narrow_fallback_does_not_hide_cards(home_app):
+    _set_geometry(home_app, 920, 580)
+    for card in home_app._home_tool_cards:
+        assert card['frame'].winfo_ismapped()
+        assert card['btn'].winfo_ismapped()
+
+
+@_home_gates
+def test_home_layout_refresh_does_not_duplicate_cards(home_app):
+    _set_geometry(home_app, 1150, 720)
+    before = [c['frame'] for c in home_app._home_tool_cards]
+    home_app._update_home_card_layout()
+    home_app.update_idletasks()
+    after = [c['frame'] for c in home_app._home_tool_cards]
+    assert before == after
+    assert len(home_app._home_tool_cards) == 6
+
+
+@_home_gates
+def test_home_navigation_commands_unchanged(home_app):
+    _set_geometry(home_app, 1150, 720)
+    expected = [3, 6, 5, 2, 4, 1]
+    for card, target in zip(home_app._home_tool_cards, expected):
+        card['command']()
+        home_app.update_idletasks()
+        assert home_app.tab_control.index('current') == target
+
+
+@_home_gates
+def test_home_two_column_fallback(home_app):
+    # Logical 820 x 580 becomes ~1025 physical at 125% CTk scaling.
+    _set_geometry(home_app, 820, 580)
+    cols = home_app._home_tool_grid.grid_size()[0]
+    assert cols == 2, f'expected 2 columns, got {cols}'
+
+
+@_home_gates
+def test_home_one_column_fallback(home_app):
+    # Logical 600 x 580 should become well below 980 physical even after CTk
+    # scaling / WM clamping, forcing the 1x6 fallback.
+    _set_geometry(home_app, 600, 580)
+    cols = home_app._home_tool_grid.grid_size()[0]
+    assert cols == 1, f'expected 1 column at narrow width, got {cols}'
+    for i, card in enumerate(home_app._home_tool_cards):
+        info = card['frame'].grid_info()
+        assert int(info.get('row', -1)) == i
+        assert int(info.get('column', -1)) == 0
+
+
+@_home_gates
+def test_home_cta_reachable_one_column(home_app):
+    _set_geometry(home_app, 600, 580)
+    for card in home_app._home_tool_cards:
+        btn = card['btn']
+        assert btn.winfo_ismapped()
+        assert btn.winfo_width() >= 28
+        assert btn.winfo_height() >= 18
+
+
+@_home_gates
+def test_home_resize_transition_preserves_cards_and_commands(home_app):
+    original = [card['command'] for card in home_app._home_tool_cards]
+    # Cycle through the breakpoints and back to desktop.
+    for w, h in [(1150, 720), (1050, 680), (820, 580), (740, 580), (1150, 720)]:
+        _set_geometry(home_app, w, h)
+    assert len(home_app._home_tool_cards) == 6
+    for original_cmd, card in zip(original, home_app._home_tool_cards):
+        assert card['command'] is original_cmd
+        assert card['frame'].winfo_ismapped()
+    # No stale grid rows/columns beyond the current layout.
+    grid = home_app._home_tool_grid
+    cols = grid.grid_size()[0]
+    rows = grid.grid_size()[1]
+    for c in range(cols, 3):
+        assert grid.grid_columnconfigure(c)['weight'] == 0
+        assert grid.grid_columnconfigure(c)['minsize'] == 0
+    for r in range(rows, 6):
+        assert grid.grid_rowconfigure(r)['weight'] == 0
+        assert grid.grid_rowconfigure(r)['minsize'] == 0
+
+
+@_home_gates
+def test_home_navigate_away_and_back_no_duplicates(home_app):
+    _set_geometry(home_app, 1150, 720)
+    before = list(home_app._home_tool_cards)
+    home_app._navigate_to_tab(3)
+    home_app.update_idletasks()
+    home_app._navigate_to_tab(0)
+    home_app.update_idletasks()
+    after = list(home_app._home_tool_cards)
+    assert before == after
+    assert len(home_app._home_tool_cards) == 6
+    children = home_app._home_tool_grid.winfo_children()
+    assert len(children) == 6, f'expected 6 card frames, got {len(children)}'
+
+
+@_home_gates
+def test_home_original_callback_identity_preserved(home_app):
+    original_ids = [id(c['command']) for c in home_app._home_tool_cards]
+    for _ in range(5):
+        home_app._update_home_card_layout()
+        home_app.update_idletasks()
+    for i, card in enumerate(home_app._home_tool_cards):
+        assert id(card['command']) == original_ids[i]
+
+
+@_home_gates
+def test_home_layout_does_not_start_scan_or_destructive_operation(home_app):
+    _set_geometry(home_app, 1150, 720)
+    assert home_app._cleaner_loading is False
+    assert home_app._scan_session_done is False
+    # Pressing each card CTA should only change tab, not start scans.
+    for card in home_app._home_tool_cards:
+        card['command']()
+        home_app.update_idletasks()
+    assert home_app._cleaner_loading is False
+    assert home_app._scan_session_done is False
