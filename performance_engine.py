@@ -22,6 +22,8 @@ from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 import psutil
 
+import scan_traversal
+
 logger = logging.getLogger(__name__)
 
 
@@ -176,6 +178,7 @@ class PerformanceEngine:
         self.state_db = ScanState(self.cache_dir / 'scan_state.db')
         self.governor = MemoryGovernor(self.options.memory_limit_mb * 1024 * 1024)
         self._cancelled = False
+        self._dir_tracker = scan_traversal.DirVisitTracker()
 
     def cancel(self):
         self._cancelled = True
@@ -227,6 +230,12 @@ class PerformanceEngine:
                             if info is not None and (file_filter is None or file_filter(info)):
                                 records.append(info)
                         elif entry.is_dir(follow_symlinks=False):
+                            if entry.name.lower() in scan_traversal.DEFAULT_SKIP_DIR_NAMES:
+                                continue
+                            if scan_traversal.is_unsafe_to_descend(entry.path):
+                                continue
+                            if not self._dir_tracker.visit(entry.path):
+                                continue
                             self._walk_directory(entry.path, file_filter, records)
                     except (OSError, PermissionError):
                         continue

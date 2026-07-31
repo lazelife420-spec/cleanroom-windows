@@ -4,6 +4,9 @@ from __future__ import annotations
 IDLE_READY = 'idle_ready'
 LOADING = 'loading'
 SCAN_STOPPED = 'scan_stopped'
+STOPPED_WITH_RESULTS = 'stopped_with_results'
+STOPPED_EMPTY = 'stopped_empty'
+LIMIT_REACHED_WITH_RESULTS = 'limit_reached_with_results'
 EMPTY_DONE = 'empty_done'
 RESULTS_READY = 'results_ready'
 RECEIPT_READY = 'receipt_ready'
@@ -19,11 +22,10 @@ def _fmt_elapsed(seconds: float) -> str:
 
 
 def _scan_subtitle(progress: dict | None) -> str:
-    prog = progress or {}
-    folder = (prog.get('current_folder') or '').strip()
-    if folder:
-        return f'Scanning: {folder}'
-    return 'Reviewing configured folders for candidates.'
+    # Intentionally generic — the live current-folder path is shown in the
+    # scan card only, middle-truncated with a tooltip for the full path, not
+    # duplicated here as a second wall of raw path text.
+    return 'Scanning your selected locations for archive candidates.'
 
 
 def _scan_footer(progress: dict | None) -> str:
@@ -44,10 +46,36 @@ def _scan_footer(progress: dict | None) -> str:
     return ' · '.join(parts)
 
 
+def _stopped_state(effective: int) -> tuple[str, str, str, str]:
+    if effective > 0:
+        return (
+            STOPPED_WITH_RESULTS,
+            'Scan stopped',
+            f'{effective:,} candidate(s) kept for review — check items, then preview receipt.',
+            f'Scan stopped — {effective:,} candidate(s) kept for review.',
+        )
+    return (
+        STOPPED_EMPTY,
+        'Scan stopped',
+        'No candidates were found before the scan was stopped.',
+        'Scan stopped — no candidates found yet.',
+    )
+
+
+def _limit_reached_state(effective: int) -> tuple[str, str, str, str]:
+    return (
+        LIMIT_REACHED_WITH_RESULTS,
+        'Scan limit reached',
+        f'{effective:,} candidate(s) kept for review — the scan stopped at a safety limit.',
+        f'Scan limit reached — {effective:,} candidate(s) kept for review.',
+    )
+
+
 def cleaner_page_state(
     *,
     loading: bool = False,
     stopped: bool = False,
+    limit_reached: bool = False,
     error: str = '',
     count: int = 0,
     checked: int = 0,
@@ -63,13 +91,11 @@ def cleaner_page_state(
             _scan_subtitle(progress),
             _scan_footer(progress),
         )
+    effective = count if scan_done else cached_count
+    had_scan = scan_done or cached_count > 0
+    effective_checked = checked if scan_done else 0
     if stopped:
-        return (
-            SCAN_STOPPED,
-            'Scan stopped',
-            'Scan cancelled — no files were archived.',
-            'Scan stopped — no files were archived.',
-        )
+        return _stopped_state(effective)
     if error:
         short = error if len(error) < 80 else error[:77] + '…'
         return (
@@ -78,9 +104,8 @@ def cleaner_page_state(
             short,
             f'Scan failed: {short}',
         )
-    effective = count if scan_done else cached_count
-    had_scan = scan_done or cached_count > 0
-    effective_checked = checked if scan_done else 0
+    if limit_reached and effective > 0:
+        return _limit_reached_state(effective)
     if effective > 0 and effective_checked > 0:
         return (
             RECEIPT_READY,
@@ -114,6 +139,7 @@ def home_page_state(
     *,
     loading: bool = False,
     stopped: bool = False,
+    limit_reached: bool = False,
     error: str = '',
     count: int = 0,
     checked: int = 0,
@@ -131,13 +157,11 @@ def home_page_state(
             _scan_subtitle(progress),
             _scan_footer(progress),
         )
+    effective = count if scan_done else cached_count
+    had_scan = scan_done or cached_count > 0
+    effective_checked = checked if scan_done else 0
     if stopped:
-        return (
-            SCAN_STOPPED,
-            'Scan stopped',
-            'Scan cancelled — no files were archived.',
-            'Scan stopped — no files were archived.',
-        )
+        return _stopped_state(effective)
     if error:
         short = error if len(error) < 80 else error[:77] + '…'
         return ERROR, 'Scan failed', short, f'Scan failed: {short}'
@@ -148,9 +172,8 @@ def home_page_state(
             'Files archived — receipt saved on disk.',
             'Archive complete.',
         )
-    effective = count if scan_done else cached_count
-    had_scan = scan_done or cached_count > 0
-    effective_checked = checked if scan_done else 0
+    if limit_reached and effective > 0:
+        return _limit_reached_state(effective)
     if effective > 0 and effective_checked > 0:
         return (
             RECEIPT_READY,
