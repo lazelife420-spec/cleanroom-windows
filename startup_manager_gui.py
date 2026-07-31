@@ -365,6 +365,7 @@ logger = logging.getLogger(__name__)
 
 APP_VERSION = brand.APP_VERSION
 SEARCH_PLACEHOLDER = 'Search startup items...  (Ctrl+F)'
+STOP_SCAN_TOOLTIP = 'Stop the current scan. Candidates found so far are kept — the list is not cleared.'
 
 ACTIVITY_EVENT_LABELS = {
     'file': 'Archived',
@@ -765,14 +766,22 @@ class StartupManagerGUI(ctk.CTk):
         count = len(self.cleanup_items or [])
         show_actions = count > 0 and state not in (LOADING, STOPPED_EMPTY)
         scanning = state == LOADING
-        for attr in ('cleaner_preview_btn', 'apply_clean_btn', 'delete_live_btn'):
+        # Same pack options as _build_cleaner_tab's initial layout -- kept in
+        # one place there (BTN_IPAD, plus delete_live_btn's wider separation)
+        # so re-packing here can't drift from the original row spacing.
+        review_row_pack_opts = {
+            'cleaner_preview_btn': dict(side='left', ipadx=8, ipady=4),
+            'apply_clean_btn': dict(side='left', padx=(8, 0), ipadx=8, ipady=4),
+            'delete_live_btn': dict(side='left', padx=(20, 0), ipadx=8, ipady=4),
+        }
+        for attr, pack_opts in review_row_pack_opts.items():
             if not hasattr(self, attr):
                 continue
             btn = getattr(self, attr)
             if scanning:
                 btn.pack_forget()
             else:
-                btn.pack(side='left', padx=(8, 0))
+                btn.pack(**pack_opts)
                 btn.configure(state='normal' if show_actions else 'disabled')
         if hasattr(self, 'scan_btn'):
             self.scan_btn.configure(
@@ -781,7 +790,7 @@ class StartupManagerGUI(ctk.CTk):
             )
         if hasattr(self, 'stop_scan_btn'):
             if scanning:
-                self.stop_scan_btn.pack(side='left', padx=(8, 0))
+                self.stop_scan_btn.pack(**self._stop_scan_btn_pack_opts)
             else:
                 self.stop_scan_btn.pack_forget()
         if hasattr(self, 'skip_scan_folder_btn'):
@@ -792,7 +801,7 @@ class StartupManagerGUI(ctk.CTk):
                 self.skip_scan_folder_btn.pack_forget()
         if hasattr(self, '_scan_loading_stop') and hasattr(self, 'skip_scan_folder_btn'):
             if scanning:
-                self._scan_loading_stop.pack(side='left', padx=(0, 8))
+                self._scan_loading_stop.pack(side='left', padx=(0, 8), ipadx=8, ipady=4)
                 slow = bool((getattr(self, '_scan_progress', None) or {}).get('slow_folder'))
                 if slow:
                     self.skip_scan_folder_btn.pack(side='left')
@@ -1296,6 +1305,17 @@ class StartupManagerGUI(ctk.CTk):
         s.configure('Treeview', font=tree_font, rowheight=row_h + 8, background=CARD_BG,
                     foreground=TEXT, fieldbackground=CARD_BG, borderwidth=0)
         s.map('Treeview',
+              background=[('selected', ACCENT_SOFT)],
+              foreground=[('selected', TEXT)])
+        # Clean Files candidate table only — a dedicated style (not the shared
+        # 'Treeview') so the typography bump doesn't reach Startup/Uninstaller/
+        # Restore/Archive lists. Power-user density is preserved unchanged;
+        # ttk falls back to 'Treeview.Heading' for anything not overridden here.
+        cleanup_row_h, cleanup_tree_font = (row_h, tree_font) if self.power_user \
+            else (32, ('Segoe UI', ctk_theme.TYPE_TABLE))
+        s.configure('Cleanup.Treeview', font=cleanup_tree_font, rowheight=cleanup_row_h + 8,
+                    background=CARD_BG, foreground=TEXT, fieldbackground=CARD_BG, borderwidth=0)
+        s.map('Cleanup.Treeview',
               background=[('selected', ACCENT_SOFT)],
               foreground=[('selected', TEXT)])
         badge_fg = ACCENT_DARK if CURRENT_THEME == 'light' else ACCENT
@@ -2543,11 +2563,15 @@ class StartupManagerGUI(ctk.CTk):
         self.delete_archive_btn.pack(side='left', padx=(0, 6))
         self._add_tooltip(self.delete_archive_btn,
                           'Permanently delete selected archived copies. Original live files untouched.')
-        for label, cmd in (
-            ('Delete All Safe…', self.confirm_delete_all_safe),
-            ('Delete Older Than…', self.confirm_delete_older_than),
+        for label, cmd, tip in (
+            ('Delete All Safe…', self.confirm_delete_all_safe,
+             'Permanently delete every archived copy ranked Safe. Original live files untouched.'),
+            ('Delete Older Than…', self.confirm_delete_older_than,
+             'Permanently delete archived copies older than a chosen age. Original live files untouched.'),
         ):
-            _archive_btn(qa_delete, label, cmd, style='Danger.TButton').pack(side='left', padx=(0, 6))
+            btn = _archive_btn(qa_delete, label, cmd, style='Danger.TButton')
+            btn.pack(side='left', padx=(0, 6))
+            self._add_tooltip(btn, tip)
 
         qa_secondary = ttk.Frame(qa_inner, style='Card.TFrame')
         qa_secondary.pack(fill='x', pady=(6, 0))
@@ -3223,37 +3247,64 @@ class StartupManagerGUI(ctk.CTk):
             state_text='Ready',
             state_color=PROOF,
             subtitle='Add files or scan folders — then archive or permanently delete.',
-            title_font_size=15,
-            state_font_size=11,
+            title_font_size=ctk_theme.TYPE_PAGE,
+            state_font_size=ctk_theme.TYPE_BODY,
             subtitle_wrap=480,
         )
         hero = hero_parts['frame']
         hero.grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
         self.cleanup_status_hero = hero_parts['state_lbl']
         self.cleanup_msg_hero = hero_parts['subtitle_lbl']
+        # Two action groups instead of one dense strip: "Choose files" (how
+        # candidates get onto the list) and "Review and act" (what happens to
+        # them). Consistent ipadx/ipady within each row for equal visual
+        # weight; Danger.TButton (Permanent Delete) gets extra left padding
+        # to read as separated, not just another button in the row.
         cta_row = hero_parts['action_row']
+        BTN_IPAD = dict(ipadx=8, ipady=4)
+
+        choose_group = tk.Frame(cta_row, bg=CARD_BG)
+        choose_group.pack(anchor='w', fill='x')
+        ttk.Label(
+            choose_group, text='Choose files', style='CardInfo.TLabel',
+            font=('Segoe UI', ctk_theme.TYPE_MICRO, 'bold'),
+        ).pack(anchor='w')
+        choose_btn_row = ttk.Frame(choose_group, style='Card.TFrame')
+        choose_btn_row.pack(anchor='w', pady=(2, 0))
         self.add_files_btn = ttk.Button(
-            cta_row, text='Add Files…', style='Action.TButton', command=self._add_manual_files)
-        self.add_files_btn.pack(side='left', ipadx=6, ipady=2)
+            choose_btn_row, text='Add Files…', style='Action.TButton', command=self._add_manual_files)
+        self.add_files_btn.pack(side='left', **BTN_IPAD)
         self.add_folder_btn = ttk.Button(
-            cta_row, text='Add Folder…', style='Action.TButton', command=self._add_manual_folder)
-        self.add_folder_btn.pack(side='left', padx=(8, 0), ipadx=6, ipady=2)
+            choose_btn_row, text='Add Folder…', style='Action.TButton', command=self._add_manual_folder)
+        self.add_folder_btn.pack(side='left', padx=(8, 0), **BTN_IPAD)
         self.scan_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton', command=self.refresh_cleanup)
-        self.scan_btn.pack(side='left', padx=(8, 0), ipadx=8, ipady=2)
+            choose_btn_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton', command=self.refresh_cleanup)
+        self.scan_btn.pack(side='left', padx=(8, 0), **BTN_IPAD)
+        # Not packed here -- shown only while a scan is running, toggled by
+        # _sync_cleaner_state() (same pack options as its siblings above).
         self.stop_scan_btn = ttk.Button(
-            cta_row, text='Stop Scan', style='Action.TButton', command=self.stop_scan)
+            choose_btn_row, text='Stop Scan', style='Danger.TButton', command=self.stop_scan)
+        self._stop_scan_btn_pack_opts = dict(side='left', padx=(8, 0), **BTN_IPAD)
+
+        review_group = tk.Frame(cta_row, bg=CARD_BG)
+        review_group.pack(anchor='w', fill='x', pady=(10, 0))
+        ttk.Label(
+            review_group, text='Review and act', style='CardInfo.TLabel',
+            font=('Segoe UI', ctk_theme.TYPE_MICRO, 'bold'),
+        ).pack(anchor='w')
+        review_btn_row = ttk.Frame(review_group, style='Card.TFrame')
+        review_btn_row.pack(anchor='w', pady=(2, 0))
         self.cleaner_preview_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_PREVIEW_RECEIPT, style='Action.TButton',
+            review_btn_row, text=ctk_theme.LABEL_PREVIEW_RECEIPT, style='Action.TButton',
             command=self.preview_cleanup_receipt)
-        self.cleaner_preview_btn.pack(side='left', padx=(8, 0))
+        self.cleaner_preview_btn.pack(side='left', **BTN_IPAD)
         self.apply_clean_btn = ttk.Button(
-            cta_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton', command=self.apply_cleanup)
-        self.apply_clean_btn.pack(side='left', padx=(8, 0))
+            review_btn_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton', command=self.apply_cleanup)
+        self.apply_clean_btn.pack(side='left', padx=(8, 0), **BTN_IPAD)
         self.delete_live_btn = ttk.Button(
-            cta_row, text='Permanently Delete Selected from PC…', style='Danger.TButton',
+            review_btn_row, text='Permanently Delete Selected from PC…', style='Danger.TButton',
             command=self.confirm_delete_live_files)
-        self.delete_live_btn.pack(side='left', padx=(8, 0))
+        self.delete_live_btn.pack(side='left', padx=(20, 0), **BTN_IPAD)
 
         chips = ttk.Frame(self.cleanup_tab, style='Content.TFrame')
         chips.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 6))
@@ -3298,7 +3349,8 @@ class StartupManagerGUI(ctk.CTk):
         tree_wrap.grid_columnconfigure(0, weight=1)
         cleanup_cols = ('sel', 'size', 'reason')
         self.cleanup_tree = ttk.Treeview(
-            tree_wrap, columns=cleanup_cols, show='tree headings', selectmode='browse')
+            tree_wrap, columns=cleanup_cols, show='tree headings', selectmode='browse',
+            style='Cleanup.Treeview')
         self.cleanup_tree.heading('#0', text='Item')
         self.cleanup_tree.heading('sel', text='✓', command=self._toggle_all_cleanup_selection)
         self.cleanup_tree.heading('size', text='Size')
@@ -3361,11 +3413,13 @@ class StartupManagerGUI(ctk.CTk):
         scan_inner = ttk.Frame(self._cleanup_loading_panel, style='Card.TFrame')
         scan_inner.place(relx=0.5, rely=0.44, anchor='center')
         self._scan_loading_title = ttk.Label(
-            scan_inner, text='Scanning…', font=('Segoe UI', 16, 'bold'), background=CARD_BG)
+            scan_inner, text='Scanning…', font=('Segoe UI', ctk_theme.TYPE_SECTION, 'bold'),
+            background=CARD_BG)
         self._scan_loading_title.pack(anchor='center')
         self._scan_loading_sub = ttk.Label(
             scan_inner, text='Reviewing configured folders for candidates.',
-            style='Info.TLabel', wraplength=480, justify='center')
+            style='Info.TLabel', font=('Segoe UI', ctk_theme.TYPE_BODY),
+            wraplength=480, justify='center')
         self._scan_loading_sub.pack(anchor='center', pady=(8, 12))
         self._scan_loading_sub_tip = ToolTip(self._scan_loading_sub, '')
         self._scan_loading_bar = ttk.Progressbar(scan_inner, mode='indeterminate', length=360)
@@ -3386,7 +3440,7 @@ class StartupManagerGUI(ctk.CTk):
         scan_btn_row.pack(anchor='center', pady=(12, 0))
         self._scan_loading_stop = ttk.Button(
             scan_btn_row, text='Stop Scan', style='Danger.TButton', command=self.stop_scan)
-        self._scan_loading_stop.pack(side='left', padx=(0, 8))
+        self._scan_loading_stop.pack(side='left', padx=(0, 8), ipadx=8, ipady=4)
         self.skip_scan_folder_btn = ttk.Button(
             scan_btn_row, text='Skip Folder', style='Action.TButton', command=self.skip_scan_folder)
         self.skip_scan_folder_btn.pack(side='left')
@@ -3394,7 +3448,9 @@ class StartupManagerGUI(ctk.CTk):
 
         status = ttk.Frame(self.cleanup_tab)
         status.grid(row=4, column=0, sticky='ew', padx=10, pady=(0, 8))
-        self.cleanup_status_lbl = ttk.Label(status, text='Ready to scan.', style='Info.TLabel')
+        self.cleanup_status_lbl = ttk.Label(
+            status, text='Ready to scan.', style='Info.TLabel',
+            font=('Segoe UI', ctk_theme.TYPE_TABLE))
         self.cleanup_status_lbl.pack(side='left')
         self._add_tooltip(self.add_files_btn, 'Pick one or more files to add directly to the Clean Files list.')
         self._add_tooltip(self.add_folder_btn, 'Pick a folder — regular files inside it are added to the list.')
@@ -3407,6 +3463,11 @@ class StartupManagerGUI(ctk.CTk):
         self._add_tooltip(self.dedupe_check, 'Enable duplicate detection before archiving.')
         self._add_tooltip(self.select_all_btn, 'Check every candidate for cleanup.')
         self._add_tooltip(self.select_none_btn, 'Uncheck every candidate.')
+        # Same tooltip text on both Stop Scan controls -- one is the toolbar
+        # shortcut, the other lives on the active scan card, but they're the
+        # same action and must read identically.
+        self._add_tooltip(self.stop_scan_btn, STOP_SCAN_TOOLTIP)
+        self._add_tooltip(self._scan_loading_stop, STOP_SCAN_TOOLTIP)
 
     def _on_cleanup_select(self):
         sel = self.cleanup_tree.selection()
@@ -4647,7 +4708,7 @@ class StartupManagerGUI(ctk.CTk):
         bar.pack(fill='x', side='bottom')
         tk.Frame(self, height=1, bg=BORDER).pack(fill='x', side='bottom')
         self.global_status = tk.Label(bar, text='Ready.', bg=STATUS_BG, fg=TEXT,
-                                      font=('Segoe UI', 9), anchor='w', padx=8, pady=4)
+                                      font=('Segoe UI', ctk_theme.TYPE_MICRO), anchor='w', padx=8, pady=4)
         self.global_status.pack(side='left', fill='x', expand=True)
         tk.Label(bar, text=f'{brand.APP_DISPLAY} v{APP_VERSION} · {brand.PROOF_FOUNDRY_BYLINE}',
                  bg=STATUS_BG, fg=MUTED,
