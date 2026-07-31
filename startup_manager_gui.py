@@ -2116,25 +2116,23 @@ class StartupManagerGUI(ctk.CTk):
             self._update_responsive_layout()
 
     def _build_optimizer_tab(self):
-        # row 0 = hero (natural height), row 1 = card grid (natural height),
-        # row 2 = spacer that absorbs all remaining vertical space.
-        # Cards must NOT stretch; only the spacer row gets weight=1.
+        # Row 0: hero (natural height). Row 1: Home card grid (fills remaining space).
         self.optimizer_tab.grid_rowconfigure(0, weight=0)
-        self.optimizer_tab.grid_rowconfigure(1, weight=0)
-        self.optimizer_tab.grid_rowconfigure(2, weight=1)
+        self.optimizer_tab.grid_rowconfigure(1, weight=1)
         self.optimizer_tab.grid_columnconfigure(0, weight=1)
 
         # ── Hero ────────────────────────────────────────────────────────────
         hero_parts = hero_state_panel(
             self.optimizer_tab,
+            title='Home',
             card_bg=CARD_BG,
             title_color=TEXT,
             state_text='Ready to review your system',
             state_color=PROOF,
             subtitle='Choose a primary tool below, or start with Clean Files.',
-            title_font_size=0,
-            state_font_size=16,
-            subtitle_wrap=520,
+            title_font_size=ctk_theme.TYPE_PAGE,
+            state_font_size=ctk_theme.TYPE_SECTION,
+            subtitle_wrap=340,
             byline=brand.APP_PUBLIC_BYLINE,
             muted=MUTED,
             art_photo=self._load_photo_art(brand.ICON_PNG_PATH, max_size=(72, 72)),
@@ -2164,59 +2162,69 @@ class StartupManagerGUI(ctk.CTk):
                           'Open Clean Files to scan folders and review archive candidates.')
 
         # ── Tool card grid ───────────────────────────────────────────────────
-        # Card height is fixed at 155 px; gaps are 18 px.
-        # The outer container uses grid so each card row has a fixed height.
-        _CARD_H   = 155   # px per card row
-        _CARD_PAD = 18    # gap between cards
-        _CARD_IPAD_X = 20  # internal horizontal padding
-        _CARD_IPAD_Y = 16  # internal vertical padding
+        # Six equal-priority tool cards share all available Home workspace.
+        # The grid is responsive: 3x2 on normal desktops, 2x3 in compact mode,
+        # 1x6 only when the workspace becomes extremely narrow.  The scrollable
+        # frame keeps every card/CTA reachable when the 1x6 stack is taller than
+        # the viewport (e.g. at 920x580).
+        self._home_card_pad = 18
+        self._home_card_ipad_x = 20
+        self._home_card_ipad_y = 16
+        self._home_card_min_w = 220
+        self._home_card_min_h = 120
 
-        # Per-card emoji icons
-        _CARD_ICONS = ['🗂️', '📦', '↩️', '🚀', '🗑️', '📋']
+        self._home_cards_scroll = ctk.CTkScrollableFrame(
+            self.optimizer_tab, fg_color=BG, corner_radius=0,
+            scrollbar_button_color=BORDER, scrollbar_button_hover_color=ACCENT_SOFT)
+        self._home_cards_scroll.grid(row=1, column=0, sticky='nsew', padx=16, pady=(4, 12))
 
-        tools_grid = ttk.Frame(self.optimizer_tab, style='Content.TFrame')
-        tools_grid.grid(row=1, column=0, sticky='ew', padx=16, pady=(4, 12))
+        tools_grid = ttk.Frame(self._home_cards_scroll, style='Content.TFrame')
+        tools_grid.pack(fill='x')
+        self._home_tool_grid = tools_grid
 
-        # Three columns, equal weight so they share horizontal space
-        tools_grid.grid_columnconfigure(0, weight=1, uniform='col')
-        tools_grid.grid_columnconfigure(1, weight=1, uniform='col')
-        tools_grid.grid_columnconfigure(2, weight=1, uniform='col')
-        # Two card rows — fixed height, no expansion
-        tools_grid.grid_rowconfigure(0, weight=0, minsize=_CARD_H)
-        tools_grid.grid_rowconfigure(1, weight=0, minsize=_CARD_H)
+        # Provision up to 3 columns; _update_home_card_layout turns extras off.
+        for c in range(3):
+            tools_grid.grid_columnconfigure(
+                c, weight=1, uniform='col', minsize=self._home_card_min_w)
 
-        def _home_tool_card(parent, icon, title, desc, action_text, command, row, col):
-            card = ctk_theme.frame(parent, CARD_BG, corner_radius=10)
-            card.grid(row=row, column=col,
-                      sticky='nsew',
-                      padx=(_CARD_PAD // 2, _CARD_PAD // 2),
-                      pady=(_CARD_PAD // 2, _CARD_PAD // 2))
+        def _home_tool_card(icon, title, desc, action_text, command):
+            card = ctk_theme.frame(tools_grid, CARD_BG, corner_radius=10)
+            card.grid(sticky='nsew',
+                      padx=(self._home_card_pad // 2, self._home_card_pad // 2),
+                      pady=(self._home_card_pad // 2, self._home_card_pad // 2))
 
-            # inner frame holds content with consistent left-aligned layout
             inner = tk.Frame(card, bg=CARD_BG)
             inner.pack(fill='both', expand=True,
-                       padx=_CARD_IPAD_X, pady=_CARD_IPAD_Y)
+                       padx=self._home_card_ipad_x, pady=self._home_card_ipad_y)
 
-            # Icon + title on the same line
             title_row = tk.Frame(inner, bg=CARD_BG)
             title_row.pack(anchor='w', fill='x')
             tk.Label(title_row, text=icon, bg=CARD_BG, fg=TEXT,
                      font=('Segoe UI', 15)).pack(side='left', padx=(0, 6))
             tk.Label(title_row, text=title, bg=CARD_BG, fg=TEXT,
-                     font=('Segoe UI', 15, 'bold'), anchor='w').pack(side='left')
+                     font=('Segoe UI', ctk_theme.TYPE_SECTION, 'bold'),
+                     anchor='w').pack(side='left')
 
-            # Description directly below the title
-            tk.Label(inner, text=desc, bg=CARD_BG, fg=MUTED,
-                     font=('Segoe UI', 12), anchor='w', justify='left',
-                     wraplength=260).pack(anchor='w', fill='x', pady=(6, 0))
+            desc_lbl = tk.Label(
+                inner, text=desc, bg=CARD_BG, fg=MUTED,
+                font=('Segoe UI', ctk_theme.TYPE_BODY), anchor='w', justify='left',
+                wraplength=240)
+            desc_lbl.pack(anchor='w', fill='x', pady=(6, 0))
 
-            # Spacer pushes button to the bottom
+            # Expanding spacer keeps the CTA aligned at the bottom of each card.
             tk.Frame(inner, bg=CARD_BG).pack(fill='both', expand=True)
 
-            # Action button — consistent label and left-aligned
-            ttk.Button(inner, text=action_text, style='Action.TButton',
-                       command=command).pack(anchor='w', pady=(4, 0))
-            return card
+            btn = ttk.Button(inner, text=action_text, style='Action.TButton',
+                             command=command)
+            btn.pack(anchor='w', pady=(4, 0))
+            return {
+                'frame': card,
+                'desc_lbl': desc_lbl,
+                'btn': btn,
+                'title': title,
+                'command': command,
+                'action_text': action_text,
+            }
 
         tool_defs = [
             ('🧹', 'Clean Files',      'Find files and review them before archiving.',      'Open Clean Files',    lambda: self._navigate_to_tab(3)),
@@ -2226,20 +2234,81 @@ class StartupManagerGUI(ctk.CTk):
             ('🗑️', 'Uninstaller',      'Review and remove installed applications.',          'Open Uninstaller',    lambda: self._navigate_to_tab(4)),
             ('📋', 'Proof Ledger',     'View receipts and the history of completed actions.','Open Ledger',         lambda: self._navigate_to_tab(1)),
         ]
-        for i, (icon, title, desc, action_text, cmd) in enumerate(tool_defs):
-            _home_tool_card(tools_grid, icon, title, desc, action_text, cmd,
-                            row=i // 3, col=i % 3)
 
-        self._home_tool_cards = tools_grid
+        self._home_tool_cards = []
+        for i, tool in enumerate(tool_defs):
+            card = _home_tool_card(*tool)
+            card['frame'].grid_configure(row=i // 3, column=i % 3)
+            self._home_tool_cards.append(card)
 
-        # Spacer row absorbs remaining vertical space so cards stay at natural height
-        tk.Frame(self.optimizer_tab, bg=BG).grid(row=2, column=0, sticky='nsew')
+        def _on_home_configure(event=None):
+            if event is not None and event.widget is not self._home_tool_grid:
+                return
+            try:
+                self.after_cancel(self._home_card_layout_job)
+            except Exception:
+                pass
+            self._home_card_layout_job = self.after(80, self._update_home_card_layout)
+
+        tools_grid.bind('<Configure>', _on_home_configure)
+        self.after(120, self._update_home_card_layout)
 
         self._dashboard_recommendations = []
         self._rec_card_frames = []
         self._rec_context_menu = None
         self.receipt_btn = self.dashboard_primary_btn
         self.reg_health_btn = self.dashboard_latest_receipt_btn
+
+    def _update_home_card_layout(self, event=None):
+        """Reposition the six Home cards and update their wraplengths.
+
+        Uses the window width to pick 3, 2, or 1 columns and resizes the
+        description labels so text never wraps wider than the card can display.
+        The scrollable card frame guarantees the 1x6 stack remains reachable.
+        """
+        if not getattr(self, '_home_tool_grid', None):
+            return
+        grid = self._home_tool_grid
+        if not grid.winfo_exists():
+            return
+
+        # Use the physical window width for breakpoints.  3x2 at 1050+,
+        # 2x3 between 980 and 1049, and 1x6 below 980 (e.g. 920x580 at 100%
+        # UI scale).  The scrollable frame keeps the 1x6 stack reachable.
+        win_w = max(1, self.winfo_width())
+        width = max(1, grid.winfo_width())
+        pad = getattr(self, '_home_card_pad', 18)
+        ipad_x = getattr(self, '_home_card_ipad_x', 20)
+        min_w = getattr(self, '_home_card_min_w', 220)
+        min_h = getattr(self, '_home_card_min_h', 120)
+
+        if win_w >= 1050:
+            cols = 3
+        elif win_w >= 980:
+            cols = 2
+        else:
+            cols = 1
+        rows = (len(self._home_tool_cards) + cols - 1) // cols
+
+        for c in range(3):
+            if c < cols:
+                grid.grid_columnconfigure(c, weight=1, uniform='col', minsize=min_w)
+            else:
+                grid.grid_columnconfigure(c, weight=0, minsize=0, uniform='')
+        for r in range(rows):
+            grid.grid_rowconfigure(r, weight=1, minsize=min_h)
+        for r in range(rows, 6):
+            grid.grid_rowconfigure(r, weight=0, minsize=0)
+
+        text_w = 240
+        if cols > 0 and width > cols * pad:
+            text_w = int(((width - (cols - 1) * pad) / cols) - pad - 2 * ipad_x)
+            text_w = max(80, text_w)
+
+        for i, card in enumerate(self._home_tool_cards):
+            r, c = divmod(i, cols)
+            card['frame'].grid_configure(row=r, column=c)
+            card['desc_lbl'].configure(wraplength=text_w)
 
     def _build_all_tools_tab(self):
         """Catalog of every Cleanroom tool — one card per real action."""
