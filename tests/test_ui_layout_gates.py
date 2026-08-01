@@ -329,3 +329,176 @@ def test_home_layout_does_not_start_scan_or_destructive_operation(home_app):
         home_app.update_idletasks()
     assert home_app._cleaner_loading is False
     assert home_app._scan_session_done is False
+
+
+# ─────────────────────────────────────────────────────────────
+# Uninstaller master/detail layout gates
+# ─────────────────────────────────────────────────────────────
+
+def _navigate_to_uninstaller(app):
+    app.tab_control.select(app.uninstall_tab)
+    app.update_idletasks()
+
+
+def _sample_programs():
+    return [
+        {'name': 'BigOldApp', 'publisher': 'MegaCorp', 'version': '1.0',
+         'size_kb': 2 * 1024 * 1024, 'install_date': '2021-01-15',
+         'uninstall_string': 'uninst.exe', 'quiet_uninstall_string': '',
+         'install_location': r'C:\Program Files\BigOldApp',
+         'hive': 'HKEY_CURRENT_USER', 'key': 'Software', 'subkey': 'BigOldApp'},
+        {'name': 'FreshApp', 'publisher': 'MegaCorp', 'version': '2.0',
+         'size_kb': 512, 'install_date': '2025-12-25',
+         'uninstall_string': '', 'quiet_uninstall_string': 'quiet.exe /S',
+         'install_location': r'C:\Program Files\FreshApp',
+         'hive': 'HKEY_CURRENT_USER', 'key': 'Software', 'subkey': 'FreshApp'},
+    ]
+
+
+@_home_gates
+def test_uninstaller_canvas_body_exists(home_app):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninst_canvas.update_idletasks()
+    home_app._update_uninstaller_layout(force=True)
+    home_app.update_idletasks()
+    assert home_app.uninst_canvas.winfo_exists()
+    assert home_app.uninst_master.winfo_exists()
+    assert home_app.uninst_detail.winfo_exists()
+    assert home_app.uninst_content in home_app.uninst_canvas.winfo_children()
+
+
+@_home_gates
+def test_uninstaller_detail_default_state(home_app):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninstall_entries = _sample_programs()
+    home_app._populate_uninstall_tree()
+    home_app._update_uninstaller_layout(force=True)
+    home_app.update_idletasks()
+    # No selection = detail shows instructional title/body and hides data.
+    assert 'Select a program' in home_app.uninst_detail_name.cget('text')
+    assert home_app.uninst_detail_body.winfo_manager() == 'pack'
+    assert home_app.uninst_detail_data.winfo_manager() != 'pack'
+    assert home_app.uninst_uninstall_btn.instate(['disabled'])
+    assert home_app.uninst_leftover_btn.instate(['disabled'])
+    assert home_app.uninst_force_btn.instate(['disabled'])
+    assert home_app._uninst_advanced_expanded is False
+    assert home_app.uninst_advanced_frame.winfo_manager() != 'pack'
+
+
+@_home_gates
+def test_uninstaller_select_populates_detail(home_app):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninstall_entries = _sample_programs()
+    home_app._populate_uninstall_tree()
+    home_app._update_uninstaller_layout(force=True)
+    first = home_app.uninstall_tree.get_children()[0]
+    home_app.uninstall_tree.selection_set(first)
+    home_app._on_uninstall_select()
+    home_app.update_idletasks()
+
+    assert 'BigOldApp' in home_app.uninst_detail_name.cget('text')
+    assert home_app.uninst_detail_data.winfo_manager() == 'pack'
+    assert 'MegaCorp' in home_app.uninst_detail_publisher.cget('text')
+    assert '1.0' in home_app.uninst_detail_version.cget('text')
+    assert home_app.uninst_detail_size.cget('text') != '—'
+    assert home_app.uninst_detail_location.cget('text') != '—'
+    assert 'uninst.exe' in home_app.uninst_detail_source.cget('text')
+    assert home_app.uninst_uninstall_btn.instate(['!disabled'])
+    assert home_app.uninst_leftover_btn.instate(['!disabled'])
+    assert home_app.uninst_force_btn.instate(['disabled'])
+
+
+@_home_gates
+def test_uninstaller_advanced_disclosure(home_app):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninstall_entries = _sample_programs()
+    home_app._populate_uninstall_tree()
+    home_app._update_uninstaller_layout(force=True)
+    first = home_app.uninstall_tree.get_children()[0]
+    home_app.uninstall_tree.selection_set(first)
+    home_app._on_uninstall_select()
+    home_app.update_idletasks()
+
+    # Force Remove is hidden by default.
+    assert home_app.uninst_advanced_frame.winfo_manager() != 'pack'
+    home_app._toggle_uninst_advanced()
+    home_app.update_idletasks()
+    assert home_app._uninst_advanced_expanded is True
+    assert home_app.uninst_advanced_frame.winfo_manager() == 'pack'
+    assert home_app.uninst_force_btn.winfo_manager() == 'pack'
+    assert home_app.uninst_force_btn.instate(['!disabled'])
+    home_app._toggle_uninst_advanced()
+    home_app.update_idletasks()
+    assert home_app._uninst_advanced_expanded is False
+    assert home_app.uninst_advanced_frame.winfo_manager() != 'pack'
+
+
+@_home_gates
+def test_uninstaller_responsive_layout_switch(home_app):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninstall_entries = _sample_programs()
+    home_app._populate_uninstall_tree()
+
+    # Wide side-by-side layout.
+    home_app.minsize(1, 1)
+    home_app.geometry('1150x720+100+100')
+    home_app.update()
+    home_app._update_uninstaller_layout(force=True)
+    home_app.update_idletasks()
+    assert home_app._uninst_layout_mode == 'wide'
+    master_info = home_app.uninst_master.grid_info()
+    detail_info = home_app.uninst_detail.grid_info()
+    assert int(master_info.get('row', -1)) == 0
+    assert int(master_info.get('column', -1)) == 0
+    assert int(detail_info.get('row', -1)) == 0
+    assert int(detail_info.get('column', -1)) == 1
+
+    # Narrow stacked layout.
+    home_app.geometry('920x580+100+100')
+    home_app.update()
+    home_app._update_uninstaller_layout(force=True)
+    home_app.update_idletasks()
+    assert home_app._uninst_layout_mode == 'stacked'
+    master_info = home_app.uninst_master.grid_info()
+    detail_info = home_app.uninst_detail.grid_info()
+    assert int(master_info.get('row', -1)) == 0
+    assert int(master_info.get('column', -1)) == 0
+    assert int(detail_info.get('row', -1)) == 1
+    assert int(detail_info.get('column', -1)) == 0
+
+
+@_home_gates
+def test_uninstaller_filter_clears_stale_detail(home_app):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninstall_entries = _sample_programs()
+    home_app._populate_uninstall_tree()
+    first = home_app.uninstall_tree.get_children()[0]
+    home_app.uninstall_tree.selection_set(first)
+    home_app._on_uninstall_select()
+    home_app.update_idletasks()
+    assert 'BigOldApp' in home_app.uninst_detail_name.cget('text')
+
+    # Filter to a different program, which should clear the old selection detail.
+    home_app.uninst_filter_var.set('FreshApp')
+    home_app._populate_uninstall_tree()
+    home_app._update_uninstaller_layout(force=True)
+    home_app.update_idletasks()
+    assert 'Select a program' in home_app.uninst_detail_name.cget('text')
+    assert home_app.uninst_uninstall_btn.instate(['disabled'])
+
+
+@_home_gates
+def test_uninstaller_hidden_selection_not_actionable(home_app, monkeypatch):
+    _navigate_to_uninstaller(home_app)
+    home_app.uninstall_entries = _sample_programs()
+    home_app._populate_uninstall_tree()
+    home_app._toggle_uninstall_check(0)
+    home_app._set_uninstall_mode('old')  # shows BigOldApp only
+    home_app._populate_uninstall_tree()
+    selected = home_app._selected_programs()
+    assert len(selected) == 1
+    home_app._set_uninstall_mode('recent')  # shows FreshApp only
+    home_app._populate_uninstall_tree()
+    home_app.update_idletasks()
+    # The checked BigOldApp is no longer visible; _selected_programs must stay empty.
+    assert home_app._selected_programs() == []

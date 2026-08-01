@@ -1201,29 +1201,8 @@ class StartupManagerGUI(ctk.CTk):
             self._proof_summary._summary_lbl.configure(wraplength=pw)
         if hasattr(self, '_archive_subheader'):
             self._archive_subheader.configure(wraplength=max(320, w - 180))
-        if hasattr(self, '_uninst_quiet_cb'):
-            compact_uninst = w < 980
-            show_force = w >= 920
-            layout_state = (compact_uninst, show_force)
-            if getattr(self, '_uninst_layout_state', None) != layout_state:
-                self._uninst_layout_state = layout_state
-                self._uninst_quiet_cb.pack_forget()
-                if not compact_uninst:
-                    self._uninst_quiet_cb.pack(side='left', padx=6)
-                # side='right' packs the first-inserted widget rightmost, so to get
-                # the visual left-to-right result Uninstall / Scan Leftovers /
-                # Force Remove, pack Force Remove first, then Scan Leftovers,
-                # then Uninstall last -- always re-forgetting first so this stays
-                # deterministic. Only runs when the width bucket actually
-                # changes since this fires on every resize tick.
-                self.uninst_uninstall_btn.pack_forget()
-                self.uninst_leftover_btn.pack_forget()
-                self.uninst_force_btn.pack_forget()
-                if show_force:
-                    self.uninst_force_btn.pack(side='right', padx=6)
-                if not compact_uninst:
-                    self.uninst_leftover_btn.pack(side='right', padx=6)
-                self.uninst_uninstall_btn.pack(side='right')
+        if hasattr(self, 'uninst_canvas'):
+            self._update_uninstaller_layout()
         if hasattr(self, '_activity_top') and hasattr(self, 'act_refresh_btn'):
             try:
                 scale = float(self.tk.call('tk', 'scaling'))
@@ -1233,12 +1212,6 @@ class StartupManagerGUI(ctk.CTk):
                 self._activity_top.grid_remove()
             else:
                 self._activity_top.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 6))
-        wrap = max(420, w - 340)
-        for attr in ('uninst_detail_what', 'uninst_detail_does',
-                     'uninst_detail_need', 'uninst_detail_uninst'):
-            if hasattr(self, attr):
-                getattr(self, attr).configure(wraplength=wrap)
-
     # ------------------------------------------------------------------
     # Styling
     # ------------------------------------------------------------------
@@ -2058,7 +2031,6 @@ class StartupManagerGUI(ctk.CTk):
         pane_tabs = (
             (2, '_startup_pane', 'startup_split', 480),
             (3, '_cleanup_pane', 'cleaner_split', 520),
-            (4, '_uninst_pane', 'uninstaller_split', 520),
             (5, '_restore_pane', 'restore_split', 520),
             (6, '_archive_pane', 'archive_split', 520),
         )
@@ -2067,6 +2039,8 @@ class StartupManagerGUI(ctk.CTk):
                 pane = getattr(self, attr)
                 self.after(80, lambda p=pane, k=key, d=default: self._ensure_pane(
                     p, k, default=d, min_left=340, min_right=260, default_ratio=0.62))
+        if current == 4 and hasattr(self, '_collapse_uninst_advanced'):
+            self._collapse_uninst_advanced()
         self._sync_sidebar_sections(current)
         self._lazy_load_tab(current)
         if hasattr(self, '_archive_badge'):
@@ -4812,6 +4786,7 @@ class StartupManagerGUI(ctk.CTk):
             btn.pack(side='left', padx=(0, 4))
             self._uninst_chip_btns[mode] = btn
 
+        # Search / refresh / action bar
         bar = ttk.Frame(self.uninstall_tab, style='Content.TFrame')
         bar.pack(fill='x', padx=10, pady=(0, 6))
         self.uninst_filter_var = tk.StringVar()
@@ -4821,52 +4796,74 @@ class StartupManagerGUI(ctk.CTk):
         self._add_tooltip(flt, 'Filter programs by name or publisher.')
         ttk.Button(bar, text='Refresh', style='Action.TButton',
                    command=self.refresh_uninstaller).pack(side='left', padx=6)
-        self.uninst_quiet_var = tk.BooleanVar(value=False)
-        self._uninst_quiet_cb = ttk.Checkbutton(bar, text='Silent uninstall when possible',
-                        variable=self.uninst_quiet_var)
-        self._uninst_quiet_cb.pack(side='left', padx=6)
-        self.uninst_force_btn = ttk.Button(bar, text='Force Remove…', style='Danger.TButton',
-                                           command=self.force_remove_selected)
-        self.uninst_force_btn.pack(side='right', padx=6)
-        self.uninst_leftover_btn = ttk.Button(bar, text='Scan Leftovers…', style='Action.TButton',
-                                              command=self.scan_leftovers_for_selected)
-        self.uninst_leftover_btn.pack(side='right', padx=6)
-        self.uninst_uninstall_btn = ttk.Button(bar, text='Uninstall', style='Primary.TButton',
-                                               command=self.uninstall_selected_program)
-        self.uninst_uninstall_btn.pack(side='right')
-        self._add_tooltip(self.uninst_force_btn,
-                          'For broken/missing uninstallers: archive leftover files and registry\n'
-                          'keys, then remove the orphaned entry from this list (backed up as .reg).')
-        self._add_tooltip(self.uninst_uninstall_btn,
-                          'Run the selected program\'s uninstaller.\n'
-                          'Select several (Ctrl/Shift-click) for a batch queue.')
-        self._add_tooltip(self.uninst_leftover_btn,
-                          'Find leftover folders for the selected program and archive them (restorable).')
 
-        uninst_body = ttk.Frame(self.uninstall_tab, style='Content.TFrame')
-        uninst_body.pack(fill='both', expand=True, padx=10, pady=(0, 6))
-        self._uninst_pane, uninst_left, uninst_right = create_horizontal_pane(
-            uninst_body, use_pack=True)
-        self._bind_pane(self._uninst_pane, 'uninstaller_split', default=520)
+        self.uninst_quiet_var = tk.BooleanVar(value=False)
+        self._uninst_quiet_cb = ttk.Checkbutton(
+            bar, text='Silent', variable=self.uninst_quiet_var)
+        self._uninst_quiet_cb.pack(side='right', padx=(0, 14))
+        self.uninst_leftover_btn = ttk.Button(
+            bar, text='Scan Leftovers…', style='Action.TButton',
+            command=self.scan_leftovers_for_selected, state='disabled')
+        self.uninst_leftover_btn.pack(side='right', padx=(0, 6))
+        self.uninst_uninstall_btn = ttk.Button(
+            bar, text='Uninstall Selected', style='Primary.TButton',
+            command=self.uninstall_selected_program, state='disabled')
+        self.uninst_uninstall_btn.pack(side='right')
+
+        # Honest status line
+        self.uninst_status_lbl = ttk.Label(self.uninstall_tab, text='', style='Info.TLabel')
+        self.uninst_status_lbl.pack(anchor='w', padx=12, pady=(0, 4))
+
+        # Body frame holds canvas / empty / loading in the same grid cell
+        self._uninst_body = ttk.Frame(self.uninstall_tab, style='Content.TFrame')
+        self._uninst_body.pack(fill='both', expand=True, padx=10, pady=(0, 6))
+        self._uninst_body.grid_columnconfigure(0, weight=1)
+        self._uninst_body.grid_columnconfigure(1, weight=0)
+        self._uninst_body.grid_rowconfigure(0, weight=1)
 
         self._uninst_empty_panel = self._build_workspace_empty_panel(
-            uninst_body,
+            self._uninst_body,
             'No installed programs',
             'Click Refresh to scan the Programs list.',
             'Refresh', self.refresh_uninstaller,
         )
         self._uninst_loading_lbl = ttk.Label(
-            uninst_body, text='Scanning installed programs…',
+            self._uninst_body, text='Loading installed programs…',
             style='Info.TLabel', anchor='center', font=('Segoe UI', 12))
 
-        wrap = ttk.Frame(uninst_left, style='Card.TFrame')
-        wrap.pack(fill='both', expand=True)
+        # Scrollable canvas for the master / detail workspace
+        self.uninst_canvas = tk.Canvas(self._uninst_body, bg=CARD_BG, highlightthickness=0)
+        self.uninst_vsb = ttk.Scrollbar(
+            self._uninst_body, orient='vertical', command=self.uninst_canvas.yview)
+        self.uninst_canvas.configure(yscrollcommand=self.uninst_vsb.set)
+        self.uninst_vsb.grid(row=0, column=1, sticky='ns')
+        self.uninst_canvas.grid(row=0, column=0, sticky='nsew')
+
+        self.uninst_content = ttk.Frame(self.uninst_canvas, style='Content.TFrame')
+        self.uninst_content_id = self.uninst_canvas.create_window(
+            (0, 0), window=self.uninst_content, anchor='nw')
+        self.uninst_canvas.bind(
+            '<Configure>',
+            lambda _e: self._on_uninst_canvas_configure())
+        self.uninst_content.bind(
+            '<Configure>',
+            lambda _e: self.uninst_canvas.configure(
+                scrollregion=self.uninst_canvas.bbox('all')))
+
+        # Master (list) region
+        self.uninst_master = ttk.Frame(self.uninst_content, style='Card.TFrame')
+        tree_wrap = ttk.Frame(self.uninst_master, style='Card.TFrame')
+        tree_wrap.pack(fill='both', expand=True, padx=8, pady=8)
+        tree_wrap.grid_rowconfigure(0, weight=1)
+        tree_wrap.grid_columnconfigure(0, weight=1)
+
         cols = ['sel', 'name', 'publisher', 'version', 'size', 'installed']
         if self.power_user:
             cols.append('key')
         cols.append('action')
-        self.uninstall_tree = ttk.Treeview(wrap, columns=tuple(cols), show='headings',
-                                           selectmode='extended')
+        self.uninstall_tree = ttk.Treeview(
+            tree_wrap, columns=tuple(cols), show='headings',
+            selectmode='extended', height=10)
         headings = {'sel': '✓', 'name': 'Program', 'publisher': 'Publisher',
                     'version': 'Version', 'size': 'Size', 'installed': 'Installed',
                     'key': 'Registry Key', 'action': ''}
@@ -4884,10 +4881,10 @@ class StartupManagerGUI(ctk.CTk):
             anchor = 'center' if c in ('sel', 'action') else ('e' if c == 'size' else 'w')
             stretch = c == 'name'
             self.uninstall_tree.column(c, width=widths[c], anchor=anchor, stretch=stretch)
-        vsb = ttk.Scrollbar(wrap, orient='vertical', command=self.uninstall_tree.yview)
+        vsb = ttk.Scrollbar(tree_wrap, orient='vertical', command=self.uninstall_tree.yview)
         self.uninstall_tree.configure(yscrollcommand=vsb.set)
-        self.uninstall_tree.pack(side='left', fill='both', expand=True)
-        vsb.pack(side='right', fill='y')
+        self.uninstall_tree.grid(row=0, column=0, sticky='nsew')
+        vsb.grid(row=0, column=1, sticky='ns')
         self.uninstall_tree.tag_configure('oddrow', background=CARD_BG)
         self.uninstall_tree.tag_configure('evenrow', background=ROW_ALT)
         self.uninstall_tree.tag_configure('actioncol', foreground=ACCENT)
@@ -4900,59 +4897,298 @@ class StartupManagerGUI(ctk.CTk):
         self.uninst_empty_hint = self._make_empty_hint(
             self.uninstall_tree, 'No programs match this view.\nTry "All Programs" or Refresh.')
 
-        detail_frame = ttk.Labelframe(
-            uninst_right,
-            text='Program summary — local guidance (no web lookup)',
-            style='Detail.TLabelframe',
-        )
-        detail_frame.pack(fill='both', expand=True)
-        detail_grid = ttk.Frame(detail_frame, style='Detail.TLabelframe')
-        detail_grid.pack(fill='x', padx=10, pady=10)
-        self.uninst_detail_name = ttk.Label(
-            detail_grid, text='Select a program above.', style='CardInfo.TLabel',
-            font=('Segoe UI', 10, 'bold'))
-        self.uninst_detail_name.grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 4))
-        ttk.Label(detail_grid, text='What it is:', style='CardInfo.TLabel').grid(
-            row=1, column=0, sticky='nw', padx=(0, 8))
-        self.uninst_detail_what = ttk.Label(
-            detail_grid, text='—', style='CardInfo.TLabel', wraplength=820, justify='left')
-        self.uninst_detail_what.grid(row=1, column=1, sticky='w', pady=2)
-        ttk.Label(detail_grid, text='What it does:', style='CardInfo.TLabel').grid(
-            row=2, column=0, sticky='nw', padx=(0, 8))
-        self.uninst_detail_does = ttk.Label(
-            detail_grid, text='—', style='CardInfo.TLabel', wraplength=820, justify='left')
-        self.uninst_detail_does.grid(row=2, column=1, sticky='w', pady=2)
-        ttk.Label(detail_grid, text='Do you need it?', style='CardInfo.TLabel').grid(
-            row=3, column=0, sticky='nw', padx=(0, 8))
-        self.uninst_detail_need = ttk.Label(
-            detail_grid, text='—', style='CardInfo.TLabel', wraplength=820, justify='left')
-        self.uninst_detail_need.grid(row=3, column=1, sticky='w', pady=2)
-        ttk.Label(detail_grid, text='Uninstaller:', style='CardInfo.TLabel').grid(
-            row=4, column=0, sticky='nw', padx=(0, 8))
-        self.uninst_detail_uninst = ttk.Label(
-            detail_grid, text='—', style='CardInfo.TLabel', wraplength=820, justify='left')
-        self.uninst_detail_uninst.grid(row=4, column=1, sticky='w', pady=2)
-        detail_grid.columnconfigure(1, weight=1)
+        # Detail (summary + actions) region
+        self.uninst_detail = ttk.Frame(self.uninst_content, style='Card.TFrame')
+        detail_inner = ttk.Frame(self.uninst_detail, style='Card.TFrame')
+        detail_inner.pack(fill='both', expand=True, padx=12, pady=12)
 
-        self.uninst_status_lbl = ttk.Label(self.uninstall_tab, text='', style='Info.TLabel')
-        self.uninst_status_lbl.pack(anchor='w', padx=12, pady=(0, 8))
+        self.uninst_detail_name = ttk.Label(
+            detail_inner, text='Select a program',
+            style='CardInfo.TLabel', font=('Segoe UI', ctk_theme.TYPE_SECTION, 'bold'))
+        self.uninst_detail_name.pack(anchor='w')
+
+        self.uninst_detail_body = ttk.Label(
+            detail_inner,
+            text='Choose a program from the list to review its details and available actions.',
+            style='CardInfo.TLabel', wraplength=420, justify='left',
+            font=('Segoe UI', ctk_theme.TYPE_BODY))
+        self.uninst_detail_body.pack(anchor='w', pady=(8, 0))
+
+        self.uninst_detail_data = ttk.Frame(detail_inner, style='Card.TFrame')
+        # Detail data is packed by _update_uninstall_detail only when a program is
+        # selected, so it is always rendered after the permanent action/disclosure row.
+
+        # Metadata grid
+        meta_grid = ttk.Frame(self.uninst_detail_data, style='Card.TFrame')
+        meta_grid.pack(fill='x')
+        meta_grid.columnconfigure(1, weight=1)
+        meta_fields = [
+            ('Publisher', 'uninst_detail_publisher'),
+            ('Version', 'uninst_detail_version'),
+            ('Size', 'uninst_detail_size'),
+            ('Installed', 'uninst_detail_installed'),
+            ('Install location', 'uninst_detail_location'),
+            ('Uninstall source', 'uninst_detail_source'),
+        ]
+        self._uninst_meta = {}
+        for i, (label, attr) in enumerate(meta_fields):
+            ttk.Label(meta_grid, text=label + ':', style='CardInfo.TLabel',
+                      font=('Segoe UI', ctk_theme.TYPE_TABLE, 'bold')).grid(
+                row=i, column=0, sticky='nw', padx=(0, 10), pady=2)
+            val = ttk.Label(meta_grid, text='—', style='CardInfo.TLabel',
+                            wraplength=420, justify='left',
+                            font=('Segoe UI', ctk_theme.TYPE_BODY))
+            val.grid(row=i, column=1, sticky='w', pady=2)
+            self._uninst_meta[attr] = val
+            setattr(self, attr, val)
+
+        # Guidance grid
+        guide_grid = ttk.Frame(self.uninst_detail_data, style='Card.TFrame')
+        guide_grid.pack(fill='x', pady=(12, 0))
+        guide_grid.columnconfigure(1, weight=1)
+        guide_fields = [
+            ('What it is', 'uninst_detail_what'),
+            ('What it does', 'uninst_detail_does'),
+            ('Do you need it?', 'uninst_detail_need'),
+            ('Uninstaller guidance', 'uninst_detail_uninst'),
+        ]
+        self._uninst_guide = {}
+        for i, (label, attr) in enumerate(guide_fields):
+            ttk.Label(guide_grid, text=label + ':', style='CardInfo.TLabel',
+                      font=('Segoe UI', ctk_theme.TYPE_TABLE, 'bold')).grid(
+                row=i, column=0, sticky='nw', padx=(0, 10), pady=2)
+            val = ttk.Label(guide_grid, text='—', style='CardInfo.TLabel',
+                            wraplength=420, justify='left',
+                            font=('Segoe UI', ctk_theme.TYPE_BODY))
+            val.grid(row=i, column=1, sticky='w', pady=2)
+            self._uninst_guide[attr] = val
+            setattr(self, attr, val)
+
+        # Advanced disclosure (collapsed by default; contains the Force Remove control)
+        self._uninst_advanced_expanded = False
+        self.uninst_advanced_btn = ttk.Button(
+            detail_inner, text='Advanced options ▾', style='Action.TButton',
+            command=self._toggle_uninst_advanced)
+        self.uninst_advanced_btn.pack(anchor='w', pady=(16, 0))
+        self.uninst_advanced_frame = ttk.Frame(detail_inner, style='Card.TFrame')
+        self.uninst_advanced_frame.pack_forget()
+        warning_lbl = tk.Label(
+            self.uninst_advanced_frame,
+            text=('Force removal bypasses the program’s normal uninstaller and can leave the '
+                  'installation incomplete or broken. Cleanroom will show discovered folders and '
+                  'registry entries for review before making changes. Use this only when the normal '
+                  'uninstaller is unavailable or unusable.'),
+            bg=CARD_BG, fg=DANGER, wraplength=420, justify='left',
+            font=('Segoe UI', ctk_theme.TYPE_BODY))
+        warning_lbl.pack(anchor='w', pady=(0, 10))
+        self.uninst_force_btn = ttk.Button(
+            self.uninst_advanced_frame, text='Force Remove Selected…', style='Danger.TButton',
+            command=self.force_remove_selected, state='disabled')
+        self.uninst_force_btn.pack(anchor='w')
 
         self.uninstall_entries = []
         self.uninst_checked = set()
         self._uninst_sort_col = 'name'
         self._uninst_sort_desc = False
+        self._uninst_layout_mode = None
         self._refresh_uninstall_chips()
+        self._sync_uninst_actions()
+        self._sync_uninst_view(loading=False)
+        self.after(120, self._update_uninstaller_layout)
+
+    def _on_uninst_canvas_configure(self, event=None):
+        if not getattr(self, 'uninst_canvas', None) or not self.uninst_canvas.winfo_exists():
+            return
+        canvas_w = max(1, self.uninst_canvas.winfo_width())
+        self.uninst_canvas.itemconfig(self.uninst_content_id, width=canvas_w)
+        if getattr(self, '_uninst_layout_job', None):
+            try:
+                self.after_cancel(self._uninst_layout_job)
+            except Exception:
+                pass
+        self._uninst_layout_job = self.after_idle(self._update_uninstaller_layout)
+
+    def _update_uninstaller_layout(self, event=None, force=False):
+        if not getattr(self, 'uninst_canvas', None):
+            return
+        if not self.uninst_canvas.winfo_exists():
+            return
+        try:
+            if self._uninst_layout_updating:
+                return
+        except AttributeError:
+            self._uninst_layout_updating = False
+        self._uninst_layout_updating = True
+
+        canvas_w = self.uninst_canvas.winfo_width()
+        canvas_h = self.uninst_canvas.winfo_height()
+        w = canvas_w
+        h = canvas_h
+        if w < 300:
+            self._uninst_layout_updating = False
+            return
+
+        mode = 'wide' if w >= 1050 else 'stacked'
+        changed = getattr(self, '_uninst_layout_mode', None) != mode
+        if changed or force:
+            self._uninst_layout_mode = mode
+            if mode == 'wide':
+                self.uninst_master.grid(row=0, column=0, sticky='nsew', padx=(0, 10), pady=0)
+                self.uninst_detail.grid(row=0, column=1, sticky='nsew', pady=0)
+                self.uninst_content.columnconfigure(0, weight=3, minsize=420)
+                self.uninst_content.columnconfigure(1, weight=2, minsize=280)
+                self.uninst_content.rowconfigure(0, weight=1, minsize=220)
+                self.uninst_content.rowconfigure(1, weight=0, minsize=0)
+            else:
+                self.uninst_master.grid(row=0, column=0, sticky='nsew', pady=(0, 12))
+                self.uninst_detail.grid(row=1, column=0, sticky='nsew')
+                self.uninst_content.columnconfigure(0, weight=1, minsize=300)
+                self.uninst_content.columnconfigure(1, weight=0, minsize=0)
+                self.uninst_content.rowconfigure(0, weight=1, minsize=220)
+                self.uninst_content.rowconfigure(1, weight=0, minsize=0)
+
+        if canvas_w > 0 and canvas_h > 0:
+            # First give the content the full viewport so children become mapped,
+            # then re-wrap detail labels and expand the window item to the full
+            # content height so the canvas scrolls properly.
+            self.uninst_canvas.itemconfig(
+                self.uninst_content_id, width=canvas_w, height=canvas_h)
+            try:
+                self.uninst_content.update_idletasks()
+            except Exception:
+                pass
+
+            if mode == 'wide':
+                detail_w = max(220, int(canvas_w * 0.40) - 60)
+            else:
+                detail_w = max(200, canvas_w - 60)
+            for d in (self.uninst_detail_body, self.uninst_detail_name,
+                      *self._uninst_meta.values(), *self._uninst_guide.values()):
+                try:
+                    d.configure(wraplength=detail_w)
+                except Exception:
+                    pass
+
+            try:
+                self.uninst_content.update_idletasks()
+            except Exception:
+                pass
+            req_h = max(canvas_h, self.uninst_content.winfo_reqheight())
+            self.uninst_canvas.itemconfig(
+                self.uninst_content_id, width=canvas_w, height=req_h)
+            try:
+                self.uninst_canvas.configure(
+                    scrollregion=self.uninst_canvas.bbox('all'))
+            except Exception:
+                pass
+
+        if mode == 'wide':
+            tree_rows = max(10, min(22, (h - 360) // 26))
+        else:
+            tree_rows = max(6, min(12, (h - 220) // 26))
+        try:
+            self.uninstall_tree.configure(height=tree_rows)
+        except Exception:
+            pass
+
+        self._sync_uninstall_tree_columns()
+
+        self._uninst_layout_updating = False
+
+    def _sync_uninstall_tree_columns(self):
+        tree_w = self.uninstall_tree.winfo_width()
+        if tree_w < 200:
+            return
+        # Leave a small margin for the vertical scrollbar and borders.
+        avail = max(200, tree_w - 28)
+        cols = list(self.uninstall_tree['columns'])
+        has_key = 'key' in cols
+        if has_key:
+            fixed = 36 + 44 + 200
+            rem = max(100, avail - fixed)
+            widths = {
+                'sel': 36,
+                'name': int(rem * 0.33),
+                'publisher': int(rem * 0.16),
+                'version': int(rem * 0.10),
+                'size': int(rem * 0.11),
+                'installed': int(rem * 0.10),
+                'key': 200,
+                'action': 44,
+            }
+        else:
+            fixed = 36 + 44
+            rem = max(100, avail - fixed)
+            widths = {
+                'sel': 36,
+                'name': int(rem * 0.38),
+                'publisher': int(rem * 0.20),
+                'version': int(rem * 0.12),
+                'size': int(rem * 0.12),
+                'installed': int(rem * 0.13),
+                'action': 44,
+            }
+        for c in cols:
+            try:
+                if c == 'name' and not has_key:
+                    self.uninstall_tree.column(c, width=widths[c], min=120, stretch=True)
+                elif c == 'name' and has_key:
+                    self.uninstall_tree.column(c, width=widths[c], min=80)
+                else:
+                    self.uninstall_tree.column(c, width=widths[c], stretch=False)
+            except Exception:
+                pass
+
+    def _sync_uninst_actions(self):
+        entry = self._selected_program()
+        has = entry is not None
+        for btn in (self.uninst_uninstall_btn, self.uninst_leftover_btn):
+            try:
+                btn.config(state='normal' if has else 'disabled')
+            except Exception:
+                pass
+        try:
+            force_state = 'normal' if (has and getattr(self, '_uninst_advanced_expanded', False)) else 'disabled'
+            self.uninst_force_btn.config(state=force_state)
+        except Exception:
+            pass
+
+    def _toggle_uninst_advanced(self):
+        self._uninst_advanced_expanded = not self._uninst_advanced_expanded
+        if self._uninst_advanced_expanded:
+            self.uninst_advanced_btn.config(text='Advanced options ▴')
+            self.uninst_advanced_frame.pack(fill='x', pady=(8, 0))
+        else:
+            self.uninst_advanced_btn.config(text='Advanced options ▾')
+            self.uninst_advanced_frame.pack_forget()
+        self._sync_uninst_actions()
+
+    def _collapse_uninst_advanced(self):
+        if not getattr(self, '_uninst_advanced_expanded', False):
+            return
+        self._uninst_advanced_expanded = False
+        if getattr(self, 'uninst_advanced_btn', None):
+            try:
+                self.uninst_advanced_btn.config(text='Advanced options ▾')
+            except Exception:
+                pass
+        if getattr(self, 'uninst_advanced_frame', None):
+            try:
+                self.uninst_advanced_frame.pack_forget()
+            except Exception:
+                pass
+        self._sync_uninst_actions()
 
     def refresh_uninstaller(self):
         if uninstaller is None:
             self.uninst_status_lbl.config(text='Uninstaller module unavailable.')
             return
         self._sync_uninst_view(loading=True)
-        self.uninst_status_lbl.config(text='Scanning installed programs…')
+        self.uninst_status_lbl.config(text='Loading installed programs…')
 
         def done(result, err):
             if err is not None:
-                self.uninst_status_lbl.config(text=f'Failed to list programs: {err}')
+                self.uninst_status_lbl.config(text=f'Unable to load installed programs: {err}')
                 self._sync_uninst_view(loading=False)
                 return
             self.uninstall_entries = result or []
@@ -5016,7 +5252,32 @@ class StartupManagerGUI(ctk.CTk):
             self.uninst_count_lbl.config(text=label)
             self.uninst_size_lbl.config(
                 text=self._format_size(total_kb * 1024) if total_kb else '')
+            if rows:
+                self.uninst_status_lbl.config(text='')
+            else:
+                if self.uninstall_entries:
+                    self.uninst_status_lbl.config(
+                        text='No programs match the current search and filters.')
+                else:
+                    self.uninst_status_lbl.config(text='')
             self._sync_uninst_view(loading=False)
+
+            visible_iids = set(tree.get_children())
+            selected = set(tree.selection())
+            stale = selected - visible_iids
+            if stale:
+                keep = selected & visible_iids
+                try:
+                    if keep:
+                        tree.selection_set(tuple(keep))
+                    else:
+                        tree.selection_set(())
+                except Exception:
+                    pass
+            visible_idx = {int(iid) for iid in visible_iids if iid.isdigit()}
+            self.uninst_checked &= visible_idx
+            self._update_uninstall_detail()
+            self._sync_uninst_actions()
 
         self._chunked_tree_populate(
             tree,
@@ -5101,6 +5362,7 @@ class StartupManagerGUI(ctk.CTk):
 
     def _on_uninstall_select(self, event=None):
         self._update_uninstall_detail()
+        self._sync_uninst_actions()
         self._update_context_panel()
 
     def _update_uninstall_detail(self):
@@ -5108,28 +5370,54 @@ class StartupManagerGUI(ctk.CTk):
             return
         entry = self._selected_program()
         if not entry:
-            self.uninst_detail_name.config(text='Select a program above.')
-            for lbl in (self.uninst_detail_what, self.uninst_detail_does,
-                        self.uninst_detail_need, self.uninst_detail_uninst):
-                lbl.config(text='—', foreground=TEXT)
+            self.uninst_detail_name.config(text='Select a program')
+            self.uninst_detail_body.pack(anchor='w', pady=(8, 0))
+            self.uninst_detail_data.pack_forget()
+            if getattr(self, '_collapse_uninst_advanced', None):
+                self._collapse_uninst_advanced()
             return
+
+        self.uninst_detail_body.pack_forget()
+        self.uninst_detail_data.pack(
+            fill='both', expand=True, pady=(8, 0), before=self.uninst_advanced_btn)
+
         self.uninst_detail_name.config(text=entry.get('name') or '—')
+        self.uninst_detail_publisher.config(text=entry.get('publisher') or '—')
+        self.uninst_detail_version.config(text=entry.get('version') or '—')
+        if entry.get('size_kb'):
+            self.uninst_detail_size.config(text=self._format_size(entry['size_kb'] * 1024))
+        else:
+            self.uninst_detail_size.config(text='—')
+        self.uninst_detail_installed.config(text=entry.get('install_date') or '—')
+        self.uninst_detail_location.config(text=entry.get('install_location') or '—')
+
+        source = ''
+        if entry.get('uninstall_string'):
+            source = f"{entry['uninstall_string']}"
+        elif entry.get('quiet_uninstall_string'):
+            source = f"{entry['quiet_uninstall_string']}"
+        if self.power_user:
+            key = self._uninstall_registry_key_text(entry)
+            if key:
+                source = f'{source}\n{key}' if source else key
+        self.uninst_detail_source.config(text=source or 'Not available')
+
         if not program_advice:
-            self.uninst_detail_what.config(text='Guidance module unavailable.', foreground=TEXT)
-            self.uninst_detail_does.config(text='—', foreground=TEXT)
-            self.uninst_detail_need.config(text='—', foreground=TEXT)
-            self.uninst_detail_uninst.config(text='—', foreground=TEXT)
+            self.uninst_detail_what.config(text='Guidance module unavailable.')
+            self.uninst_detail_does.config(text='—')
+            self.uninst_detail_need.config(text='—')
+            self.uninst_detail_uninst.config(text='—')
             return
+
         advice = program_advice.analyze_program(entry)
         color = self._uninst_verdict_color(advice['verdict'])
-        self.uninst_detail_what.config(text=advice['what_is'], foreground=TEXT)
-        self.uninst_detail_does.config(text=advice['what_does'], foreground=TEXT)
-        self.uninst_detail_need.config(text=advice['need'], foreground=color)
-        self.uninst_detail_uninst.config(text=advice['uninstaller_note'], foreground=TEXT)
+        what = advice['what_is']
         if entry.get('install_location'):
-            loc = entry['install_location']
-            self.uninst_detail_what.config(
-                text=f"{advice['what_is']} Install folder: {loc}")
+            what = f"{what} Install folder: {entry['install_location']}"
+        self.uninst_detail_what.config(text=what)
+        self.uninst_detail_does.config(text=advice['what_does'])
+        self.uninst_detail_need.config(text=advice['need'], foreground=color)
+        self.uninst_detail_uninst.config(text=advice['uninstaller_note'])
 
     def _uninstall_registry_key_text(self, entry):
         if not entry:
@@ -5273,13 +5561,18 @@ class StartupManagerGUI(ctk.CTk):
 
     def _selected_programs(self):
         # Checked items win (IObit-style batch); fall back to the row selection.
+        # Guard against selecting hidden rows after filtering.
+        visible_iids = set(self.uninstall_tree.get_children())
+        visible_idx = {int(iid) for iid in visible_iids if iid.isdigit()}
         if self.uninst_checked:
             return [self.uninstall_entries[i] for i in sorted(self.uninst_checked)
-                    if 0 <= i < len(self.uninstall_entries)]
+                    if 0 <= i < len(self.uninstall_entries) and i in visible_idx]
         out = []
         for iid in self.uninstall_tree.selection():
             try:
-                out.append(self.uninstall_entries[int(iid)])
+                iid_int = int(iid)
+                if iid in visible_iids and 0 <= iid_int < len(self.uninstall_entries):
+                    out.append(self.uninstall_entries[iid_int])
             except (ValueError, IndexError):
                 pass
         return out
@@ -6049,13 +6342,59 @@ class StartupManagerGUI(ctk.CTk):
         )
 
     def _sync_uninst_view(self, *, loading=False):
-        has = bool(self.uninstall_tree.get_children()) if hasattr(self, 'uninstall_tree') else False
-        sync_split_workspace(
-            loading=loading, has_rows=has,
-            pane=getattr(self, '_uninst_pane', None),
-            empty_panel=getattr(self, '_uninst_empty_panel', None),
-            loading_panel=getattr(self, '_uninst_loading_lbl', None),
-        )
+        if not getattr(self, '_uninst_body', None):
+            return
+        if loading:
+            try:
+                self._uninst_loading_lbl.grid(row=0, column=0, sticky='nsew')
+            except Exception:
+                pass
+            try:
+                self._uninst_empty_panel.grid_remove()
+            except Exception:
+                pass
+            try:
+                self.uninst_canvas.grid_remove()
+            except Exception:
+                pass
+            try:
+                self.uninst_vsb.grid_remove()
+            except Exception:
+                pass
+        elif not getattr(self, 'uninstall_entries', []):
+            try:
+                self._uninst_loading_lbl.grid_remove()
+            except Exception:
+                pass
+            try:
+                self._uninst_empty_panel.grid(row=0, column=0, sticky='nsew')
+            except Exception:
+                pass
+            try:
+                self.uninst_canvas.grid_remove()
+            except Exception:
+                pass
+            try:
+                self.uninst_vsb.grid_remove()
+            except Exception:
+                pass
+        else:
+            try:
+                self._uninst_loading_lbl.grid_remove()
+            except Exception:
+                pass
+            try:
+                self._uninst_empty_panel.grid_remove()
+            except Exception:
+                pass
+            try:
+                self.uninst_canvas.grid(row=0, column=0, sticky='nsew')
+            except Exception:
+                pass
+            try:
+                self.uninst_vsb.grid(row=0, column=1, sticky='ns')
+            except Exception:
+                pass
 
     def _sync_archive_view(self, *, loading=False):
         has = bool(self.archive_tree.get_children()) if hasattr(self, 'archive_tree') else False
