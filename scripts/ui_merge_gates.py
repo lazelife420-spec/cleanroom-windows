@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,10 +27,8 @@ GEOMETRIES = (
 )
 
 TAB_ACTION_CHECKS = (
-    (0, 'review', (
-        ('health_canvas', 'Review health'),
-    )),
     (1, 'activity', (
+        ('trust_band_lbl', 'Custody Trust band'),
         ('act_refresh_btn', 'Refresh'),
     )),
     (2, 'startup', (
@@ -39,6 +38,7 @@ TAB_ACTION_CHECKS = (
     (3, 'cleaner', (
         ('scan_btn', 'Scan Now'),
         ('apply_clean_btn', 'Archive & Clean'),
+        ('cleanup_status_hero', 'Review status (Clean Files hero)'),
     )),
     (4, 'uninstaller', (
         ('uninst_uninstall_btn', 'Uninstall'),
@@ -87,41 +87,77 @@ def _ok(msg: str) -> None:
 
 
 def _widget_ok(widget, name: str, min_w: int = 24, min_h: int = 14) -> list[str]:
-    issues = []
-    try:
-        widget.update_idletasks()
-        if not widget.winfo_ismapped():
-            issues.append(f'{name} not mapped')
-            return issues
-        w, h = widget.winfo_width(), widget.winfo_height()
-        if w < min_w or h < min_h:
-            issues.append(f'{name} too small ({w}x{h})')
-    except Exception as exc:
-        issues.append(f'{name} check error: {exc}')
+    if widget is None:
+        return [f'{name} missing']
+    if not getattr(widget, 'winfo_exists', lambda: False)():
+        return [f'{name} no longer exists']
+    widget.update_idletasks()
+    if not widget.winfo_ismapped():
+        return [f'{name} not mapped']
+    w, h = widget.winfo_width(), widget.winfo_height()
+    if w < min_w or h < min_h:
+        return [f'{name} too small ({w}x{h})']
+    return []
+
+
+def _wait_for_widget_ready(widget, app, name: str, min_w: int = 24, min_h: int = 14, timeout: float = 1.0) -> list[str]:
+    start = time.perf_counter()
+    while time.perf_counter() - start < timeout:
+        issues = _widget_ok(widget, name, min_w, min_h)
+        if not issues:
+            return []
+        if app is not None:
+            app.update_idletasks()
+            app.update()
+        time.sleep(0.02)
     return issues
 
 
+def _navigate_to_tab_and_wait(app, tab_idx: int, timeout: float = 1.0) -> list[str]:
+    try:
+        if hasattr(app, '_navigate_to_tab'):
+            app._navigate_to_tab(tab_idx)
+        else:
+            app.tab_control.select(tab_idx)
+        app.update_idletasks()
+        app.update()
+        start = time.perf_counter()
+        while time.perf_counter() - start < timeout:
+            try:
+                if app.tab_control.index('current') == tab_idx:
+                    break
+            except Exception:
+                pass
+            app.update()
+            time.sleep(0.02)
+        return []
+    except Exception as exc:
+        return [f'tab {tab_idx} navigation error: {exc}']
+
+
 def _widget_in_viewport(widget, root, name: str, margin: int = 6) -> list[str]:
-    issues = []
+    if widget is None:
+        return [f'{name} missing']
+    if not getattr(widget, 'winfo_exists', lambda: False)():
+        return [f'{name} no longer exists']
     try:
         widget.update_idletasks()
         root.update_idletasks()
         if not widget.winfo_ismapped():
-            return issues
+            return [f'{name} not mapped']
         wx, wy = widget.winfo_rootx(), widget.winfo_rooty()
         ww, wh = widget.winfo_width(), widget.winfo_height()
         rx, ry = root.winfo_rootx(), root.winfo_rooty()
         rw, rh = root.winfo_width(), root.winfo_height()
         if ww < 8 or wh < 8:
-            issues.append(f'{name} not laid out ({ww}x{wh})')
-            return issues
+            return [f'{name} not laid out ({ww}x{wh})']
         if wx + ww < rx + margin or wy + wh < ry + margin:
-            issues.append(f'{name} clipped off-screen (pos {wx},{wy})')
+            return [f'{name} clipped off-screen (pos {wx},{wy})']
         if wx > rx + rw - margin or wy > ry + rh - margin:
-            issues.append(f'{name} outside window bounds')
+            return [f'{name} outside window bounds']
     except Exception as exc:
-        issues.append(f'{name} viewport check error: {exc}')
-    return issues
+        return [f'{name} viewport check error: {exc}']
+    return []
 
 
 def _find_text_in_tree(widget, needle: str) -> bool:
@@ -148,27 +184,29 @@ def check_layout(app, width: int, height: int, label: str, *, check_settings: bo
     app.update()
     if hasattr(app, '_update_responsive_layout'):
         app._update_responsive_layout()
-    time.sleep(0.15)
-
-    try:
-        app.tab_control.select(0)
-        if hasattr(app, '_update_page_chrome'):
-            app._update_page_chrome(0)
-        app.update_idletasks()
-    except Exception:
-        pass
+    app.update_idletasks()
+    app.update()
 
     issues: list[str] = []
+    issues.extend(_navigate_to_tab_and_wait(app, 0))
+
     for attr, name in HOME_ACTION_CHECKS:
         widget = getattr(app, attr, None)
         if widget is None:
             issues.append(f'{label}/home missing {attr}')
             continue
-        issues.extend(_widget_ok(widget, f'{label}/{name}'))
+        issues.extend(_wait_for_widget_ready(widget, app, f'{label}/{name}'))
         issues.extend(_widget_in_viewport(widget, app, f'{label}/{name}'))
 
-    issues.extend(_widget_ok(app.hdr_trust_value, f'{label}/Custody Trust value', 20, 16))
-    issues.extend(_widget_ok(app.hdr_trust_lbl, f'{label}/Custody Trust label', 40, 12))
+    # Review/health status surface has moved from the old Review tab to the
+    # Home hero. Verify the current user-facing status and detail.
+    for attr, name in (('dashboard_status_lbl', 'Review status (Home hero)'), ('dashboard_msg_lbl', 'Review status detail')):
+        widget = getattr(app, attr, None)
+        if widget is None:
+            issues.append(f'{label}/home missing {attr}')
+            continue
+        issues.extend(_wait_for_widget_ready(widget, app, f'{label}/{name}', min_w=40, min_h=12))
+
     issues.extend(_widget_in_viewport(app.dashboard_primary_btn, app, f'{label}/Scan Now hero'))
 
     for attr, name in HEADER_CHECKS:
@@ -176,15 +214,14 @@ def check_layout(app, width: int, height: int, label: str, *, check_settings: bo
         if widget is None:
             issues.append(f'{label}/header missing {attr}')
             continue
-        issues.extend(_widget_ok(widget, f'{label}/header/{name}', 28, 24))
+        issues.extend(_wait_for_widget_ready(widget, app, f'{label}/header/{name}', 28, 24))
         issues.extend(_widget_in_viewport(widget, app, f'{label}/header/{name}'))
 
     if not _find_text_in_tree(app, 'Preview'):
         issues.append(f'{label}/proof-flow or Preview Receipt text missing')
-    if not _find_text_in_tree(app, 'Archive-first cleanup with receipts'):
-        if not _find_text_in_tree(app, 'Archive-first mode is ON'):
-            if not _find_text_in_tree(app, 'Archive-first ON'):
-                issues.append(f'{label}/archive-first proof text missing')
+    if not _find_text_in_tree(app, 'Archive-first mode is ON'):
+        if not _find_text_in_tree(app, 'Archive-first ON'):
+            issues.append(f'{label}/archive-first proof text missing')
 
     for attr, name in SIDEBAR_CHECKS:
         widget = getattr(app, attr, None)
@@ -195,42 +232,36 @@ def check_layout(app, width: int, height: int, label: str, *, check_settings: bo
             if hasattr(app, '_expand_sidebar_tools'):
                 app._expand_sidebar_tools()
                 app.update_idletasks()
-        issues.extend(_widget_ok(widget, f'{label}/sidebar/{name}', 80, 20))
+        issues.extend(_wait_for_widget_ready(widget, app, f'{label}/sidebar/{name}', 80, 20))
         if attr != '_sidebar_explorer_btn':
             issues.extend(_widget_in_viewport(widget, app, f'{label}/sidebar/{name}'))
 
     for tab_idx, tab_name, buttons in TAB_ACTION_CHECKS:
-        try:
-            app.tab_control.select(tab_idx)
+        nav_issues = _navigate_to_tab_and_wait(app, tab_idx)
+        if nav_issues:
+            issues.extend(nav_issues)
+            continue
+        app.update_idletasks()
+        app.update()
+        if tab_idx == 7 and hasattr(app, '_select_settings_section'):
+            app._select_settings_section('Explorer')
             app.update_idletasks()
             app.update()
-            time.sleep(0.08)
-            if tab_idx == 7 and hasattr(app, '_select_settings_section'):
-                app._select_settings_section('Explorer')
-                app.update_idletasks()
-                app.update()
-            for attr, btn_name in buttons:
-                widget = getattr(app, attr, None)
-                if widget is None:
-                    issues.append(f'{label}/{tab_name} missing {attr}')
-                    continue
-                issues.extend(_widget_ok(widget, f'{label}/{tab_name}/{btn_name}'))
-                issues.extend(_widget_in_viewport(widget, app, f'{label}/{tab_name}/{btn_name}'))
-        except Exception as exc:
-            issues.append(f'{label}/{tab_name} tab check error: {exc}')
+        for attr, btn_name in buttons:
+            widget = getattr(app, attr, None)
+            if widget is None:
+                issues.append(f'{label}/{tab_name} missing {attr}')
+                continue
+            issues.extend(_wait_for_widget_ready(widget, app, f'{label}/{tab_name}/{btn_name}'))
+            issues.extend(_widget_in_viewport(widget, app, f'{label}/{tab_name}/{btn_name}'))
 
-    try:
-        app.tab_control.select(0)
-        app.update_idletasks()
-    except Exception:
-        pass
+    _navigate_to_tab_and_wait(app, 0)
 
     if check_settings:
-        try:
-            app.tab_control.select(7)
+        nav_issues = _navigate_to_tab_and_wait(app, 7)
+        if not nav_issues:
             app.update_idletasks()
             app.update()
-            time.sleep(0.1)
             if hasattr(app, '_select_settings_section'):
                 app._select_settings_section('Explorer')
                 app.update_idletasks()
@@ -241,7 +272,7 @@ def check_layout(app, width: int, height: int, label: str, *, check_settings: bo
             if shell_btn is None:
                 issues.append(f'{label}/Settings missing context menu editor button')
             else:
-                issues.extend(_widget_ok(shell_btn, f'{label}/Settings/Context Menu Editor', 80, 20))
+                issues.extend(_wait_for_widget_ready(shell_btn, app, f'{label}/Settings/Context Menu Editor', 80, 20))
                 issues.extend(_widget_in_viewport(shell_btn, app, f'{label}/Settings/Context Menu Editor'))
             save_btn = getattr(app, 'save_settings_btn', None)
             if save_btn is not None:
@@ -260,8 +291,6 @@ def check_layout(app, width: int, height: int, label: str, *, check_settings: bo
                                 f'(scroll bottom {scroll_bottom}, footer top {save_top})')
                 except Exception as exc:
                     issues.append(f'{label}/Settings footer overlap check error: {exc}')
-        except Exception as exc:
-            issues.append(f'{label}/Settings tab check error: {exc}')
 
     return issues
 
@@ -276,6 +305,10 @@ def run_scaling_gates(tk_scaling: float = 1.0) -> int:
 
     import startup_manager_gui as gui_module
 
+    profile = Path(tempfile.mkdtemp(prefix='cleanroom-gate-'))
+    local = profile / 'LocalAppData'
+    local.mkdir()
+    os.environ['LOCALAPPDATA'] = str(local)
     os.environ['CLEANROOM_DISABLE_ANIMATIONS'] = '1'
     for fn in ('showinfo', 'showwarning', 'showerror', 'askyesno'):
         setattr(messagebox, fn, lambda *a, **k: True if fn == 'askyesno' else None)
@@ -316,12 +349,17 @@ def run_scaling_gates(tk_scaling: float = 1.0) -> int:
                 app.destroy()
             except Exception:
                 pass
+        try:
+            shutil.rmtree(str(profile), ignore_errors=True)
+        except Exception:
+            pass
 
     if all_issues:
         print(f'\nScaling gate FAILED ({len(all_issues)} issue(s))', file=sys.stderr)
         return 1
     scale_note = f', tk scaling={tk_scaling}' if tk_scaling != 1.0 else ''
-    print(f'\nScaling gate PASSED (1080x700 default, 1050x680, 920x580-min, 1920x1080-ultrawide{scale_note})')
+    geom_list = ', '.join(label for _, _, label in GEOMETRIES)
+    print(f'\nScaling gate PASSED (4/4 geometries: {geom_list}{scale_note})')
     return 0
 
 

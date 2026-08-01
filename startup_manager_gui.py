@@ -2386,18 +2386,22 @@ class StartupManagerGUI(ctk.CTk):
         )
         hdr['frame'].grid(row=0, column=0, sticky='ew', padx=10, pady=(4, 4))
         title_row = hdr['title_row']
-        self.trust_band_lbl = tk.Label(title_row, text='—', bg=CARD_BG, fg=PROOF,
-                                       font=('Segoe UI', 11, 'bold'))
-        self.trust_band_lbl.pack(side='left', padx=(12, 0))
-        self.trust_sub_lbl = tk.Label(title_row, text='', bg=CARD_BG, fg=MUTED,
-                                      font=('Segoe UI', 9), wraplength=360, justify='left')
-        self.trust_sub_lbl.pack(side='left', padx=(8, 0))
-        self.trust_canvas = tk.Canvas(title_row, width=1, height=1, bg=CARD_BG, highlightthickness=0)
-        self.act_status_lbl = ttk.Label(title_row, text='', style='Badge.TLabel')
-        self.act_status_lbl.pack(side='left', padx=(8, 0))
         self.act_refresh_btn = ttk.Button(title_row, text='Refresh', style='Action.TButton',
                                           command=self.refresh_activity)
         self.act_refresh_btn.pack(side='right')
+        # Move custody text out of the title row so the Refresh button stays
+        # reachable at the supported minimum 920x580 geometry.
+        trust_row = tk.Frame(hdr['inner'], bg=CARD_BG)
+        trust_row.pack(anchor='w', fill='x', pady=(4, 0))
+        self.trust_band_lbl = tk.Label(trust_row, text='—', bg=CARD_BG, fg=PROOF,
+                                       font=('Segoe UI', 11, 'bold'))
+        self.trust_band_lbl.pack(side='left')
+        self.trust_sub_lbl = tk.Label(trust_row, text='', bg=CARD_BG, fg=MUTED,
+                                      font=('Segoe UI', 9), wraplength=360, justify='left')
+        self.trust_sub_lbl.pack(side='left', padx=(8, 0))
+        self.trust_canvas = tk.Canvas(trust_row, width=1, height=1, bg=CARD_BG, highlightthickness=0)
+        self.act_status_lbl = ttk.Label(trust_row, text='', style='Badge.TLabel')
+        self.act_status_lbl.pack(side='left', padx=(8, 0))
 
         top = ttk.Frame(self.activity_tab, style='Content.TFrame')
         top.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 6))
