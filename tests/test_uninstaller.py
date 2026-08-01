@@ -76,17 +76,20 @@ def test_build_command_empty_entry():
 # ---------------------------------------------------------------------------
 def test_name_tokens_strips_noise():
     tokens = uninstaller.name_tokens('MegaCorp FooPlayer 3.1 (x64 Edition)')
-    assert 'fooplayer' in tokens
+    assert 'foo' in tokens
+    assert 'mega' in tokens
+    assert 'fooplayer' not in tokens  # compound is kept internally, not exposed
     assert 'x64' not in tokens
     assert '3' not in tokens
 
 
 def test_match_leftover_dirs_uses_longest_token():
-    candidates = ['FooPlayer', 'fooplayer-cache', 'BarTool', 'Mega']
-    matched = uninstaller.match_leftover_dirs('MegaCorp FooPlayer 3.1', candidates)
+    candidates = ['FooPlayer', 'fooplayer-profiles', 'BarTool', 'Mega']
+    matched = uninstaller.match_leftover_dirs('MegaCorp FooPlayer 3.1', candidates, publisher='MegaCorp')
     assert 'FooPlayer' in matched
-    assert 'fooplayer-cache' in matched
+    assert 'fooplayer-profiles' in matched
     assert 'BarTool' not in matched
+    assert 'Mega' not in matched
 
 
 def test_match_leftover_dirs_no_tokens():
@@ -178,9 +181,9 @@ def test_filter_programs_modes():
 # registry leftovers
 # ---------------------------------------------------------------------------
 def test_match_registry_keys_filters_protected_umbrella_keys():
-    candidates = ['FooPlayer', 'Microsoft', 'Google', 'fooplayer-sync']
+    candidates = ['FooPlayer', 'Microsoft', 'Google', 'fooplayer-profiles']
     matched = uninstaller.match_registry_keys('FooPlayer 2.0', candidates)
-    assert matched == ['FooPlayer', 'fooplayer-sync']
+    assert matched == ['FooPlayer', 'fooplayer-profiles']
     # a program literally named e.g. "Google Updater" must not match the
     # umbrella 'Google' vendor key
     assert uninstaller.match_registry_keys('Google Updater', ['Google']) == []
