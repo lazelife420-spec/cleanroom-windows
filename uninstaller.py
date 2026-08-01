@@ -191,28 +191,254 @@ def run_uninstall(entry, quiet=False, timeout=1800):
 # ---------------------------------------------------------------------------
 # Leftover scanning (archive-first)
 # ---------------------------------------------------------------------------
+
+# Legal / business words that are not product identifiers on their own.
 _STOPWORDS = {'the', 'for', 'and', 'inc', 'llc', 'ltd', 'corporation', 'corp',
-              'software', 'technologies', 'version', 'edition', 'x64', 'x86',
-              '64-bit', '32-bit', 'windows'}
+              'software', 'technologies', 'version', 'windows'}
+
+# Product-type words that are too generic to be used as a sole match token.
+# Tests must explain any additions.
+_GENERIC_PRODUCT_WORDS = {
+    'app', 'application', 'software', 'program', 'edition', 'player', 'editor',
+    'launcher', 'tool', 'tools', 'utility', 'utilities', 'client', 'desktop',
+    'package', 'component', 'service', 'pro', 'media',
+}
+
+# Architecture markers (removed from program names and stripped from the end
+# of single-token candidate names).
+_ARCHITECTURE_WORDS = {
+    'x86', 'x64', 'amd64', 'arm64', '64', '32',
+    '32-bit', '64-bit', '32bit', '64bit', '32 bit', '64 bit',
+}
+
+# Packaging / distribution markers (removed from program names and stripped
+# from the end of single-token candidate names).
+_PACKAGING_WORDS = {'setup', 'installer', 'update', 'updater'}
+
+# Version-channel words allowed as separated suffixes and stripped from the
+# end of a single-token candidate name.
+_VERSION_CHANNEL_WORDS = {'esr', 'lts'}
+
+# Known user-data subfolder descriptors allowed as separated suffixes.  These
+# are documented as common product-data container words, not as new product
+# names.
+_TOLERATED_DESCRIPTORS = {'profiles', 'profile'}
+
+# Words that may appear as extra tokens in a candidate folder name without
+# creating a match on their own.
+_ALLOWED_EXTRA_WORDS = (
+    _STOPWORDS | _GENERIC_PRODUCT_WORDS | _ARCHITECTURE_WORDS |
+    _PACKAGING_WORDS | _VERSION_CHANNEL_WORDS | _TOLERATED_DESCRIPTORS
+)
+
+# Suffixes that can be stripped from the end of a single candidate token.
+_CONCATENATED_STRIP_SUFFIXES = (
+    _ARCHITECTURE_WORDS | _PACKAGING_WORDS | _VERSION_CHANNEL_WORDS
+)
+
+_VERSION_RE = re.compile(
+    r'\b(?:v?\d+(?:[._]?\d+)*(?:[._]?(?:alpha|beta|rc|esr|lts|preview|nightly|'
+    r'build|rev)\w*)?|\d+(?:alpha|beta|rc|esr|lts|preview|nightly|build|rev)\w*)\b',
+    re.IGNORECASE,
+)
+
+_ARCHITECTURE_RE = re.compile(
+    r'\b(?:x86|x64|amd64|arm64|32-bit|64-bit|32bit|64bit|32 bit|64 bit)\b',
+    re.IGNORECASE,
+)
+
+_CAMEL_SPLIT_RE = re.compile(r'([a-z])([A-Z])')
+
+# Separators that may safely separate a product token from version / suffix
+# tokens. Any other punctuation (e.g. '+', '&') makes the candidate ineligible.
+_STANDARD_SEPARATORS = set(" -_.'()[]{}")
 
 
-def name_tokens(program_name):
-    """Significant lowercase tokens of a program name (no versions/noise)."""
-    tokens = re.split(r'[^A-Za-z0-9]+', program_name.lower())
+def _is_version_like(token):
+    """Return True when a token is a version fragment, not a product token."""
+    if not token:
+        return True
+    if token.replace('.', '').isdigit():
+        return True
+    if token.startswith('v') and token[1:].replace('.', '').isdigit():
+        return True
+    if re.fullmatch(
+        r'\d+(?:alpha|beta|rc|esr|lts|preview|nightly|build|rev)\w*',
+        token, re.IGNORECASE,
+    ):
+        return True
+    return False
+
+
+def _split_name(text):
+    """Lower-level tokenization of a display name or candidate name.
+
+    Returns significant tokens (length >= 3, not stopwords, not version-like,
+    not pure numbers) after architecture / packaging / version removal and
+    camel-case splitting.
+    """
+    text = _ARCHITECTURE_RE.sub(' ', text)
+    for word in sorted(_PACKAGING_WORDS, key=len, reverse=True):
+        text = re.sub(r'\b' + re.escape(word) + r'\b', ' ', text, flags=re.IGNORECASE)
+    text = _VERSION_RE.sub(' ', text)
+    text = _CAMEL_SPLIT_RE.sub(r'\1 \2', text)
+    tokens = [t for t in re.split(r'[^a-z0-9]+', text.lower()) if t]
     return [t for t in tokens
-            if len(t) >= 3 and t not in _STOPWORDS and not t.replace('.', '').isdigit()]
+            if len(t) >= 3
+            and t not in _STOPWORDS
+            and not _is_version_like(t)
+            and not t.replace('.', '').isdigit()]
 
 
-def match_leftover_dirs(program_name, candidate_names):
-    """Return candidate folder names that look like leftovers of the program.
+def _strip_leading_digits(tokens):
+    """For tokens like '7zip' or '0beta', keep only the meaningful part."""
+    result = []
+    for t in tokens:
+        m = re.match(r'^(\d+)([a-z].*)$', t)
+        if m:
+            rest = m.group(2)
+            if len(rest) >= 3 and not _is_version_like(t):
+                result.append(rest)
+            continue
+        result.append(t)
+    return result
 
-    A folder matches when it contains the longest significant token of the
-    program name (e.g. 'MegaCorp FooPlayer 3.1' -> 'fooplayer')."""
-    tokens = sorted(name_tokens(program_name), key=len, reverse=True)
+
+def _program_forms(program_name, publisher=''):
+    """Return (product_tokens, matchable_forms, all_significant_tokens, vendor_tokens).
+
+    product_tokens: strong tokens that may match a complete candidate token.
+    matchable_forms: product tokens plus contiguous suffix compounds starting
+        from the first product token (e.g. 'FooPlayer' for 'MegaCorp FooPlayer').
+    all_significant_tokens: includes generic words for the compound.
+    vendor_tokens: tokens from the publisher, excluded from product_tokens.
+    """
+    significant = _strip_leading_digits(_split_name(program_name))
+    vendor = set(_strip_leading_digits(_split_name(publisher or '')))
+    product = [t for t in significant
+               if t not in _GENERIC_PRODUCT_WORDS and t not in vendor]
+
+    matchable = set(product)
+    if product:
+        product_set = set(product)
+        for start, t in enumerate(significant):
+            if t not in product_set:
+                continue
+            for end in range(start + 1, len(significant) + 1):
+                matchable.add(''.join(significant[start:end]))
+    return product, matchable, significant, vendor
+
+
+def name_tokens(program_name, publisher=''):
+    """Conservative product tokens for matching leftover folder names.
+
+    Generic product words and the publisher/vendor tokens are not returned.
+    """
+    return _program_forms(program_name, publisher=publisher)[0]
+
+
+def _candidate_stems(word):
+    """Yield possible product-name stems for a single lowercase candidate word."""
+    word = word.lower()
+    if len(word) < 3:
+        return {word}
+    forms = {word}
+    # strip leading digits: 7zip -> zip, 7Plus -> plus
+    m = re.match(r'^(\d+)([a-z].*)$', word)
+    if m and len(m.group(2)) >= 3:
+        forms.add(m.group(2))
+    # strip trailing architecture / packaging / version-channel suffixes
+    for suffix in _CONCATENATED_STRIP_SUFFIXES:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            forms.add(word[:-len(suffix)])
+    return forms
+
+
+def _candidate_words(name):
+    """Return (words, has_nonstandard_separator) for a candidate name.
+
+    Leading / trailing standard separators are stripped. Non-standard
+    punctuation (e.g. '++') makes the candidate ineligible.
+    """
+    tokens = re.findall(r'[a-z0-9]+|[^a-z0-9]+', name.lower())
     if not tokens:
-        return []
-    primary = tokens[0]
-    return [c for c in candidate_names if primary in c.lower()]
+        return [], False
+    while tokens and all(c in _STANDARD_SEPARATORS for c in tokens[0]):
+        tokens.pop(0)
+    while tokens and all(c in _STANDARD_SEPARATORS for c in tokens[-1]):
+        tokens.pop()
+    words = [t for t in tokens if t.isalnum()]
+    seps = [t for t in tokens if not t.isalnum()]
+    nonstandard = any(any(c not in _STANDARD_SEPARATORS for c in s) for s in seps)
+    return words, nonstandard
+
+
+def _is_allowed_extra(word, vendor):
+    """Return True when a candidate word is a tolerable non-product token."""
+    if not word:
+        return True
+    if word.isdigit():
+        return True
+    if _is_version_like(word):
+        return True
+    if word in _ALLOWED_EXTRA_WORDS:
+        return True
+    if word in vendor:
+        return True
+    if len(word) < 3:
+        return True  # one- or two-letter noise is ignored
+    return False
+
+
+def _explain_match(candidate, product, matchable, vendor, significant):
+    """Return a dict describing whether and why a candidate matched."""
+    words, nonstandard = _candidate_words(candidate)
+    if nonstandard or not words:
+        return {'candidate': candidate, 'matched': False, 'token': None, 'mode': 'none'}
+
+    product_set = set(product)
+    for i, word in enumerate(words):
+        for stem in _candidate_stems(word):
+            if stem in matchable:
+                others = [w for j, w in enumerate(words) if j != i]
+                if all(_is_allowed_extra(w, vendor) for w in others):
+                    token = next((t for t in product if t == stem), None)
+                    if token is None:
+                        token = stem if stem in product_set else (significant[0] if significant else stem)
+                    mode = 'exact' if stem in product_set else 'compound'
+                    return {
+                        'candidate': candidate,
+                        'matched': True,
+                        'token': token,
+                        'mode': mode,
+                    }
+    return {'candidate': candidate, 'matched': False, 'token': None, 'mode': 'none'}
+
+
+def leftover_match_explanations(program_name, candidate_names, publisher=''):
+    """Return an explanation for every candidate match.
+
+    Each result is a dict with keys:
+        candidate: the original candidate name
+        matched: bool
+        token: the product token or matchable compound used
+        mode: 'exact', 'compound', or 'none'
+    """
+    product, matchable, significant, vendor = _program_forms(program_name, publisher)
+    return [_explain_match(c, product, matchable, vendor, significant)
+            for c in candidate_names]
+
+
+def match_leftover_dirs(program_name, candidate_names, publisher=''):
+    """Return candidate folder names that are conservative leftovers of program.
+
+    A folder matches only when a product token or the full product compound
+    appears as a complete token in the candidate, and any surrounding tokens
+    are allowed extras (versions, architecture, packaging, generic words,
+    vendor words, tolerated descriptors).
+    """
+    return [e['candidate'] for e in leftover_match_explanations(
+        program_name, candidate_names, publisher=publisher) if e['matched']]
 
 
 def leftover_roots():
@@ -224,8 +450,12 @@ def leftover_roots():
     return roots
 
 
-def find_leftovers(program_name, roots=None):
-    """Scan the top level of common install/data roots for leftover folders."""
+def find_leftovers(program_name, roots=None, publisher=''):
+    """Scan the top level of common install/data roots for leftover folders.
+
+    Only the immediate children of each root are considered. Nested discovery
+    is intentionally out of scope for this safety patch.
+    """
     results = []
     for root in (roots or leftover_roots()):
         try:
@@ -233,7 +463,7 @@ def find_leftovers(program_name, roots=None):
         except Exception:
             continue
         names = [c.name for c in children]
-        for matched in match_leftover_dirs(program_name, names):
+        for matched in match_leftover_dirs(program_name, names, publisher=publisher):
             results.append(str(root / matched))
     return results
 
@@ -259,13 +489,13 @@ PROTECTED_KEY_NAMES = {
 }
 
 
-def match_registry_keys(program_name, key_names):
+def match_registry_keys(program_name, key_names, publisher=''):
     """Leftover-style match over registry key names, minus protected keys."""
-    return [k for k in match_leftover_dirs(program_name, key_names)
+    return [k for k in match_leftover_dirs(program_name, key_names, publisher=publisher)
             if k.lower() not in PROTECTED_KEY_NAMES]
 
 
-def find_registry_leftovers(program_name, roots=None):
+def find_registry_leftovers(program_name, roots=None, publisher=''):
     """Scan top-level Software keys for leftovers of the program.
     Returns full key paths like 'HKEY_CURRENT_USER\\SOFTWARE\\FooPlayer'."""
     try:
@@ -289,7 +519,7 @@ def find_registry_leftovers(program_name, roots=None):
                         break
         except Exception:
             continue
-        for matched in match_registry_keys(program_name, names):
+        for matched in match_registry_keys(program_name, names, publisher=publisher):
             results.append(f'{hive_name}\\{base}\\{matched}')
     return results
 
@@ -389,7 +619,8 @@ def remove_uninstall_entry(entry, archive_dir, log_file,
 def collect_force_remove_targets(entry, program_name=None):
     """Folders and registry keys to offer during force remove."""
     program_name = program_name or entry.get('name') or ''
-    dirs = find_leftovers(program_name)
+    publisher = entry.get('publisher') or ''
+    dirs = find_leftovers(program_name, publisher=publisher)
     seen = {str(Path(d)).lower() for d in dirs}
     loc = (entry.get('install_location') or '').strip()
     if loc:
@@ -397,7 +628,7 @@ def collect_force_remove_targets(entry, program_name=None):
         if p.is_dir() and str(p).lower() not in seen:
             dirs.append(str(p))
             seen.add(str(p).lower())
-    keys = find_registry_leftovers(program_name)
+    keys = find_registry_leftovers(program_name, publisher=publisher)
     return dirs, keys
 
 

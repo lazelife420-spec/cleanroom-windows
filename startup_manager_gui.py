@@ -5792,7 +5792,7 @@ class StartupManagerGUI(ctk.CTk):
                 'keys are EXPORTED to a .reg file in the archive before removal. Both can '
                 'be restored from the Restore tab or Cleanroom Rewind.')
         if force_remove:
-            note += ' The orphaned Programs-list entry is removed afterwards (.reg backup).'
+            note += ' The Programs-list entry will be removed on confirm even if no folders or registry keys are selected. A .reg backup is created before removal.'
         ctk_theme.label(
             dlg.body, note, text_color=dlg.colors['muted'], font_size=10,
             wraplength=620, justify='left',
@@ -5811,7 +5811,7 @@ class StartupManagerGUI(ctk.CTk):
 
         check_vars = []
         for p in paths:
-            var = tk.BooleanVar(value=True)
+            var = tk.BooleanVar(value=False)
             size = uninstaller.dir_size(p)
             label = f'🗂 {p}  ({self._format_size(size)})' if size else f'🗂 {p}'
             cb = ttk.Checkbutton(inner, text=label, variable=var)
@@ -5819,13 +5819,13 @@ class StartupManagerGUI(ctk.CTk):
             cb.pack(anchor='w', padx=8, pady=2)
             check_vars.append((var, 'dir', p))
         for k in reg_keys:
-            var = tk.BooleanVar(value=force_remove)
+            var = tk.BooleanVar(value=False)
             cb = ttk.Checkbutton(inner, text=f'🗝 {k}', variable=var)
             cb.configure(style='TCheckbutton')
             cb.pack(anchor='w', padx=8, pady=2)
             check_vars.append((var, 'reg', k))
         if force_remove:
-            ttk.Label(inner, text='Programs-list entry (always removed on confirm):',
+            ttk.Label(inner, text='Programs-list entry (always removed on confirm, even with no targets selected):',
                       style='CardInfo.TLabel').pack(anchor='w', padx=8, pady=(6, 2))
             ttk.Label(inner, text=f'🗝 {uninstaller.uninstall_key_path(entry)}',
                       style='CardInfo.TLabel').pack(anchor='w', padx=16, pady=(0, 4))
@@ -5877,9 +5877,24 @@ class StartupManagerGUI(ctk.CTk):
 
             self._run_bg(work, done)
 
-        btn_label = 'Archive & force remove' if force_remove else 'Archive selected'
+        def _update_action_label(*_):
+            selected = sum(1 for var, _, _ in check_vars if var.get())
+            if force_remove:
+                if selected == 0:
+                    text = 'Remove program entry'
+                else:
+                    text = 'Archive selected targets and remove entry'
+            else:
+                text = 'Archive selected targets'
+            if action_btn is not None:
+                action_btn.configure(text=text)
+
+        initial_label = ('Remove program entry' if force_remove else 'Archive selected targets')
         dlg.add_button('Cancel', dlg.close)
-        dlg.add_button(btn_label, do_archive, primary=True)
+        action_btn = dlg.add_button(initial_label, do_archive, primary=True)
+        for var, _, _ in check_vars:
+            var.trace_add('write', _update_action_label)
+        _update_action_label()
 
     # ------------------------------------------------------------------
     # Keyboard shortcuts / accessibility
