@@ -218,6 +218,11 @@ def _sha256(path: Path) -> str:
     return h.hexdigest().upper()
 
 
+def _sums_text() -> str:
+    sums_path = ROOT / 'SHA256SUMS.txt'
+    return sums_path.read_text(encoding='utf-8') if sums_path.is_file() else ''
+
+
 def verify_checksums(version: str | None = None) -> bool:
     sums_path = ROOT / 'SHA256SUMS.txt'
     if not sums_path.is_file():
@@ -265,13 +270,36 @@ def verify_checksums(version: str | None = None) -> bool:
     return ok
 
 
-def verify_tag_alignment(tag: str, *, verify_artifacts: bool = False) -> bool:
+def verify_no_invented_checksums(version: str) -> bool:
+    """Release-prep check: SHA256SUMS.txt must not claim final v{version} values."""
+    text = _sums_text()
+    if not text:
+        _fail('SHA256SUMS.txt missing')
+        return False
+    ok = True
+    if f'v{version}' in text.splitlines()[0]:
+        _fail(f'SHA256SUMS.txt header must not claim v{version} before final build')
+        ok = False
+    installer = f'Cleanroom-Setup-{version}.exe'
+    if installer in text:
+        _fail(f'SHA256SUMS.txt must not list final {installer} before final build')
+        ok = False
+    if f'Cleanroom/Cleanroom.exe' in text and f'v{version}' in text:
+        _fail(f'SHA256SUMS.txt must not claim final v{version} artifacts before final build')
+        ok = False
+    if ok:
+        _ok(f'SHA256SUMS.txt contains no claimed v{version} checksums')
+    return ok
+
+
+def verify_tag_alignment(tag: str, *, verify_artifacts: bool = False, release_prep: bool = False) -> bool:
     """Fail if tag, brand version, docs, README URLs, or artifacts drift."""
     import brand
 
     version = tag.lstrip('vV')
     ok = True
     url_needle = f'releases/download/v{version}/'
+    tag_needle = f'releases/tag/v{version}'
     installer_name = f'Cleanroom-Setup-{version}.exe'
 
     if brand.APP_VERSION != version:
@@ -290,23 +318,40 @@ def verify_tag_alignment(tag: str, *, verify_artifacts: bool = False) -> bool:
         if installer_name not in notes_text:
             _fail(f'{notes.name} must reference {installer_name}')
             ok = False
+        if release_prep and 'PENDING_FINAL_BUILD' not in notes_text:
+            _fail(f'{notes.name} must contain PENDING_FINAL_BUILD placeholder')
+            ok = False
 
     readme = ROOT / 'README.md'
     if readme.is_file():
         readme_text = readme.read_text(encoding='utf-8')
-        if url_needle not in readme_text:
-            _fail(f'README.md must link screenshots to {url_needle}')
-            ok = False
         if installer_name not in readme_text:
-            _fail(f'README.md must reference {installer_name} for provenance docs')
+            _fail(f'README.md must reference {installer_name} for stale-name checks')
             ok = False
+        if release_prep:
+            # README must not claim the unreleased version is already published.
+            if url_needle in readme_text:
+                _fail(f'README.md must not link to unreleased {url_needle}')
+                ok = False
+            if tag_needle in readme_text:
+                _fail(f'README.md must not link to unreleased {tag_needle}')
+                ok = False
+        else:
+            # README links to any GitHub release/download URL are accepted in
+            # final mode; the public docs scan already rejects raw image URLs.
+            pass
 
     sums = ROOT / 'SHA256SUMS.txt'
     if sums.is_file():
         lines = sums.read_text(encoding='utf-8').splitlines()
-        if lines and f'v{version}' not in lines[0]:
-            _fail(f'SHA256SUMS.txt header must reference v{version}')
-            ok = False
+        if not release_prep:
+            if lines and f'v{version}' not in lines[0]:
+                _fail(f'SHA256SUMS.txt header must reference v{version}')
+                ok = False
+        else:
+            if lines and f'v{version}' in lines[0]:
+                _fail(f'SHA256SUMS.txt header must not reference v{version} before final build')
+                ok = False
 
     if verify_artifacts:
         installer = ROOT / 'dist' / installer_name
@@ -330,6 +375,8 @@ def main() -> int:
     parser.add_argument('--version', default='', help='Release version (e.g. 1.0.1)')
     parser.add_argument('--verify-artifacts', action='store_true',
                         help='Require dist/ installer matching tag version')
+    parser.add_argument('--release-prep', action='store_true',
+                        help='Release-prep mode: skip SHA256SUMS and artifact checks that require the final build')
     args = parser.parse_args()
 
     results = [
@@ -340,8 +387,11 @@ def main() -> int:
         scan_forbidden_ui_labels(),
     ]
     if args.tag:
-        results.append(verify_tag_alignment(args.tag, verify_artifacts=args.verify_artifacts))
-    if args.verify_checksums:
+        results.append(verify_tag_alignment(args.tag, verify_artifacts=args.verify_artifacts, release_prep=args.release_prep))
+        if args.release_prep:
+            version = args.version or args.tag.lstrip('vV')
+            results.append(verify_no_invented_checksums(version))
+    if args.verify_checksums and not args.release_prep:
         version = args.version or (args.tag.lstrip('vV') if args.tag else None)
         results.append(verify_checksums(version))
 

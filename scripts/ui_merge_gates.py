@@ -363,110 +363,173 @@ def run_scaling_gates(tk_scaling: float = 1.0) -> int:
     return 0
 
 
+def _receipt_paths(receipts_dir: Path) -> set[Path]:
+    """Return all current receipt files (.cleanroom-receipt and legacy .txt)."""
+    if not receipts_dir.is_dir():
+        return set()
+    paths: set[Path] = set()
+    for pattern in ('*.cleanroom-receipt', '*.txt'):
+        paths.update(receipts_dir.glob(pattern))
+    return paths
+
+
+def _find_new_receipts(receipts_dir: Path, pre_mtimes: dict[Path, float]) -> list[Path]:
+    """Return receipts created or overwritten during this run, newest first."""
+    new = [
+        p for p in _receipt_paths(receipts_dir)
+        if p not in pre_mtimes or p.stat().st_mtime > pre_mtimes[p]
+    ]
+    new.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return new
+
+
 def run_packaged_smoke(exe: Path, seconds: float = 8.0) -> int:
     if not exe.is_file():
         _fail(f'Packaged EXE not found: {exe}')
         return 1
 
     profile = Path(tempfile.mkdtemp(prefix='cleanroom-gate-'))
-    local = profile / 'LocalAppData'
-    local.mkdir()
-    cleanroom = local / 'Cleanroom'
-    env = os.environ.copy()
-    env['LOCALAPPDATA'] = str(local)
-
-    _ok(f'Fresh profile LOCALAPPDATA={local}')
-    proc = subprocess.Popen(
-        [str(exe)],
-        cwd=str(exe.parent),
-        env=env,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    time.sleep(seconds)
-    code = proc.poll()
-    if code is not None:
-        _fail(f'Packaged EXE exited early with code {code}')
-        return 1
-    proc.terminate()
     try:
-        proc.wait(timeout=5)
+        local = profile / 'LocalAppData'
+        local.mkdir()
+        cleanroom = local / 'Cleanroom'
+        env = os.environ.copy()
+        env['LOCALAPPDATA'] = str(local)
+
+        _ok(f'Fresh profile LOCALAPPDATA={local}')
+        proc = subprocess.Popen(
+            [str(exe)],
+            cwd=str(exe.parent),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        time.sleep(seconds)
+        code = proc.poll()
+        if code is not None:
+            _fail(f'Packaged EXE exited early with code {code}')
+            return 1
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+        if cleanroom.exists():
+            _ok(f'Cleanroom data dir created: {cleanroom}')
+        else:
+            _ok('No data dir yet (OK if first launch made no writes)')
+
+        internal = exe.parent / '_internal' / 'customtkinter'
+        if internal.is_dir():
+            _ok('customtkinter assets present in _internal')
+        else:
+            _fail('customtkinter _internal folder missing')
+            return 1
+
+        print('\nPackaged smoke PASSED (fresh LOCALAPPDATA, CTk assets present)')
+        print('NOTE: Full clean-machine installer test still required manually.')
+        return 0
+    except Exception as exc:
+        _fail(f'Packaged smoke exception on profile {profile}: {exc}')
+        return 1
+    finally:
+        _ok(f'Removing packaged smoke profile: {profile}')
+        try:
+            shutil.rmtree(str(profile), ignore_errors=True)
+        except Exception:
+            pass
+
+
+def run_headless_proof(exe: Path, profile_local: Path | None = None, timeout: float = 120.0) -> int:
+    """Run --headless-clean from installed EXE and prove a fresh receipt is written.
+
+    Supports current ``*.cleanroom-receipt`` files and legacy ``*.txt`` receipts.
+    Rejects pre-existing receipts as proof of the current invocation.
+    """
+    if profile_local is None:
+        profile_base = Path(tempfile.mkdtemp(prefix='cleanroom-gate-'))
+        profile_local = profile_base / 'LocalAppData'
+        profile_local.mkdir(parents=True, exist_ok=True)
+        own_profile = profile_base
+    else:
+        own_profile = None
+
+    try:
+        sandbox = profile_local / 'sandbox_run'
+        scan = sandbox / 'scan'
+        archive = sandbox / 'archive'
+        log_path = sandbox / 'cleanup_log.json'
+        scan.mkdir(parents=True, exist_ok=True)
+        old = scan / 'gate_test.zip'
+        old.write_text('sandbox payload', encoding='utf-8')
+        old_ts = time.time() - 45 * 86400
+        os.utime(old, (old_ts, old_ts))
+
+        cfg = sandbox / 'config.yaml'
+        cfg.write_text(
+            f'paths:\n  - {scan}\n'
+            'age_days:\n  temp: 7\n  installers: 30\n'
+            'size_threshold_mb: 200\n'
+            "extensions_archive: ['.zip']\n"
+            'exclude_patterns: []\nwhitelist: []\n'
+            f'archive_dir: {archive}\n'
+            f'log_file: {log_path}\n'
+            'confirm_threshold_bytes: 99999999999999\n',
+            encoding='utf-8',
+        )
+
+        env = os.environ.copy()
+        env['LOCALAPPDATA'] = str(profile_local)
+        env['PATH'] = os.environ.get('SystemRoot', r'C:\Windows') + r'\System32'
+
+        receipts_dir = profile_local / 'Cleanroom' / 'receipts'
+        pre_mtimes = {p: p.stat().st_mtime for p in _receipt_paths(receipts_dir)}
+
+        proc = subprocess.run(
+            [str(exe), '--headless-clean', '--config', str(cfg)],
+            cwd=str(exe.parent),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        if proc.returncode != 0:
+            _fail(f'headless-clean exit {proc.returncode}: {proc.stderr[-500:] if proc.stderr else proc.stdout[-500:]}')
+            return 1
+        _ok('Installed EXE --headless-clean completed')
+
+        if not log_path.is_file():
+            _fail('cleanup_log.json not created after headless clean')
+            return 1
+        _ok('Archive log written (Archive & Clean path)')
+
+        if not receipts_dir.is_dir():
+            _fail(f'Receipts directory not created: {receipts_dir}')
+            return 1
+
+        new_receipts = _find_new_receipts(receipts_dir, pre_mtimes)
+
+        if not new_receipts:
+            current = sorted(_receipt_paths(receipts_dir))
+            _fail(f'No receipt created by this invocation in {receipts_dir}; current={current}, pre={sorted(pre_mtimes)}')
+            return 1
+
+        _ok(f'Cleanroom Receipt generated by this run: {new_receipts[0].name}')
+        return 0
     except subprocess.TimeoutExpired:
-        proc.kill()
-
-    if cleanroom.exists():
-        _ok(f'Cleanroom data dir created: {cleanroom}')
-    else:
-        _ok('No data dir yet (OK if first launch made no writes)')
-
-    internal = exe.parent / '_internal' / 'customtkinter'
-    if internal.is_dir():
-        _ok('customtkinter assets present in _internal')
-    else:
-        _fail('customtkinter _internal folder missing')
+        _fail(f'Installed EXE headless clean timed out after {timeout}s')
         return 1
-
-    print('\nPackaged smoke PASSED (fresh LOCALAPPDATA, CTk assets present)')
-    print('NOTE: Full clean-machine installer test still required manually.')
-    return 0
-
-
-def run_headless_proof(exe: Path, profile_local: Path) -> int:
-    """Run --headless-clean from installed EXE (no Python on PATH)."""
-    sandbox = profile_local / 'sandbox_run'
-    scan = sandbox / 'scan'
-    archive = sandbox / 'archive'
-    log_path = sandbox / 'cleanup_log.json'
-    scan.mkdir(parents=True, exist_ok=True)
-    old = scan / 'gate_test.zip'
-    old.write_text('sandbox payload', encoding='utf-8')
-    import time as _time
-    old_ts = _time.time() - 45 * 86400
-    os.utime(old, (old_ts, old_ts))
-
-    cfg = sandbox / 'config.yaml'
-    cfg.write_text(
-        f'paths:\n  - {scan}\n'
-        'age_days:\n  temp: 7\n  installers: 30\n'
-        'size_threshold_mb: 200\n'
-        "extensions_archive: ['.zip']\n"
-        'exclude_patterns: []\nwhitelist: []\n'
-        f'archive_dir: {archive}\n'
-        f'log_file: {log_path}\n'
-        'confirm_threshold_bytes: 99999999999999\n',
-        encoding='utf-8',
-    )
-
-    env = os.environ.copy()
-    env['LOCALAPPDATA'] = str(profile_local)
-    env['PATH'] = os.environ.get('SystemRoot', r'C:\Windows') + r'\System32'
-
-    proc = subprocess.run(
-        [str(exe), '--headless-clean', '--config', str(cfg)],
-        cwd=str(exe.parent),
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=120,
-    )
-    if proc.returncode != 0:
-        _fail(f'headless-clean exit {proc.returncode}: {proc.stderr[-500:] if proc.stderr else proc.stdout[-500:]}')
+    except Exception as exc:
+        _fail(f'Headless proof exception: {exc}')
         return 1
-    _ok('Installed EXE --headless-clean completed')
-
-    if not log_path.is_file():
-        _fail('cleanup_log.json not created after headless clean')
-        return 1
-    _ok('Archive log written (Archive & Clean path)')
-
-    receipts = profile_local / 'Cleanroom' / 'receipts'
-    if receipts.is_dir() and any(receipts.glob('*.txt')):
-        _ok('Cleanroom Receipt generated')
-    else:
-        _fail('No receipt in Cleanroom/receipts after headless clean')
-        return 1
-
-    return 0
+    finally:
+        if own_profile is not None:
+            _ok(f'Removing installed smoke profile: {own_profile}')
+            try:
+                shutil.rmtree(str(own_profile), ignore_errors=True)
+            except Exception:
+                pass
 
 
 def main() -> int:
@@ -475,8 +538,6 @@ def main() -> int:
                         help='Also run packaged EXE smoke test')
     parser.add_argument('--installed-exe', metavar='EXE', default='',
                         help='Run headless proof loop on installed EXE')
-    parser.add_argument('--profile-local', metavar='PATH', default='',
-                        help='LOCALAPPDATA for installed headless proof')
     parser.add_argument('--tk-scaling', type=float, default=1.0,
                         help='Simulate display scaling via tk scaling (1.5 = 150%%)')
     parser.add_argument('--headless-only', action='store_true',
@@ -491,9 +552,7 @@ def main() -> int:
         if args.include_150 and args.tk_scaling == 1.0:
             rc = max(rc, run_scaling_gates(1.5))
     if args.installed_exe:
-        local = Path(args.profile_local) if args.profile_local else Path(tempfile.mkdtemp()) / 'LocalAppData'
-        local.mkdir(parents=True, exist_ok=True)
-        rc = max(rc, run_headless_proof(Path(args.installed_exe), local))
+        rc = max(rc, run_headless_proof(Path(args.installed_exe)))
     elif not args.headless_only:
         if args.packaged:
             rc = max(rc, run_packaged_smoke(Path(args.packaged)))
