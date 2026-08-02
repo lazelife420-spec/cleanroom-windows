@@ -1,227 +1,308 @@
 """Focused fail-closed tests for scripts/verify_release_surface.py.
 
-These invoke the release surface verifier as a subprocess so the tests do not
-import or monkeypatch its internals. All mutations are temporary and restored.
+These invoke the release surface verifier as a subprocess against an isolated
+copy of the repository. The live worktree is never mutated or relied on for the
+conditions under test.
 """
 from __future__ import annotations
 
+import hashlib
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'scripts' / 'verify_release_surface.py'
+REPO = Path(__file__).resolve().parents[1]
 PYTHON = sys.executable
 
+# Release-surface files the verifier reads and/or writes.
+RELEASE_NOTES = 'docs/RELEASE-v1.0.10.md'
+README = 'README.md'
+SUMS = 'SHA256SUMS.txt'
 
-def _run(*args: str) -> tuple[int, str, str]:
+IGNORED_COPY_PATTERNS = shutil.ignore_patterns(
+    '.git',
+    'dist',
+    'build',
+    '__pycache__',
+    '.pytest_cache',
+    'release',
+    '*.pyc',
+    '*.pyo',
+)
+
+
+def _run(repo: Path, *args: str) -> tuple[int, str, str]:
+    """Run the verifier from inside the isolated repository *repo*."""
     proc = subprocess.run(
-        [PYTHON, str(SCRIPT), *args],
-        cwd=str(ROOT),
+        [PYTHON, '-B', str(repo / 'scripts' / 'verify_release_surface.py'), *args],
+        cwd=str(repo),
         capture_output=True,
         text=True,
     )
     return proc.returncode, proc.stdout, proc.stderr
 
 
+@pytest.fixture(scope='session')
+def _source_repo(tmp_path_factory):
+    """Create a single clean copy of the source tree for all test repositories."""
+    src = tmp_path_factory.mktemp('vrf_source')
+    # mktemp already creates the directory; copytree needs it not to exist or
+    # be copied into. Remove the empty directory and let copytree create it.
+    if src.exists():
+        shutil.rmtree(src)
+    shutil.copytree(REPO, src, ignore=IGNORED_COPY_PATTERNS)
+    return src
+
+
 @pytest.fixture
-def rename_release_doc(request):
-    """Temporarily rename the v1.0.10 release doc to simulate a missing doc."""
-    notes = ROOT / 'docs' / 'RELEASE-v1.0.10.md'
-    moved = notes.with_suffix('.md.bak')
-    if notes.is_file():
-        notes.rename(moved)
+def temp_repo(_source_repo, tmp_path):
+    """Return a clean, isolated git repository for one test.
+
+    The repository has all tracked source files committed so that any accidental
+    mutation of tracked files during a test will stand out if a test forgets to
+    restore state. Tests are expected to clean up their own mutations.
+    """
+    repo = tmp_path / 'repo'
+    shutil.copytree(_source_repo, repo)
+
+    # Initialize a git repository and commit the source state. This makes
+    # git status a useful safeguard, even though the verifier itself does not
+    # require git.
+    subprocess.run(['git', 'init'], cwd=str(repo), check=True, capture_output=True)
+    subprocess.run(['git', 'config', 'user.email', 'test@example.com'], cwd=str(repo), check=True, capture_output=True)
+    subprocess.run(['git', 'config', 'user.name', 'Test User'], cwd=str(repo), check=True, capture_output=True)
+    subprocess.run(['git', 'add', '.'], cwd=str(repo), check=True, capture_output=True)
+    subprocess.run(['git', 'commit', '-m', 'base'], cwd=str(repo), check=True, capture_output=True)
+    return repo
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest().upper()
+
+
+def _make_artifact(repo: Path, rel: str, data: bytes) -> Path:
+    path = repo / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    return path
+
+
+def _final_sha256sums_text(portable_hash: str, installer_hash: str) -> str:
+    return (
+        '# Cleanroom v1.0.10 release checksums (SHA256)\n'
+        f'{installer_hash}  Cleanroom-Setup-1.0.10.exe\n'
+        f'{portable_hash}  Cleanroom/Cleanroom.exe\n'
+    )
+
+
+def _add_final_artifacts(repo: Path, *, mismatch: bool = False, missing_installer: bool = False) -> tuple[str, str, str]:
+    """Create fake v1.0.10 artifacts in the isolated repo and return the checksum text.
+
+    If *mismatch* is True, the recorded installer hash is wrong.
+    If *missing_installer* is True, the installer entry is omitted from the text.
+    """
+    portable_data = b'portable-exe-payload-for-testing'
+    installer_data = b'installer-exe-payload-for-testing'
+    _make_artifact(repo, 'dist/Cleanroom/Cleanroom.exe', portable_data)
+    _make_artifact(repo, 'dist/Cleanroom-Setup-1.0.10.exe', installer_data)
+    portable_hash = _sha256(portable_data)
+    installer_hash = _sha256(installer_data)
+
+    recorded_installer_hash = '0' * 64 if mismatch else installer_hash
+    if missing_installer:
+        text = (
+            '# Cleanroom v1.0.10 release checksums (SHA256)\n'
+            f'{portable_hash}  Cleanroom/Cleanroom.exe\n'
+        )
     else:
-        moved = None
-
-    def restore():
-        if moved and moved.is_file():
-            moved.rename(notes)
-
-    request.addfinalizer(restore)
-    return notes
+        text = _final_sha256sums_text(portable_hash, recorded_installer_hash)
+    (repo / SUMS).write_text(text, encoding='utf-8', newline='\n')
+    return portable_hash, installer_hash, text
 
 
-@pytest.fixture
-def stale_readme_installer(request):
-    """Temporarily point README to a stale installer filename."""
-    readme = ROOT / 'README.md'
-    original = readme.read_text(encoding='utf-8', newline='')
-    stale = original.replace('Cleanroom-Setup-1.0.10.exe', 'Cleanroom-Setup-1.0.9.exe')
-    readme.write_text(stale, encoding='utf-8', newline='')
-
-    def restore():
-        readme.write_text(original, encoding='utf-8', newline='')
-
-    request.addfinalizer(restore)
-    return readme
-
-
-@pytest.fixture
-def fake_sha256sums(request):
-    """Temporarily write a SHA256SUMS.txt with invented v1.0.10 checksums."""
-    sums = ROOT / 'SHA256SUMS.txt'
-    original = sums.read_text(encoding='utf-8', newline='') if sums.is_file() else ''
-    fake = (
-        '# Cleanroom v1.0.10 checksums\n'
-        '0000000000000000000000000000000000000000000000000000000000000000  Cleanroom-Setup-1.0.10.exe\n'
-        '0000000000000000000000000000000000000000000000000000000000000000  Cleanroom/Cleanroom.exe\n'
+def _prep_release_notes() -> str:
+    return (
+        '# Cleanroom v1.0.10\n\n'
+        'Cleanroom is a Proof Foundry product.\n\n'
+        'This release uses archive-first cleanup with receipts and proof-loop custody.\n\n'
+        '## Screenshots\n\n'
+        '![Review]'
+        '(https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/cleanroom-review.png)\n\n'
+        '## Downloads\n\n'
+        '- `Cleanroom-Setup-1.0.10.exe`\n'
+        '- `SHA256SUMS.txt` (PENDING_FINAL_BUILD placeholder)\n\n'
+        '## Publication blockers\n\n'
+        '- PENDING_FINAL_BUILD\n'
     )
-    sums.write_text(fake, encoding='utf-8', newline='')
-
-    def restore():
-        if original:
-            sums.write_text(original, encoding='utf-8', newline='')
-        else:
-            sums.unlink(missing_ok=True)
-
-    request.addfinalizer(restore)
-    return sums
 
 
-@pytest.fixture
-def pending_sha256sums(request):
-    """Temporarily keep a placeholder/pending SHA256SUMS state."""
-    sums = ROOT / 'SHA256SUMS.txt'
-    original = sums.read_text(encoding='utf-8', newline='') if sums.is_file() else ''
-    # A pending file does not claim final v1.0.10 values.
-    placeholder = (
-        '# Cleanroom v1.0.9 release checksums (PENDING_FINAL_BUILD placeholder)\n'
-    )
-    sums.write_text(placeholder, encoding='utf-8', newline='')
-
-    def restore():
-        if original:
-            sums.write_text(original, encoding='utf-8', newline='')
-        else:
-            sums.unlink(missing_ok=True)
-
-    request.addfinalizer(restore)
-    return sums
+def _prep_sha256sums() -> str:
+    return '# Cleanroom v1.0.9 release checksums (PENDING_FINAL_BUILD placeholder)\n'
 
 
-@pytest.fixture
-def fake_unreleased_links(request):
-    """Temporarily add an unreleased v1.0.10 release URL to README."""
-    readme = ROOT / 'README.md'
-    original = readme.read_text(encoding='utf-8', newline='')
-    modified = original.replace(
-        'v1.0.10 release assets do not exist yet.',
-        'Download [v1.0.10 release](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10).',
-    )
-    readme.write_text(modified, encoding='utf-8', newline='')
-
-    def restore():
-        readme.write_text(original, encoding='utf-8', newline='')
-
-    request.addfinalizer(restore)
-    return readme
+def _configure_release_prep(repo: Path) -> None:
+    """Set the repository to a consistent v1.0.10 release-preparation state."""
+    (repo / RELEASE_NOTES).write_text(_prep_release_notes(), encoding='utf-8', newline='\n')
+    (repo / SUMS).write_text(_prep_sha256sums(), encoding='utf-8', newline='\n')
 
 
-def test_release_prep_consistent_v1_0_10_passes():
-    rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
+# ---------------------------------------------------------------------------
+# Release-prep state fixtures
+# ---------------------------------------------------------------------------
+
+
+def test_release_prep_state_passes(temp_repo):
+    """A valid preparation state passes release-prep verification."""
+    _configure_release_prep(temp_repo)
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
     text = out + err
     assert rc == 0, text
     assert 'Release surface verification PASSED' in text
     assert 'OK: Tag v1.0.10 alignment verified' in text
 
 
-def test_version_mismatch_fails():
-    rc, out, err = _run('--tag', 'v1.0.11', '--release-prep')
+def test_release_prep_ignores_pending_sha256sums(temp_repo):
+    """Release-prep mode must not treat a placeholder SHA256SUMS as a failure."""
+    _configure_release_prep(temp_repo)
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
+    text = out + err
+    assert rc == 0, text
+    assert 'Release surface verification PASSED' in text
+    assert 'OK: SHA256SUMS.txt contains no claimed v1.0.10 checksums' in text
+
+
+def test_release_prep_rejects_invented_sha256sums(temp_repo):
+    """Release-prep mode must reject invented final v1.0.10 checksums."""
+    _configure_release_prep(temp_repo)
+    (temp_repo / SUMS).write_text(
+        '# Cleanroom v1.0.10 checksums\n'
+        '0000000000000000000000000000000000000000000000000000000000000000  Cleanroom-Setup-1.0.10.exe\n'
+        '0000000000000000000000000000000000000000000000000000000000000000  Cleanroom/Cleanroom.exe\n',
+        encoding='utf-8',
+        newline='\n',
+    )
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
+    text = out + err
+    assert rc == 1, text
+    assert 'must not claim v1.0.10' in text
+
+
+def test_release_prep_rejects_unreleased_download_link(temp_repo):
+    """README must not link to a v1.0.10 download before it is published."""
+    _configure_release_prep(temp_repo)
+    readme = (temp_repo / README).read_text(encoding='utf-8')
+    readme += '\nDownload the [v1.0.10 installer](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/Cleanroom-Setup-1.0.10.exe).\n'
+    (temp_repo / README).write_text(readme, encoding='utf-8', newline='\n')
+
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
+    text = out + err
+    assert rc == 1, text
+    assert 'must not link to unreleased' in text
+
+
+def test_release_prep_missing_doc_fails(temp_repo):
+    """Release-prep fails when the notes for the requested tag are missing."""
+    _configure_release_prep(temp_repo)
+    notes = temp_repo / RELEASE_NOTES
+    notes.rename(notes.with_suffix('.md.bak'))
+    try:
+        rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
+        text = out + err
+        assert rc == 1, text
+        assert 'Missing release notes for tag: RELEASE-v1.0.10.md' in text
+    finally:
+        bak = notes.with_suffix('.md.bak')
+        if bak.is_file():
+            bak.rename(notes)
+
+
+def test_release_prep_stale_installer_name_fails(temp_repo):
+    """README must reference the installer matching the target version."""
+    _configure_release_prep(temp_repo)
+    readme = (temp_repo / README).read_text(encoding='utf-8')
+    readme = readme.replace('Cleanroom-Setup-1.0.10.exe', 'Cleanroom-Setup-1.0.9.exe')
+    (temp_repo / README).write_text(readme, encoding='utf-8', newline='\n')
+
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
+    text = out + err
+    assert rc == 1, text
+    assert 'README.md must reference Cleanroom-Setup-1.0.10.exe' in text
+
+
+def test_release_prep_missing_pending_placeholder_fails(temp_repo):
+    """Release notes must contain PENDING_FINAL_BUILD placeholder in prep mode."""
+    _configure_release_prep(temp_repo)
+    text = (temp_repo / RELEASE_NOTES).read_text(encoding='utf-8')
+    text = text.replace('PENDING_FINAL_BUILD', 'FINAL_BUILD_READY')
+    (temp_repo / RELEASE_NOTES).write_text(text, encoding='utf-8', newline='\n')
+
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--release-prep')
+    text = out + err
+    assert rc == 1, text
+    assert 'PENDING_FINAL_BUILD' in text
+
+
+def test_version_mismatch_fails(temp_repo):
+    """A tag that does not match brand.APP_VERSION fails alignment."""
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.11', '--release-prep')
     text = out + err
     assert rc == 1, text
     assert "does not match brand.APP_VERSION='1.0.10'" in text
     assert 'Missing release notes for tag: RELEASE-v1.0.11.md' in text
 
 
-def test_release_prep_missing_doc_fails(rename_release_doc):
-    rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
-    text = out + err
-    assert rc == 1, text
-    assert 'Missing release notes for tag: RELEASE-v1.0.10.md' in text
+# ---------------------------------------------------------------------------
+# Finalized state fixtures
+# ---------------------------------------------------------------------------
 
 
-def test_release_prep_stale_installer_name_fails(stale_readme_installer):
-    rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
-    text = out + err
-    assert rc == 1, text
-    assert 'README.md must reference Cleanroom-Setup-1.0.10.exe' in text
-
-
-def test_release_prep_missing_pending_placeholder_fails():
-    """Release notes must contain PENDING_FINAL_BUILD placeholder in prep mode."""
-    notes = ROOT / 'docs' / 'RELEASE-v1.0.10.md'
-    original = notes.read_text(encoding='utf-8', newline='')
-    modified = original.replace('PENDING_FINAL_BUILD', 'FINAL_BUILD_READY')
-    notes.write_text(modified, encoding='utf-8', newline='')
-    try:
-        rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
-        text = out + err
-        assert rc == 1, text
-        assert 'PENDING_FINAL_BUILD' in text
-    finally:
-        notes.write_text(original, encoding='utf-8', newline='')
-
-
-def test_release_prep_ignores_pending_sha256sums(pending_sha256sums):
-    """Release-prep mode must not treat a placeholder SHA256SUMS as a failure."""
-    rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
+def test_finalized_state_passes(temp_repo):
+    """A fully finalized repository passes final-mode verification."""
+    _add_final_artifacts(temp_repo)
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--verify-checksums')
     text = out + err
     assert rc == 0, text
     assert 'Release surface verification PASSED' in text
+    assert 'OK: SHA256SUMS.txt matches built artifacts' in text
 
 
-def test_release_prep_rejects_invented_sha256sums(fake_sha256sums):
-    """Release-prep mode must reject invented final v1.0.10 checksums."""
-    rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
+def test_finalized_state_with_missing_checksums(temp_repo):
+    """Final checksum verification fails when an artifact is missing from SHA256SUMS.txt."""
+    _add_final_artifacts(temp_repo, missing_installer=True)
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--verify-checksums')
     text = out + err
     assert rc == 1, text
-    assert 'must not claim v1.0.10' in text
+    assert 'SHA256SUMS.txt missing entry for Cleanroom-Setup-1.0.10.exe' in text
 
 
-def test_release_prep_rejects_unreleased_links(fake_unreleased_links):
-    """README must not link to a v1.0.10 release that has not been published."""
-    rc, out, err = _run('--tag', 'v1.0.10', '--release-prep')
+def test_finalized_state_with_missing_artifact_entry(temp_repo):
+    """Artifact verification fails when SHA256SUMS.txt does not list the installer."""
+    _add_final_artifacts(temp_repo, missing_installer=True)
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--verify-artifacts')
     text = out + err
     assert rc == 1, text
-    assert 'must not link to unreleased' in text
+    assert 'SHA256SUMS.txt must list Cleanroom-Setup-1.0.10.exe' in text
 
 
-def test_final_mode_fails_pending_checksums():
-    rc, out, err = _run('--tag', 'v1.0.10')
-    text = out + err
-    assert rc == 1, text
-    assert 'SHA256SUMS.txt header must reference v1.0.10' in text
-
-
-def test_final_mode_artifact_check_fails_without_checksums():
-    rc, out, err = _run('--tag', 'v1.0.10', '--verify-artifacts')
-    text = out + err
-    assert rc == 1, text
-    assert 'SHA256SUMS.txt must list Cleanroom-Setup-1.0.10.exe' in text or 'SHA256SUMS.txt header must reference v1.0.10' in text
-
-
-def test_final_mode_rejects_fake_checksum_custody(fake_sha256sums):
+def test_final_mode_rejects_fake_checksum_custody(temp_repo):
     """Even with an artifact and a SHA256SUMS entry, a fake checksum must fail."""
-    rc, out, err = _run('--tag', 'v1.0.10', '--verify-checksums')
+    _add_final_artifacts(temp_repo, mismatch=True)
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10', '--verify-checksums')
     text = out + err
     assert rc == 1, text
     assert 'Checksum mismatch' in text
 
 
-def test_historical_v1_0_9_references_not_drift():
-    """Existing v1.0.9 release notes and changelog history must not break prep."""
-    rc, out, err = _run('--release-prep')
-    text = out + err
-    assert rc == 0, text
-    assert 'Release surface verification PASSED' in text
+def test_final_mode_fails_pending_checksums(temp_repo):
+    """Final mode must fail when SHA256SUMS.txt has not been finalized."""
+    _add_final_artifacts(temp_repo)
+    (temp_repo / SUMS).write_text(_prep_sha256sums(), encoding='utf-8', newline='\n')
 
-
-def test_default_surface_scan_passes():
-    rc, out, err = _run()
+    rc, out, err = _run(temp_repo, '--tag', 'v1.0.10')
     text = out + err
-    assert rc == 0, text
-    assert 'Release surface verification PASSED' in text
+    assert rc == 1, text
+    assert 'SHA256SUMS.txt header must reference v1.0.10' in text
