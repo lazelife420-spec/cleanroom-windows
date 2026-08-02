@@ -33,7 +33,14 @@ if (-not (Test-Path $trackedSpec)) {
 }
 $expectedSpecHash = (Get-FileHash $trackedSpec -Algorithm SHA256).Hash
 
-$opts = @('--name', $DistName, '--noconfirm', '--clean', '--specpath', $specPath)
+$versionFile = Join-Path $scriptDir 'build\version.txt'
+& $PythonExe (Join-Path $scriptDir 'scripts\generate_version_file.py') $versionFile
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "VERSION_FILE_GENERATION_FAILED: scripts\generate_version_file.py failed."
+    exit 1
+}
+
+$opts = @('--name', $DistName, '--noconfirm', '--clean', '--specpath', $specPath, '--version-file', $versionFile)
 if ($OneFile) { $opts += '--onefile' }
 if (-not $Console) { $opts += '--noconsole' }
 
@@ -101,5 +108,9 @@ try {
     if (Test-Path $specPath) {
         Remove-Item -Recurse -Force $specPath -ErrorAction SilentlyContinue
         Write-Host "Removed generated spec directory: $specPath"
+    }
+    if (Test-Path $versionFile) {
+        Remove-Item -Force $versionFile -ErrorAction SilentlyContinue
+        Write-Host "Removed generated version file: $versionFile"
     }
 }

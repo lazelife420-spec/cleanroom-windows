@@ -4,6 +4,7 @@
 
 #define AppName "Cleanroom"
 #define AppVersion "1.0.10"
+#define AppVersionFull AppVersion + ".0"
 #define AppPublisher "The Proof Foundry"
 #define AppExeName "Cleanroom.exe"
 
@@ -28,7 +29,8 @@ UninstallDisplayIcon={app}\{#AppExeName}
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=Cleanroom - archive-first cleanup with receipts
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion={#AppVersion}
+VersionInfoProductVersion={#AppVersionFull}
+VersionInfoVersion={#AppVersionFull}
 
 [InstallDelete]
 Type: files; Name: "{app}\_internal\proof-foundry-mark.ico"
