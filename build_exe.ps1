@@ -7,7 +7,7 @@ param(
 )
 
 # Ensure PyInstaller is installed
-$check = & $PythonExe -m pip show pyinstaller 2>$null
+& $PythonExe -m pip show pyinstaller 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "PyInstaller not found. Installing..."
     & $PythonExe -m pip install pyinstaller
@@ -20,7 +20,20 @@ if ($LASTEXITCODE -ne 0) {
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $absScript = Join-Path $scriptDir $Script
 
-$opts = @('--name', $DistName, '--noconfirm', '--clean')
+# Guard the tracked Cleanroom.spec by generating any PyInstaller spec into
+# an untracked build directory. We record the tracked spec hash before the build
+# and fail if it changed after or if the spec was deleted.
+$specPath = Join-Path $scriptDir 'build\pyi-specs'
+if (-not (Test-Path $specPath)) { New-Item -ItemType Directory -Path $specPath -Force | Out-Null }
+
+$trackedSpec = Join-Path $scriptDir 'Cleanroom.spec'
+if (-not (Test-Path $trackedSpec)) {
+    Write-Error "TRACKED SPEC MISSING: Cleanroom.spec must exist before the build."
+    exit 1
+}
+$expectedSpecHash = (Get-FileHash $trackedSpec -Algorithm SHA256).Hash
+
+$opts = @('--name', $DistName, '--noconfirm', '--clean', '--specpath', $specPath)
 if ($OneFile) { $opts += '--onefile' }
 if (-not $Console) { $opts += '--noconsole' }
 
@@ -58,15 +71,35 @@ $opts += @('--copy-metadata', 'customtkinter')
 $opts += $absScript
 
 Write-Host "Running PyInstaller with: PyInstaller $($opts -join ' ')"
-& $PythonExe -m PyInstaller @opts
 
-if ($LASTEXITCODE -eq 0) {
+try {
+    & $PythonExe -m PyInstaller @opts
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Build failed with exit code $LASTEXITCODE"
+        exit $LASTEXITCODE
+    }
+
+    if (-not (Test-Path $trackedSpec)) {
+        Write-Error "TRACKED SPEC MISSING: Cleanroom.spec was deleted during the build."
+        exit 1
+    }
+
+    $actualSpecHash = (Get-FileHash $trackedSpec -Algorithm SHA256).Hash
+    if ($actualSpecHash -ne $expectedSpecHash) {
+        Write-Error "TRACKED SPEC CHANGED: Cleanroom.spec was modified during the build. Expected hash $expectedSpecHash, found $actualSpecHash. A generated spec must never overwrite the tracked spec."
+        exit 1
+    }
+    Write-Host "Tracked Cleanroom.spec unchanged."
+
     if ($OneFile) {
         Write-Host "Build complete: dist\$DistName.exe"
     } else {
         Write-Host "Build complete: dist\$DistName\$DistName.exe"
     }
-} else {
-    Write-Error "Build failed with exit code $LASTEXITCODE"
-    exit $LASTEXITCODE
+} finally {
+    if (Test-Path $specPath) {
+        Remove-Item -Recurse -Force $specPath -ErrorAction SilentlyContinue
+        Write-Host "Removed generated spec directory: $specPath"
+    }
 }

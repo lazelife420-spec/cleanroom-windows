@@ -18,15 +18,29 @@ Cleanroom carries Proof Foundry branding across the desktop shell, proof receipt
 
 Repository: [`cleanroom-windows`](https://github.com/lazelife420-spec/cleanroom-windows)
 
-**Latest GitHub release:** [Cleanroom v1.0.6](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.6) — `Cleanroom-Setup-1.0.7.exe` + `SHA256SUMS.txt` (CI-built, attestable)
+**Latest published GitHub release:** [Cleanroom v1.0.6](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.6) — `Cleanroom-Setup-1.0.7.exe` + `SHA256SUMS.txt` (CI-built, attestable)
 
-**Latest repo milestone:** [`v1.0.7-rc1`](docs/RELEASE-v1.0.7-rc1.md) — Ruff-clean, telemetry shim fixed, docs aligned with the current desktop product path
+**Next prepared version:** v1.0.10 — pending final build, GitHub publication, and attestation. v1.0.10 release assets do not exist yet.
+
+**Latest repo milestone:** [`v1.0.10`](docs/RELEASE-v1.0.10.md) — release preparation
 
 ![Cleanroom Review](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.7/cleanroom-review.png)
 
 ![Cleanroom Activity Ledger](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.7/cleanroom-activity-ledger.png)
 
 ![Cleanroom Proof Pack Demo](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.7/cleanroom-proof-pack-demo.png)
+
+---
+
+## What's new in v1.0.10
+
+| Area | What you get |
+|------|----------------|
+| **Safety** | Scanner rescue and contradiction prevention; custody correctness; conservative boundary-aware leftover matching; optional directory and registry targets unchecked by default; explicit Force Remove Programs-list-entry semantics. |
+| **UI** | Home and suite-shell consolidation; Settings and page readability; Uninstaller master/detail redesign; Force Remove stays behind Advanced; Activity Refresh narrow-layout fix. |
+| **Testing and gates** | Zero-failure `ui_merge_gates.py` recovery at four supported geometries; deterministic page activation and geometry settlement; isolated temporary test profiles; expanded regression coverage. |
+
+Full release notes: [`docs/RELEASE-v1.0.10.md`](docs/RELEASE-v1.0.10.md)
 
 ---
 
@@ -127,7 +141,7 @@ python -m ruff check .
 python startup_manager_gui.py
 ```
 
-Or install the latest GitHub release: [v1.0.6](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.6).
+Or install the latest published GitHub release: [v1.0.6](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.6).
 
 ### Tests
 
@@ -141,18 +155,18 @@ python -m pytest -p no:xonsh tests/
 powershell -ExecutionPolicy Bypass -File build_exe.ps1
 powershell -ExecutionPolicy Bypass -File build_installer.ps1
 # -> dist\Cleanroom\Cleanroom.exe
-# -> dist\Cleanroom-Setup-1.0.7.exe
+# -> dist\Cleanroom-Setup-1.0.10.exe
 ```
 
 ### Verify provenance
 
-Release artifacts are built by GitHub Actions and include artifact attestations. After downloading `Cleanroom-Setup-1.0.7.exe` from [Releases](https://github.com/lazelife420-spec/cleanroom-windows/releases):
+Release artifacts are built by GitHub Actions and include artifact attestations. After a release is published, download its installer from [Releases](https://github.com/lazelife420-spec/cleanroom-windows/releases):
 
 ```powershell
-gh attestation verify .\Cleanroom-Setup-1.0.7.exe --repo lazelife420-spec/cleanroom-windows
+gh attestation verify .\Cleanroom-Setup-<version>.exe --repo lazelife420-spec/cleanroom-windows
 ```
 
-Compare the SHA256 hash against `SHA256SUMS.txt` attached to the same release.
+Compare the SHA256 hash against `SHA256SUMS.txt` attached to the same release. v1.0.10 artifacts and attestations are not yet available.
 
 ### Headless (scheduled)
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-08-01 — v1.0.10 UI gate recovery, safety, and build hardening
+
+- **Scanner rescue and contradiction prevention** — Broken reparse points and missing symlink targets no longer halt scans; candidate sets stay consistent across consecutive runs.
+- **Custody correctness** — Archive-first semantics enforced in `receipt_core/custody.py`; custody trust score and archive/restore/delete states remain consistent.
+- **Conservative boundary-aware leftover matching** — Uninstaller leftover discovery uses strict matching; optional directory and registry targets start unchecked by default.
+- **Explicit Force Remove semantics** — Force Remove stays behind Advanced and exposes clear Programs-list-entry and leftover intent; no broad substring matching.
+- **Home and suite-shell consolidation** — Home shares the proof dashboard foundation with Cleaner, Archive, and Proof Ledger for consistent geometry and scaling behavior.
+- **Settings and page readability** — Page headers and body rows keep controls visible across supported geometries and 150% tk scaling.
+- **Uninstaller master/detail redesign** — Clearer master list and detail panel; optional targets start unchecked.
+- **Activity Refresh narrow-layout fix** — Trust band and Refresh button coexist at the 920×580 minimum geometry.
+- **Testing and gates** — Zero-failure `ui_merge_gates.py` recovery at 1080×700, 1050×680, 920×580, and 1920×1080; isolated temporary test profiles; expanded regression coverage.
+- **No behavior changes** — archive-first cleanup, receipts, custody trust score, restore, tray, and `.cleanroom-receipt` file association remain unchanged.
+
 ## 2026-07-29 — v1.0.9 All Tools catalog and receipt viewer hardening
 
 - **All Tools page** — New catalog tab with 14 real Cleanroom actions across File Management, System, Proof, and Maintenance & Support sections.
