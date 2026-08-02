@@ -8,7 +8,7 @@ Cleanroom is a Proof Foundry product.
 
 Release preparation base: `4469cfca5f7448e5910ac63b8cc9dcb84b57a405`.
 
-Release-prep commit: `PENDING_COMMIT`.
+Release-prep commit: `657a9bdfc319dba97af0f6083ba68598731cef53`.
 
 ## Screenshots
 
@@ -51,10 +51,33 @@ Expected outputs:
 - `dist\Cleanroom\Cleanroom.exe`
 - `dist\Cleanroom-Setup-1.0.10.exe`
 
+## Artifact identity
+
+Final v1.0.10 artifacts were produced from the merged source commit:
+
+`657a9bdfc319dba97af0f6083ba68598731cef53`
+
+| File | Bytes | SHA-256 |
+|------|-------|---------|
+| `Cleanroom-Setup-1.0.10.exe` | 27,334,124 | `bfeed9a31164b76dc0d18e90b6b083b0f7ea9afc3a59a789c401304373bd65e1` |
+| `Cleanroom/Cleanroom.exe` | 7,251,643 | `4b00ee7db81a0e4cc66a332e22b8d316ee91f3bbfcf3d40947b8a9820f62651c` |
+
+Windows RT_VERSION metadata: `FileVersion 1.0.10.0` and `ProductVersion 1.0.10.0`.
+
+Validation summary:
+
+- packaged smoke passed
+- installed smoke passed
+- installed executable equals the portable executable
+- a fresh `.cleanroom-receipt` was generated
+- no Cleanroom process, temporary profile, child process, or socket remained
+- signing status: unsigned
+- publication remains pending
+
 ## Downloads
 
 - `Cleanroom-Setup-1.0.10.exe`
-- `SHA256SUMS.txt` (PENDING_FINAL_BUILD)
+- `SHA256SUMS.txt` (final custody hashes)
 
 ## Verification
 
@@ -74,10 +97,10 @@ Release artifacts are built by GitHub Actions and include artifact attestations:
 gh attestation verify .\Cleanroom-Setup-1.0.10.exe --repo lazelife420-spec/cleanroom-windows
 ```
 
-## Publication blockers
+## Publication status
 
-- GitHub Actions account restriction remains unresolved; publication is not authorized in this PR.
-- Final artifacts and checksums will be produced and verified in a separate final-artifact PR after this release preparation merges.
+- Final artifacts and checksums have been produced and verified in this final-artifact custody lane.
+- GitHub Actions release publication and attestation remain pending final review and authorization.
 
 ## Deferred item
 

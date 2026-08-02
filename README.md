@@ -20,7 +20,7 @@ Repository: [`cleanroom-windows`](https://github.com/lazelife420-spec/cleanroom-
 
 **Latest published GitHub release:** [Cleanroom v1.0.6](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.6) — `Cleanroom-Setup-1.0.7.exe` + `SHA256SUMS.txt` (CI-built, attestable)
 
-**Next prepared version:** v1.0.10 — pending final build, GitHub publication, and attestation. v1.0.10 release assets do not exist yet.
+**Next prepared version:** v1.0.10 — final artifacts and checksums produced and custody-verified; GitHub publication and attestation pending final authorization.  Download `Cleanroom-Setup-1.0.10.exe` and verify against `SHA256SUMS.txt`.
 
 **Latest repo milestone:** [`v1.0.10`](docs/RELEASE-v1.0.10.md) — release preparation
 
