@@ -664,6 +664,42 @@ def entry_requires_admin(entry):
     return 'LOCAL_MACHINE' in hive
 
 
+def find_program_for_path(path, programs=None):
+    """Best-effort match a file/folder path to the installed program that
+    owns it, by comparing against each entry's install_location. Used by
+    the "Find in Cleanroom Uninstaller" shell context menu action.
+
+    Returns the matching entry dict, or None if nothing lines up.
+    """
+    if programs is None:
+        programs = list_installed_programs()
+    try:
+        p = Path(path).resolve()
+    except OSError:
+        return None
+    folder = p if p.is_dir() else p.parent
+
+    best = None
+    best_depth = -1
+    for entry in programs:
+        loc = (entry.get('install_location') or '').strip()
+        if not loc:
+            continue
+        try:
+            loc_path = Path(loc).resolve()
+        except OSError:
+            continue
+        if loc_path != folder:
+            try:
+                folder.relative_to(loc_path)
+            except ValueError:
+                continue
+        depth = len(loc_path.parts)
+        if depth > best_depth:
+            best, best_depth = entry, depth
+    return best
+
+
 def _append_log(log_file, new_entries):
     _, warning = cleanup_log_io.append_entries(log_file, new_entries)
     if warning:

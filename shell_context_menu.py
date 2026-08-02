@@ -23,9 +23,11 @@ TARGETS = {
 ACTION_TEMPLATES = {
     'archive': ('Archive with Cleanroom', '--shell-archive "%1"'),
     'delete_archive': ('Delete from Cleanroom Archive', '--shell-delete-archive "%1"'),
+    'force_delete': ('Force Delete with Cleanroom', '--shell-force-delete "%1"'),
     'open_archive_tab': ('Open Cleanroom Archive tab', '--open-tab archive'),
     'open_restore_tab': ('Open Cleanroom Restore tab', '--open-tab restore'),
     'open_receipt': ('Open Cleanroom Receipt', '--open-receipt "%1"'),
+    'open_uninstaller': ('Find in Cleanroom Uninstaller', '--open-uninstaller "%1"'),
 }
 
 PRESETS = (
@@ -55,6 +57,34 @@ PRESETS = (
         'label': 'Archive folder with Cleanroom',
         'target': 'folders',
         'action': 'archive',
+        'enabled_default': False,
+    },
+    {
+        'id': 'force_delete_file',
+        'label': 'Force Delete with Cleanroom',
+        'target': 'all_files',
+        'action': 'force_delete',
+        'enabled_default': False,
+    },
+    {
+        'id': 'force_delete_folder',
+        'label': 'Force Delete with Cleanroom',
+        'target': 'folders',
+        'action': 'force_delete',
+        'enabled_default': False,
+    },
+    {
+        'id': 'find_in_uninstaller_file',
+        'label': 'Find in Cleanroom Uninstaller',
+        'target': 'all_files',
+        'action': 'open_uninstaller',
+        'enabled_default': False,
+    },
+    {
+        'id': 'find_in_uninstaller_folder',
+        'label': 'Find in Cleanroom Uninstaller',
+        'target': 'folders',
+        'action': 'open_uninstaller',
         'enabled_default': False,
     },
 )

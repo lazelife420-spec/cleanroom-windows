@@ -18,6 +18,24 @@ def test_resolve_args_uses_one_for_files():
     assert '%1' in args
 
 
+def test_force_delete_and_open_uninstaller_action_templates_resolve():
+    force_args = scm.resolve_args('force_delete', 'all_files')
+    assert '--shell-force-delete' in force_args
+    assert '%1' in force_args
+
+    uninst_args = scm.resolve_args('open_uninstaller', 'folder_background')
+    assert '--open-uninstaller' in uninst_args
+    assert '%V' in uninst_args
+
+
+def test_force_delete_and_find_in_uninstaller_presets_disabled_by_default():
+    cfg = scm.default_config()
+    assert cfg['presets']['force_delete_file'] is False
+    assert cfg['presets']['force_delete_folder'] is False
+    assert cfg['presets']['find_in_uninstaller_file'] is False
+    assert cfg['presets']['find_in_uninstaller_folder'] is False
+
+
 def test_iter_enabled_menu_items_respects_presets():
     cfg = scm.default_config()
     cfg['presets']['archive_file'] = True
