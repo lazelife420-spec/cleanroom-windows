@@ -8,13 +8,9 @@ Cleanroom is a Proof Foundry product.
 
 Release preparation base: `4469cfca5f7448e5910ac63b8cc9dcb84b57a405`.
 
-Release-prep commit: `657a9bdfc319dba97af0f6083ba68598731cef53`.
+Release tag: [`v1.0.10`](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10) at `9ec700fcc2be5e5ede2877eb605902e78b33beb5`.
 
-## Screenshots
-
-![Cleanroom Review](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/cleanroom-review.png)
-
-![Cleanroom Activity Ledger](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/cleanroom-activity-ledger.png)
+Final artifact build commit: `657a9bdfc319dba97af0f6083ba68598731cef53`.
 
 ## Highlights
 
@@ -37,7 +33,7 @@ Release-prep commit: `657a9bdfc319dba97af0f6083ba68598731cef53`.
 - Zero-failure `ui_merge_gates.py` across 1080×700, 1050×680, 920×580, and 1920×1080.
 - Deterministic page activation and geometry settlement.
 - Isolated temporary test profiles.
-- Expanded regression coverage: 589 tests, 0 failures.
+- Full Windows test suite: 633 passed under the canonical Tcl/Tk environment; zero-failure `ui_merge_gates.py` at 1080×700, 1050×680, 920×580, and 1920×1080.
 
 ## Build procedure
 
@@ -72,7 +68,6 @@ Validation summary:
 - a fresh `.cleanroom-receipt` was generated
 - no Cleanroom process, temporary profile, child process, or socket remained
 - signing status: unsigned
-- publication remains pending
 
 ## Downloads
 
@@ -87,20 +82,13 @@ Check the installer hash before running:
 Get-FileHash .\Cleanroom-Setup-1.0.10.exe -Algorithm SHA256
 ```
 
-Compare against `SHA256SUMS.txt` from the final artifact PR.
-
-## Verify provenance
-
-Release artifacts are built by GitHub Actions and include artifact attestations:
-
-```powershell
-gh attestation verify .\Cleanroom-Setup-1.0.10.exe --repo lazelife420-spec/cleanroom-windows
-```
+Compare against `SHA256SUMS.txt` from this release.
 
 ## Publication status
 
-- Final artifacts and checksums have been produced and verified in this final-artifact custody lane.
-- GitHub Actions release publication and attestation remain pending final review and authorization.
+- GitHub release [`v1.0.10`](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10) is published.
+- Final artifacts and checksums were produced and custody-verified before upload.
+- Download: `Cleanroom-Setup-1.0.10.exe` + `SHA256SUMS.txt`.
 
 ## Deferred item
 
@@ -111,4 +99,3 @@ gh attestation verify .\Cleanroom-Setup-1.0.10.exe --repo lazelife420-spec/clean
 - Not a one-click cleaner
 - Not automatic cleanup
 - Not a tool-laundry page — only real, working actions are listed
-- Not a public release until the final artifact PR and tag are authorized
