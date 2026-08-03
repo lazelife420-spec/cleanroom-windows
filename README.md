@@ -18,11 +18,14 @@ Cleanroom carries Proof Foundry branding across the desktop shell, proof receipt
 
 Repository: [`cleanroom-windows`](https://github.com/lazelife420-spec/cleanroom-windows)
 
-**Latest published GitHub release:** [Cleanroom v1.0.6](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.6) — `Cleanroom-Setup-1.0.7.exe` + `SHA256SUMS.txt` (CI-built, attestable)
+**Latest published GitHub release:** [Cleanroom v1.0.10](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10) — `Cleanroom-Setup-1.0.10.exe` + `SHA256SUMS.txt`
 
-**Next prepared version:** v1.0.10 — final artifacts and checksums produced and custody-verified; GitHub publication and attestation pending final authorization.  Download `Cleanroom-Setup-1.0.10.exe` and verify against `SHA256SUMS.txt`.
+- Installer SHA-256: `BFEED9A31164B76DC0D18E90B6B083B0F7EA9AFC3A59A789C401304373BD65E1`
+- Installer size: 27,334,124 bytes
+- Windows version metadata: `FileVersion 1.0.10.0`, `ProductVersion 1.0.10.0`
+- This release is unsigned; integrity is provided by the published SHA-256 checksums.
 
-**Latest repo milestone:** [`v1.0.10`](docs/RELEASE-v1.0.10.md) — release preparation
+**Latest repo milestone:** [`v1.0.10`](docs/RELEASE-v1.0.10.md) — published
 
 ![Cleanroom Review](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.7/cleanroom-review.png)
 
@@ -38,7 +41,7 @@ Repository: [`cleanroom-windows`](https://github.com/lazelife420-spec/cleanroom-
 |------|----------------|
 | **Safety** | Scanner rescue and contradiction prevention; custody correctness; conservative boundary-aware leftover matching; optional directory and registry targets unchecked by default; explicit Force Remove Programs-list-entry semantics. |
 | **UI** | Home and suite-shell consolidation; Settings and page readability; Uninstaller master/detail redesign; Force Remove stays behind Advanced; Activity Refresh narrow-layout fix. |
-| **Testing and gates** | Zero-failure `ui_merge_gates.py` recovery at four supported geometries; deterministic page activation and geometry settlement; isolated temporary test profiles; expanded regression coverage. |
+| **Testing and gates** | Zero-failure `ui_merge_gates.py` at four supported geometries; deterministic page activation and geometry settlement; isolated temporary test profiles; full Windows test suite 633 passed under canonical Tcl/Tk. |
 
 Full release notes: [`docs/RELEASE-v1.0.10.md`](docs/RELEASE-v1.0.10.md)
 
