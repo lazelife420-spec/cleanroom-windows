@@ -143,7 +143,6 @@ def home_app(tmp_path, monkeypatch):
     app = gui_module.StartupManagerGUI(config_path=cfg_path, restore_log_path=log_path)
     app._finish_launch_sequence()
     app.update_idletasks()
-    app._update_home_card_layout()
     app.update_idletasks()
 
     try:
@@ -175,188 +174,39 @@ def _set_geometry(app, w, h):
     y = max(0, (sh - h) // 2)
     app.geometry(f'{w}x{h}+{x}+{y}')
     app.update_idletasks()
-    app._update_home_card_layout()
     app.update_idletasks()
 
 
 @_home_gates
-def test_home_has_six_cards(home_app):
-    assert len(home_app._home_tool_cards) == 6
+def test_home_dashboard_has_stat_cards(home_app):
+    source = (Path(__file__).parent.parent / 'startup_manager_gui.py').read_text(encoding='utf-8')
+    assert "'Needs review'" in source
+    assert "'In custody'" in source
+    assert "'Safe to remove'" in source
+    assert "'Latest proof'" in source
 
 
 @_home_gates
-def test_home_desktop_layout_three_columns(home_app):
-    _set_geometry(home_app, 1150, 720)
-    grid = home_app._home_tool_grid
-    cols = grid.grid_size()[0]
-    assert cols == 3, f'expected 3 columns, got {cols}'
-    for i, card in enumerate(home_app._home_tool_cards):
-        info = card['frame'].grid_info()
-        assert int(info.get('row', -1)) == i // 3
-        assert int(info.get('column', -1)) == i % 3
+def test_home_dashboard_has_no_six_card_launcher(home_app):
+    assert not hasattr(home_app, '_home_tool_cards')
+    assert not hasattr(home_app, '_home_tool_grid')
 
 
 @_home_gates
-def test_home_grid_columns_have_nonzero_weight(home_app):
-    _set_geometry(home_app, 1150, 720)
-    grid = home_app._home_tool_grid
-    for c in range(3):
-        assert grid.grid_columnconfigure(c)['weight'] == 1
-
-
-@_home_gates
-def test_home_grid_rows_have_nonzero_weight(home_app):
-    _set_geometry(home_app, 1150, 720)
-    grid = home_app._home_tool_grid
-    for r in range(2):
-        assert grid.grid_rowconfigure(r)['weight'] == 1
-
-
-@_home_gates
-def test_home_no_fixed_empty_spacer_row(home_app):
-    _set_geometry(home_app, 1150, 720)
-    assert home_app.optimizer_tab.grid_rowconfigure(1)['weight'] == 1
-    # No hidden spacer should be weighting the second tab row.
-    assert home_app.optimizer_tab.grid_rowconfigure(2)['weight'] == 0
-
-
-@_home_gates
-def test_home_cards_keep_original_commands(home_app):
-    for card in home_app._home_tool_cards:
-        assert callable(card['command'])
-        assert card['btn'].cget('text') == card['action_text']
-
-
-@_home_gates
-def test_home_card_cta_reachable(home_app):
-    _set_geometry(home_app, 1150, 720)
-    for card in home_app._home_tool_cards:
-        btn = card['btn']
-        assert btn.winfo_ismapped()
-        assert btn.winfo_width() >= 28
-        assert btn.winfo_height() >= 18
-        assert btn.winfo_x() >= 0
-        assert btn.winfo_y() >= 0
-
-
-@_home_gates
-def test_home_narrow_fallback_does_not_hide_cards(home_app):
-    _set_geometry(home_app, 920, 580)
-    for card in home_app._home_tool_cards:
-        assert card['frame'].winfo_ismapped()
-        assert card['btn'].winfo_ismapped()
-
-
-@_home_gates
-def test_home_layout_refresh_does_not_duplicate_cards(home_app):
-    _set_geometry(home_app, 1150, 720)
-    before = [c['frame'] for c in home_app._home_tool_cards]
-    home_app._update_home_card_layout()
+def test_home_dashboard_primary_actions_reachable(home_app):
     home_app.update_idletasks()
-    after = [c['frame'] for c in home_app._home_tool_cards]
-    assert before == after
-    assert len(home_app._home_tool_cards) == 6
+    assert hasattr(home_app, 'dashboard_primary_btn')
+    assert home_app.dashboard_primary_btn.winfo_ismapped()
+    assert hasattr(home_app, 'dashboard_latest_receipt_btn')
+    assert home_app.dashboard_latest_receipt_btn.winfo_ismapped()
 
 
 @_home_gates
-def test_home_navigation_commands_unchanged(home_app):
-    _set_geometry(home_app, 1150, 720)
-    expected = [3, 6, 5, 2, 4, 1]
-    for card, target in zip(home_app._home_tool_cards, expected):
-        card['command']()
-        home_app.update_idletasks()
-        assert home_app.tab_control.index('current') == target
-
-
-@_home_gates
-def test_home_two_column_fallback(home_app):
-    # Logical 820 x 580 becomes ~1025 physical at 125% CTk scaling.
-    _set_geometry(home_app, 820, 580)
-    cols = home_app._home_tool_grid.grid_size()[0]
-    assert cols == 2, f'expected 2 columns, got {cols}'
-
-
-@_home_gates
-def test_home_one_column_fallback(home_app):
-    # Logical 600 x 580 should become well below 980 physical even after CTk
-    # scaling / WM clamping, forcing the 1x6 fallback.
-    _set_geometry(home_app, 600, 580)
-    cols = home_app._home_tool_grid.grid_size()[0]
-    assert cols == 1, f'expected 1 column at narrow width, got {cols}'
-    for i, card in enumerate(home_app._home_tool_cards):
-        info = card['frame'].grid_info()
-        assert int(info.get('row', -1)) == i
-        assert int(info.get('column', -1)) == 0
-
-
-@_home_gates
-def test_home_cta_reachable_one_column(home_app):
-    _set_geometry(home_app, 600, 580)
-    for card in home_app._home_tool_cards:
-        btn = card['btn']
-        assert btn.winfo_ismapped()
-        assert btn.winfo_width() >= 28
-        assert btn.winfo_height() >= 18
-
-
-@_home_gates
-def test_home_resize_transition_preserves_cards_and_commands(home_app):
-    original = [card['command'] for card in home_app._home_tool_cards]
-    # Cycle through the breakpoints and back to desktop.
-    for w, h in [(1150, 720), (1050, 680), (820, 580), (740, 580), (1150, 720)]:
-        _set_geometry(home_app, w, h)
-    assert len(home_app._home_tool_cards) == 6
-    for original_cmd, card in zip(original, home_app._home_tool_cards):
-        assert card['command'] is original_cmd
-        assert card['frame'].winfo_ismapped()
-    # No stale grid rows/columns beyond the current layout.
-    grid = home_app._home_tool_grid
-    cols = grid.grid_size()[0]
-    rows = grid.grid_size()[1]
-    for c in range(cols, 3):
-        assert grid.grid_columnconfigure(c)['weight'] == 0
-        assert grid.grid_columnconfigure(c)['minsize'] == 0
-    for r in range(rows, 6):
-        assert grid.grid_rowconfigure(r)['weight'] == 0
-        assert grid.grid_rowconfigure(r)['minsize'] == 0
-
-
-@_home_gates
-def test_home_navigate_away_and_back_no_duplicates(home_app):
-    _set_geometry(home_app, 1150, 720)
-    before = list(home_app._home_tool_cards)
-    home_app._navigate_to_tab(3)
-    home_app.update_idletasks()
-    home_app._navigate_to_tab(0)
-    home_app.update_idletasks()
-    after = list(home_app._home_tool_cards)
-    assert before == after
-    assert len(home_app._home_tool_cards) == 6
-    children = home_app._home_tool_grid.winfo_children()
-    assert len(children) == 6, f'expected 6 card frames, got {len(children)}'
-
-
-@_home_gates
-def test_home_original_callback_identity_preserved(home_app):
-    original_ids = [id(c['command']) for c in home_app._home_tool_cards]
-    for _ in range(5):
-        home_app._update_home_card_layout()
-        home_app.update_idletasks()
-    for i, card in enumerate(home_app._home_tool_cards):
-        assert id(card['command']) == original_ids[i]
-
-
-@_home_gates
-def test_home_layout_does_not_start_scan_or_destructive_operation(home_app):
-    _set_geometry(home_app, 1150, 720)
-    assert home_app._cleaner_loading is False
-    assert home_app._scan_session_done is False
-    # Pressing each card CTA should only change tab, not start scans.
-    for card in home_app._home_tool_cards:
-        card['command']()
-        home_app.update_idletasks()
-    assert home_app._cleaner_loading is False
-    assert home_app._scan_session_done is False
+def test_home_dashboard_recommendations_initialized(home_app):
+    assert hasattr(home_app, '_dashboard_recommendations')
+    assert hasattr(home_app, '_rec_card_frames')
+    assert isinstance(home_app._dashboard_recommendations, list)
+    assert isinstance(home_app._rec_card_frames, list)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -696,3 +546,75 @@ def test_sidebar_explorer_button_reachable(home_app):
         home_app._expand_sidebar_tools()
         home_app.update_idletasks()
     _wait_for(home_app._sidebar_explorer_btn, home_app, min_w=80, min_h=20)
+
+@_home_gates
+def test_home_dashboard_columns_have_nonzero_weight(home_app):
+    _set_geometry(home_app, 1150, 720)
+    home_app.update_idletasks()
+    # The main dashboard wrapper is the second child (hero is first)
+    dashboard_frame = home_app.optimizer_tab.winfo_children()[1]
+    # Check that left and right columns have weight
+    assert dashboard_frame.grid_columnconfigure(0)['weight'] > 0
+    assert dashboard_frame.grid_columnconfigure(1)['weight'] > 0
+
+
+@_home_gates
+def test_home_dashboard_cards_keep_original_commands(home_app):
+    # Tkinter cget('command') returns a string name, but we can verify it's not empty
+    assert str(home_app.dashboard_primary_btn.cget('command'))
+    assert str(home_app.dashboard_latest_receipt_btn.cget('command'))
+
+
+@_home_gates
+def test_home_dashboard_narrow_fallback_does_not_hide_cards(home_app):
+    _set_geometry(home_app, 920, 580)
+    assert home_app.home_stat_review.winfo_ismapped()
+    assert home_app.home_stat_custody.winfo_ismapped()
+    assert home_app.home_stat_safe.winfo_ismapped()
+    assert home_app.home_stat_proof.winfo_ismapped()
+    assert home_app.dashboard_primary_btn.winfo_ismapped()
+
+
+@_home_gates
+def test_home_dashboard_cta_reachable_one_column(home_app):
+    _set_geometry(home_app, 600, 580)
+    assert home_app.dashboard_primary_btn.winfo_ismapped()
+    assert home_app.dashboard_primary_btn.winfo_width() >= 28
+    assert home_app.dashboard_primary_btn.winfo_height() >= 18
+    assert home_app.dashboard_latest_receipt_btn.winfo_ismapped()
+
+
+@_home_gates
+def test_home_dashboard_resize_transition_preserves_cards(home_app):
+    for w, h in [(1150, 720), (1050, 680), (820, 580), (740, 580), (1150, 720)]:
+        _set_geometry(home_app, w, h)
+    assert home_app.dashboard_primary_btn.winfo_ismapped()
+    assert home_app.home_stat_review.winfo_ismapped()
+    assert home_app.home_stat_safe.winfo_ismapped()
+
+
+@_home_gates
+def test_home_dashboard_navigate_away_and_back_no_duplicates(home_app):
+    _set_geometry(home_app, 1150, 720)
+    home_app._navigate_to_tab(3)
+    home_app.update_idletasks()
+    home_app._navigate_to_tab(0)
+    home_app.update_idletasks()
+    # Verify we still have exactly one dashboard_primary_btn logically in the tree
+    # Since we didn't recreate the dashboard, the object ID is the same, but let's
+    # just ensure it's still mapped and we didn't duplicate the hero
+    hero_count = sum(1 for w in home_app.optimizer_tab.winfo_children() if w.winfo_class() == 'TFrame')
+    assert hero_count == 1, f"Expected 1 dashboard frame, got {hero_count}"
+
+
+@_home_gates
+def test_home_dashboard_does_not_start_scan_or_destructive_operation(home_app):
+    _set_geometry(home_app, 1150, 720)
+    assert home_app._cleaner_loading is False
+    assert home_app._scan_session_done is False
+    # Pressing Open Clean Files should only change tab, not start scans immediately.
+    home_app.dashboard_primary_btn.invoke()
+    home_app.update_idletasks()
+    assert home_app._cleaner_loading is False
+    assert home_app._scan_session_done is False
+    assert home_app.tab_control.index('current') == 3

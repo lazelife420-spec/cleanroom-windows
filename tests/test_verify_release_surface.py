@@ -204,6 +204,7 @@ def test_final_mode_artifact_check_fails_without_checksums():
     assert 'SHA256SUMS.txt must list Cleanroom-Setup-1.0.10.exe' in text or 'SHA256SUMS.txt header must reference v1.0.10' in text
 
 
+@pytest.mark.build
 def test_final_mode_rejects_fake_checksum_custody(fake_sha256sums):
     """Even with an artifact and a SHA256SUMS entry, a fake checksum must fail."""
     rc, out, err = _run('--tag', 'v1.0.10', '--verify-checksums')

@@ -286,8 +286,8 @@ def test_hero_title_clean_files():
 
 def test_empty_state_mentions_add_files_and_folder():
     source = (ROOT / 'startup_manager_gui.py').read_text(encoding='utf-8')
-    assert 'Add files manually' in source
-    assert 'pick a folder' in source
+    assert 'Scan locations configured' in source
+    assert 'add a specific folder' in source
 
 
 # ---------------------------------------------------------------------------

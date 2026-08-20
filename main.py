@@ -533,11 +533,15 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
 
 
 def human_size(n):
+    if n == 0:
+        return "0 B"
     for unit in ['B','KB','MB','GB','TB']:
         if n < 1024:
-            return f"{n:.2f}{unit}"
+            if unit == 'B':
+                return f"{int(n)} B"
+            return f"{n:.1f} {unit}"
         n /= 1024
-    return f"{n:.2f}PB"
+    return f"{n:.1f} PB"
 
 def apply_actions(candidates, cfg, archive_dir, permanent_delete=False):
     log = []

@@ -161,7 +161,12 @@ def button(master, text: str, command, *, fg_color: str, hover_color: str,
         def _on_focus_in(e):
             btn.configure(border_width=2, border_color=hover_color)
         def _on_focus_out(e):
-            btn.configure(border_width=opts.get('border_width', 0), border_color=opts.get('border_color', 'transparent'))
+            bw = opts.get('border_width', 0)
+            bc = opts.get('border_color')
+            if bc and bc != 'transparent':
+                btn.configure(border_width=bw, border_color=bc)
+            else:
+                btn.configure(border_width=bw, border_color='black')
         def _on_enter(e):
             if command: command()
         btn.bind('<FocusIn>', _on_focus_in)

@@ -95,7 +95,7 @@ def test_cleaner_empty_after_scan():
 def test_cleaner_receipt_ready():
     state, hero, _, footer = cleaner_page_state(count=5, checked=3, scan_done=True)
     assert state == RECEIPT_READY
-    assert 'Receipt ready' in hero
+    assert 'Receipt preview available' in hero
 
 
 def test_cleaner_review_ready_from_cache():

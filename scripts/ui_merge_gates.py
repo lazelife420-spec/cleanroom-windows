@@ -247,6 +247,21 @@ def check_layout(app, width: int, height: int, label: str, *, check_settings: bo
             app._select_settings_section('Explorer')
             app.update_idletasks()
             app.update()
+        if tab_idx == 6:
+            if hasattr(app, 'delete_archive_btn') and app.delete_archive_btn.winfo_ismapped():
+                # We expect the button to be unmapped initially if no selection/empty
+                if not hasattr(app, 'archive_tree') or not app.archive_tree.selection():
+                    issues.append(f'{label}/archive/Delete from Archive should be hidden in empty state')
+            if hasattr(app, 'archive_tree'):
+                if not app.archive_tree.exists('mock_item'):
+                    app.archive_tree.insert('', 'end', iid='mock_item', text='mock_archive.zip')
+                if hasattr(app, '_sync_archive_view'):
+                    app._sync_archive_view()
+                if hasattr(app, '_on_archive_select'):
+                    app.archive_tree.selection_set('mock_item')
+                    app._on_archive_select()
+                app.update_idletasks()
+                app.update()
         for attr, btn_name in buttons:
             widget = getattr(app, attr, None)
             if widget is None:

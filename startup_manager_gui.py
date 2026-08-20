@@ -410,6 +410,12 @@ CLEANUP_REASON_META = {
     'broken-registry': {
         'label': 'Broken registry entry', 'group': GROUP_UNINSTALL_REGISTRY,
         'hint': 'Registry entry points at a file that no longer exists — safe to archive.'},
+    'manual': {
+        'label': 'Added manually', 'group': GROUP_OTHER,
+        'hint': 'Manually added by user — review before archiving.'},
+    'auto': {
+        'label': 'Automatic', 'group': GROUP_OTHER,
+        'hint': 'Automatically flagged — review before archiving.'},
 }
 
 # Display order for the Cleaner tree's grouped rows.
@@ -710,12 +716,18 @@ class StartupManagerGUI(ctk.CTk):
         if getattr(self, '_cleaner_loading', False):
             return 0, 0, False
         items = self.cleanup_items or []
+        selected = self.cleanup_selected or set()
+        
+        # If we have actual items loaded in the UI, they are the source of truth.
+        if len(items) > 0:
+            return len(items), len(selected), True
+            
         session = getattr(self, '_scan_session_done', False)
-        if session:
-            return len(items), len(self.cleanup_selected or set()), session
         cached = int(getattr(self, '_cached_scan_count', 0) or 0)
+        
         if cached > 0:
             return cached, 0, False
+            
         return 0, 0, session
 
     def _refresh_tray_menu(self):
@@ -2148,163 +2160,49 @@ class StartupManagerGUI(ctk.CTk):
         self._add_tooltip(self.dashboard_primary_btn,
                           'Open Clean Files to scan folders and review archive candidates.')
 
-        # ── Tool card grid ───────────────────────────────────────────────────
-        # Six equal-priority tool cards share all available Home workspace.
-        # The grid is responsive: 3x2 on normal desktops, 2x3 in compact mode,
-        # 1x6 only when the workspace becomes extremely narrow.  The scrollable
-        # frame keeps every card/CTA reachable when the 1x6 stack is taller than
-        # the viewport (e.g. at 920x580).
-        self._home_card_pad = 18
-        self._home_card_ipad_x = 20
-        self._home_card_ipad_y = 16
-        self._home_card_min_w = 220
-        self._home_card_min_h = 120
-
-        self._home_cards_scroll = ctk.CTkScrollableFrame(
-            self.optimizer_tab, fg_color=BG, corner_radius=0,
-            scrollbar_button_color=BORDER, scrollbar_button_hover_color=ACCENT_SOFT)
-        self._home_cards_scroll.grid(row=1, column=0, sticky='nsew', padx=16, pady=(4, 12))
-
-        tools_grid = ttk.Frame(self._home_cards_scroll, style='Content.TFrame')
-        tools_grid.pack(fill='x')
-        self._home_tool_grid = tools_grid
-
-        # Provision up to 3 columns; _update_home_card_layout turns extras off.
-        for c in range(3):
-            tools_grid.grid_columnconfigure(
-                c, weight=1, uniform='col', minsize=self._home_card_min_w)
-
-        def _home_tool_card(icon, title, desc, action_text, command):
-            card = ctk_theme.frame(tools_grid, CARD_BG, corner_radius=10)
-            card.grid(sticky='nsew',
-                      padx=(self._home_card_pad // 2, self._home_card_pad // 2),
-                      pady=(self._home_card_pad // 2, self._home_card_pad // 2))
-
-            inner = tk.Frame(card, bg=CARD_BG)
-            inner.pack(fill='both', expand=True,
-                       padx=self._home_card_ipad_x, pady=self._home_card_ipad_y)
-
-            title_row = tk.Frame(inner, bg=CARD_BG)
-            title_row.pack(anchor='w', fill='x')
-            tk.Label(title_row, text=icon, bg=CARD_BG, fg=TEXT,
-                     font=('Segoe UI', 15)).pack(side='left', padx=(0, 6))
-            tk.Label(title_row, text=title, bg=CARD_BG, fg=TEXT,
-                     font=('Segoe UI', ctk_theme.TYPE_SECTION, 'bold'),
-                     anchor='w').pack(side='left')
-
-            desc_lbl = tk.Label(
-                inner, text=desc, bg=CARD_BG, fg=MUTED,
-                font=('Segoe UI', ctk_theme.TYPE_BODY), anchor='w', justify='left',
-                wraplength=240)
-            desc_lbl.pack(anchor='w', fill='x', pady=(6, 0))
-
-            # Expanding spacer keeps the CTA aligned at the bottom of each card.
-            tk.Frame(inner, bg=CARD_BG).pack(fill='both', expand=True)
-
-            btn = ttk.Button(inner, text=action_text, style='Action.TButton',
-                             command=command)
-            btn.pack(anchor='w', pady=(4, 0))
-            return {
-                'frame': card,
-                'desc_lbl': desc_lbl,
-                'btn': btn,
-                'title': title,
-                'command': command,
-                'action_text': action_text,
-            }
-
-        tool_defs = [
-            ('🧹', 'Clean Files',      'Find files and review them before archiving.',      'Open Clean Files',    lambda: self._navigate_to_tab(3)),
-            ('📦', 'Archive',          'Review files held safely in archive custody.',       'Open Archive',        lambda: self._navigate_to_tab(6)),
-            ('⟲',  'Restore',          'Return archived files to their original locations.', 'Open Restore',        lambda: self._navigate_to_tab(5)),
-            ('🚀', 'Startup Manager',  'Choose which programs launch with Windows.',         'Open Startup',        lambda: self._navigate_to_tab(2)),
-            ('🗑️', 'Uninstaller',      'Review and remove installed applications.',          'Open Uninstaller',    lambda: self._navigate_to_tab(4)),
-            ('📋', 'Proof Ledger',     'View receipts and the history of completed actions.','Open Ledger',         lambda: self._navigate_to_tab(1)),
-        ]
-
-        self._home_tool_cards = []
-        for i, tool in enumerate(tool_defs):
-            card = _home_tool_card(*tool)
-            card['frame'].grid_configure(row=i // 3, column=i % 3)
-            self._home_tool_cards.append(card)
-
-        def _on_home_configure(event=None):
-            if event is not None and event.widget is not self._home_tool_grid:
-                return
-            try:
-                self.after_cancel(self._home_card_layout_job)
-            except Exception:
-                pass
-            self._home_card_layout_job = self.after(80, self._update_home_card_layout)
-
-        tools_grid.bind('<Configure>', _on_home_configure)
-        self.after(120, self._update_home_card_layout)
-
+        self._build_home_dashboard()
         self._dashboard_recommendations = []
         self._rec_card_frames = []
         self._rec_context_menu = None
         self.receipt_btn = self.dashboard_primary_btn
         self.reg_health_btn = self.dashboard_latest_receipt_btn
 
-    def _update_home_card_layout(self, event=None):
-        """Reposition the six Home cards and update their wraplengths.
-
-        Uses the window width to pick 3, 2, or 1 columns and resizes the
-        description labels so text never wraps wider than the card can display.
-        The scrollable card frame guarantees the 1x6 stack remains reachable.
-        """
-        if not getattr(self, '_home_tool_grid', None):
-            return
-        grid = self._home_tool_grid
-        if not grid.winfo_exists():
-            return
-
-        # Use the physical window width for breakpoints.  3x2 at 1050+,
-        # 2x3 between 980 and 1049, and 1x6 below 980 (e.g. 920x580 at 100%
-        # UI scale).  The scrollable frame keeps the 1x6 stack reachable.
-        win_w = max(1, self.winfo_width())
-        width = max(1, grid.winfo_width())
-        pad = getattr(self, '_home_card_pad', 18)
-        ipad_x = getattr(self, '_home_card_ipad_x', 20)
-        min_w = getattr(self, '_home_card_min_w', 220)
-        min_h = getattr(self, '_home_card_min_h', 120)
-
-        if win_w >= 1050:
-            cols = 3
-        elif win_w >= 980:
-            cols = 2
-        else:
-            cols = 1
-        rows = (len(self._home_tool_cards) + cols - 1) // cols
-
-        text_w = 240
-        if cols > 0 and width > cols * pad:
-            text_w = int(((width - (cols - 1) * pad) / cols) - pad - 2 * ipad_x)
-            text_w = max(80, text_w)
-
-        last_cols = getattr(self, '_last_home_cols', None)
-        last_text_w = getattr(self, '_last_home_text_w', None)
-        # Only re-layout if column count changed or text width changed by more than 10px
-        if last_cols == cols and last_text_w is not None and abs(last_text_w - text_w) < 10:
-            return
+    def _build_home_dashboard(self):
+        dashboard_frame = ttk.Frame(self.optimizer_tab, style='Content.TFrame')
+        dashboard_frame.grid(row=1, column=0, sticky='nsew', padx=16, pady=(4, 12))
         
-        self._last_home_cols = cols
-        self._last_home_text_w = text_w
+        dashboard_frame.grid_columnconfigure(0, weight=2)
+        dashboard_frame.grid_columnconfigure(1, weight=1)
+        dashboard_frame.grid_rowconfigure(0, weight=1)
 
-        for c in range(3):
-            if c < cols:
-                grid.grid_columnconfigure(c, weight=1, uniform='col', minsize=min_w)
-            else:
-                grid.grid_columnconfigure(c, weight=0, minsize=0, uniform='')
-        for r in range(rows):
-            grid.grid_rowconfigure(r, weight=1, minsize=min_h)
-        for r in range(rows, 6):
-            grid.grid_rowconfigure(r, weight=0, minsize=0)
-
-        for i, card in enumerate(self._home_tool_cards):
-            r, c = divmod(i, cols)
-            card['frame'].grid_configure(row=r, column=c)
-            card['desc_lbl'].configure(wraplength=text_w)
+        left_col = ttk.Frame(dashboard_frame, style='Content.TFrame')
+        left_col.grid(row=0, column=0, sticky='nsew', padx=(0, 8))
+        
+        stats_grid = ttk.Frame(left_col, style='Content.TFrame')
+        stats_grid.pack(fill='x', pady=(0, 16))
+        for i in range(4): stats_grid.grid_columnconfigure(i, weight=1)
+        
+        self.home_stat_review = self._stat_card_compact(stats_grid, 0, 'Needs review')
+        self.home_stat_custody = self._stat_card_compact(stats_grid, 1, 'In custody')
+        self.home_stat_safe = self._stat_card_compact(stats_grid, 2, 'Safe to remove')
+        self.home_stat_proof = self._stat_card_compact(stats_grid, 3, 'Latest proof')
+        
+        activity_lbl = ttk.Label(left_col, text='Recent activity', font=('Segoe UI', 12, 'bold'), style='CardInfo.TLabel')
+        activity_lbl.pack(anchor='w', pady=(8, 8))
+        
+        self.home_recent_scan_lbl = ttk.Label(left_col, text='Last scan: —', style='Info.TLabel')
+        self.home_recent_scan_lbl.pack(anchor='w', pady=(0, 4))
+        self.home_recent_archive_lbl = ttk.Label(left_col, text='Last archive: —', style='Info.TLabel')
+        self.home_recent_archive_lbl.pack(anchor='w')
+        
+        right_col = ctk_theme.frame(dashboard_frame, CARD_BG, corner_radius=10)
+        right_col.grid(row=0, column=1, sticky='nsew')
+        
+        ttk.Label(right_col, text='Shortcuts', font=('Segoe UI', 12, 'bold'), background=CARD_BG).pack(anchor='w', padx=16, pady=(16, 8))
+        
+        ttk.Button(right_col, text='Open All Tools', style='Action.TButton', command=lambda: self._navigate_to_tab(8)).pack(fill='x', padx=16, pady=4, ipadx=4, ipady=4)
+        ttk.Button(right_col, text='Open Proof Ledger', style='Action.TButton', command=lambda: self._navigate_to_tab(1)).pack(fill='x', padx=16, pady=4, ipadx=4, ipady=4)
+        ttk.Button(right_col, text='Open Settings', style='Action.TButton', command=lambda: self._navigate_to_tab(7)).pack(fill='x', padx=16, pady=4, ipadx=4, ipady=4)
 
     def _build_all_tools_tab(self):
         """Catalog of every Cleanroom tool — one card per real action."""
@@ -2601,6 +2499,7 @@ class StartupManagerGUI(ctk.CTk):
         self._archive_subheader = hdr['subtitle_lbl']
 
         stats_row = ttk.Frame(self.archive_tab, style='Content.TFrame')
+        self._archive_stats_row = stats_row
         stats_row.grid(row=1, column=0, sticky='ew', padx=10, pady=(0, 4))
         for col in range(4):
             stats_row.grid_columnconfigure(col, weight=1)
@@ -2710,9 +2609,9 @@ class StartupManagerGUI(ctk.CTk):
         self._archive_empty_panel = self._build_workspace_empty_panel(
             self._archive_body,
             'No archived files yet',
-            'Scan and Archive reviewed items from the Cleaner tab — files move here first, '
-            'and originals are never touched until you delete the archived copy.',
-            'Refresh', self.refresh_archive_browser,
+            'Files you archive from Clean Files will appear here.',
+            'Go to Clean Files', lambda: self._navigate_to_tab(3),
+            secondary_text='Open archive folder', secondary_command=self.open_archive_folder,
         )
         self._archive_loading_lbl = ttk.Label(
             self._archive_body, text='Loading archive custody…',
@@ -3635,7 +3534,7 @@ class StartupManagerGUI(ctk.CTk):
         self._cleanup_detail_size.config(text=f'Size: {self._format_size(item.get("size", 0))}')
         self._cleanup_detail_archive.config(text=f'Archive destination:\n{archive_dest}')
         self._cleanup_detail_receipt.config(
-            text='Receipt: Draft on preview' if checked else 'Receipt: Not included until checked')
+            text='Receipt: Preview available' if checked else 'Receipt: Not included until checked')
         self._cleanup_detail_why.config(text=self._cleanup_reason_hint(reason))
         for btn in (
             self._cleanup_btn_open, self._cleanup_btn_copy,
@@ -4807,7 +4706,7 @@ class StartupManagerGUI(ctk.CTk):
         bar = tk.Frame(self, bg=STATUS_BG)
         bar.pack(fill='x', side='bottom')
         tk.Frame(self, height=1, bg=BORDER).pack(fill='x', side='bottom')
-        self.global_status = tk.Label(bar, text='Ready.', bg=STATUS_BG, fg=TEXT,
+        self.global_status = tk.Label(bar, text='', bg=STATUS_BG, fg=TEXT,
                                       font=('Segoe UI', ctk_theme.TYPE_MICRO), anchor='w', padx=8, pady=4)
         self.global_status.pack(side='left', fill='x', expand=True)
         tk.Label(bar, text=f'{brand.APP_DISPLAY} v{APP_VERSION} · {brand.PROOF_FOUNDRY_BYLINE}',
@@ -4915,17 +4814,15 @@ class StartupManagerGUI(ctk.CTk):
         tree_wrap.grid_columnconfigure(0, weight=1)
 
         cols = ['sel', 'name', 'publisher', 'version', 'size', 'installed']
-        if self.power_user:
-            cols.append('key')
         cols.append('action')
         self.uninstall_tree = ttk.Treeview(
             tree_wrap, columns=tuple(cols), show='headings',
             selectmode='extended', height=10)
         headings = {'sel': '✓', 'name': 'Program', 'publisher': 'Publisher',
                     'version': 'Version', 'size': 'Size', 'installed': 'Installed',
-                    'key': 'Registry Key', 'action': ''}
+                    'action': ''}
         widths = {'sel': 36, 'name': 300, 'publisher': 180, 'version': 100, 'size': 86,
-                  'installed': 96, 'key': 220, 'action': 44}
+                  'installed': 96, 'action': 44}
         for c in cols:
             if c == 'sel':
                 self.uninstall_tree.heading(c, text=headings[c],
@@ -5436,11 +5333,18 @@ class StartupManagerGUI(ctk.CTk):
             self.uninst_detail_data.pack_forget()
             if getattr(self, '_collapse_uninst_advanced', None):
                 self._collapse_uninst_advanced()
+            if hasattr(self, 'uninst_advanced_btn'):
+                self.uninst_advanced_btn.pack_forget()
             return
 
         self.uninst_detail_body.pack_forget()
-        self.uninst_detail_data.pack(
-            fill='both', expand=True, pady=(8, 0), before=self.uninst_advanced_btn)
+        self.uninst_detail_data.pack_forget()
+        if hasattr(self, 'uninst_advanced_btn'):
+            self.uninst_advanced_btn.pack_forget()
+        
+        self.uninst_detail_data.pack(fill='both', expand=True, pady=(8, 0))
+        if hasattr(self, 'uninst_advanced_btn'):
+            self.uninst_advanced_btn.pack(anchor='w', pady=(16, 0))
 
         self.uninst_detail_name.config(text=entry.get('name') or '—')
         self.uninst_detail_publisher.config(text=entry.get('publisher') or '—')
@@ -5457,10 +5361,9 @@ class StartupManagerGUI(ctk.CTk):
             source = f"{entry['uninstall_string']}"
         elif entry.get('quiet_uninstall_string'):
             source = f"{entry['quiet_uninstall_string']}"
-        if self.power_user:
-            key = self._uninstall_registry_key_text(entry)
-            if key:
-                source = f'{source}\n{key}' if source else key
+        key = self._uninstall_registry_key_text(entry)
+        if key:
+            source = f'{source}\nRegistry Key: {key}' if source else f'Registry Key: {key}'
         self.uninst_detail_source.config(text=source or 'Not available')
 
         if not program_advice:
@@ -6370,13 +6273,17 @@ class StartupManagerGUI(ctk.CTk):
             except Exception:
                 pass
 
-    def _set_status(self, text, *, pulse=False):
+    def _set_status(self, text, *, pulse=False, clear_after=8000):
         try:
             self.global_status.config(text=text)
             if pulse and not animations_disabled():
                 self.global_status.config(fg=ACCENT)
                 self.after(420, lambda: self.global_status.config(fg=TEXT))
             self._refresh_tray_tooltip()
+            if getattr(self, '_status_clear_job', None):
+                self.after_cancel(self._status_clear_job)
+            if clear_after and text:
+                self._status_clear_job = self.after(clear_after, lambda: self._set_status(''))
         except Exception:
             pass
 
@@ -6387,7 +6294,7 @@ class StartupManagerGUI(ctk.CTk):
         return tk.Label(tree, text=text, bg=CARD_BG, fg=MUTED,
                         font=('Segoe UI', 10, 'italic'), justify='center')
 
-    def _build_workspace_empty_panel(self, parent, title, body, button_text='', command=None):
+    def _build_workspace_empty_panel(self, parent, title, body, button_text='', command=None, secondary_text='', secondary_command=None):
         panel = ctk_theme.frame(parent, CARD_BG, corner_radius=12)
         inner = ttk.Frame(panel, style='Card.TFrame')
         inner.place(relx=0.5, rely=0.42, anchor='center')
@@ -6396,8 +6303,13 @@ class StartupManagerGUI(ctk.CTk):
         ttk.Label(inner, text=body, style='Info.TLabel',
                   wraplength=440, justify='center').pack(anchor='center', pady=(8, 16))
         if button_text and command:
-            ttk.Button(inner, text=button_text, style='Primary.TButton',
-                       command=command).pack(anchor='center')
+            btn_row = ttk.Frame(inner, style='Card.TFrame')
+            btn_row.pack(anchor='center')
+            ttk.Button(btn_row, text=button_text, style='Primary.TButton',
+                       command=command).pack(side='left', padx=(0, 8) if secondary_text else 0)
+            if secondary_text and secondary_command:
+                ttk.Button(btn_row, text=secondary_text, style='Action.TButton',
+                           command=secondary_command).pack(side='left')
         return panel
 
     def _sync_startup_view(self, *, loading=False):
@@ -6481,6 +6393,13 @@ class StartupManagerGUI(ctk.CTk):
             empty_panel=getattr(self, '_archive_empty_panel', None),
             loading_panel=getattr(self, '_archive_loading_lbl', None),
         )
+        if hasattr(self, '_archive_qa') and hasattr(self, '_archive_stats_row'):
+            if has:
+                self._archive_qa.grid()
+                self._archive_stats_row.grid()
+            else:
+                self._archive_qa.grid_remove()
+                self._archive_stats_row.grid_remove()
 
     def _sync_activity_view(self, *, loading=False):
         has = bool(self.activity_tree.get_children()) if hasattr(self, 'activity_tree') else False
@@ -7221,33 +7140,29 @@ class StartupManagerGUI(ctk.CTk):
         self._confirm_delete_live_items(items)
 
     def _build_cleaner_empty_panel(self, parent):
-        """Empty state for Clean Files tab — shows Add Files, Add Folder, and Scan buttons."""
+        """Empty state for Clean Files tab — shows intentional CTAs instead of duplicating the top bar."""
         panel = ctk_theme.frame(parent, CARD_BG, corner_radius=12)
         inner = ttk.Frame(panel, style='Card.TFrame')
         inner.place(relx=0.5, rely=0.42, anchor='center')
         ttk.Label(
-            inner, text='No files selected yet.',
+            inner, text='Choose what to review',
             font=('Segoe UI', 16, 'bold'), background=CARD_BG,
         ).pack(anchor='center')
         ttk.Label(
             inner,
-            text='Add files manually, pick a folder to enumerate its files, or scan your configured folders.',
+            text='Scan locations configured in settings, or add a specific folder for archive-first review.',
             style='Info.TLabel', wraplength=440, justify='center',
         ).pack(anchor='center', pady=(8, 16))
         btn_row = ttk.Frame(inner, style='Card.TFrame')
         btn_row.pack(anchor='center')
         ttk.Button(
-            btn_row, text='Add Files…', style='Action.TButton',
-            command=self._add_manual_files,
-        ).pack(side='left', padx=(0, 8))
-        ttk.Button(
-            btn_row, text='Add Folder…', style='Action.TButton',
-            command=self._add_manual_folder,
-        ).pack(side='left', padx=(0, 8))
-        ttk.Button(
-            btn_row, text=ctk_theme.LABEL_SCAN, style='Primary.TButton',
+            btn_row, text='Scan common cleanup locations', style='Primary.TButton',
             command=self.refresh_cleanup,
-        ).pack(side='left')
+        ).pack(side='left', padx=(0, 8), ipadx=8, ipady=4)
+        ttk.Button(
+            btn_row, text='Add a specific folder', style='Action.TButton',
+            command=self._add_manual_folder,
+        ).pack(side='left', ipadx=8, ipady=4)
         return panel
 
     def _add_manual_candidate_paths(self, paths, reason='manual'):

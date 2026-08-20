@@ -109,9 +109,9 @@ def cleaner_page_state(
     if effective > 0 and effective_checked > 0:
         return (
             RECEIPT_READY,
-            'Receipt ready',
+            'Receipt preview available',
             f'{effective} candidate(s) · {effective_checked} checked · preview receipt before archive.',
-            f'Receipt ready — {effective} candidate(s), {effective_checked} checked.',
+            f'Receipt preview available — {effective} candidate(s), {effective_checked} checked.',
         )
     if effective > 0:
         return (
@@ -177,9 +177,9 @@ def home_page_state(
     if effective > 0 and effective_checked > 0:
         return (
             RECEIPT_READY,
-            'Receipt ready',
+            'Receipt preview available',
             f'{effective} candidate(s) ready — preview receipt, then archive.',
-            f'Receipt ready — {effective} candidate(s), {effective_checked} checked.',
+            f'Receipt preview available — {effective} candidate(s), {effective_checked} checked.',
         )
     if effective > 0:
         return (

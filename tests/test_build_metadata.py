@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
+pytestmark = pytest.mark.build
 import win32api
 
 # Add repo root to path so we can import brand and the generator
