@@ -19,6 +19,7 @@ import brand
 from ui import ctk_theme
 from ui.launcher import run_launch_splash
 from ui.page_layout import (
+    ScrollRegionUpdater,
     bind_pane_persistence,
     classify_layout,
     create_horizontal_pane,
@@ -1119,8 +1120,20 @@ class StartupManagerGUI(ctk.CTk):
         if w < 200:
             return
         mode = classify_layout(w, h, scale=scale)
-        self._layout_mode = mode
         wrap = max(420, min(720, w - 300))
+        detail_w = max(200, min(420, int(w * 0.30)))
+        detail_wrap = max(180, detail_w - 28)
+        
+        last_w = getattr(self, '_last_resp_w', None)
+        last_mode = getattr(self, '_last_resp_mode', None)
+        if last_w is not None and abs(last_w - w) < 20 and last_mode == mode:
+            # Skip expensive redraws if geometry delta is small and layout mode hasn't changed.
+            return
+            
+        self._last_resp_w = w
+        self._last_resp_mode = mode
+        self._layout_mode = mode
+
         if hasattr(self, 'ctx_desc_lbl') and self.ctx_desc_lbl is not None:
             self.ctx_desc_lbl.configure(wraplength=wrap)
         if hasattr(self, 'ctx_next_lbl'):
@@ -2264,6 +2277,20 @@ class StartupManagerGUI(ctk.CTk):
             cols = 1
         rows = (len(self._home_tool_cards) + cols - 1) // cols
 
+        text_w = 240
+        if cols > 0 and width > cols * pad:
+            text_w = int(((width - (cols - 1) * pad) / cols) - pad - 2 * ipad_x)
+            text_w = max(80, text_w)
+
+        last_cols = getattr(self, '_last_home_cols', None)
+        last_text_w = getattr(self, '_last_home_text_w', None)
+        # Only re-layout if column count changed or text width changed by more than 10px
+        if last_cols == cols and last_text_w is not None and abs(last_text_w - text_w) < 10:
+            return
+        
+        self._last_home_cols = cols
+        self._last_home_text_w = text_w
+
         for c in range(3):
             if c < cols:
                 grid.grid_columnconfigure(c, weight=1, uniform='col', minsize=min_w)
@@ -2273,11 +2300,6 @@ class StartupManagerGUI(ctk.CTk):
             grid.grid_rowconfigure(r, weight=1, minsize=min_h)
         for r in range(rows, 6):
             grid.grid_rowconfigure(r, weight=0, minsize=0)
-
-        text_w = 240
-        if cols > 0 and width > cols * pad:
-            text_w = int(((width - (cols - 1) * pad) / cols) - pad - 2 * ipad_x)
-            text_w = max(80, text_w)
 
         for i, card in enumerate(self._home_tool_cards):
             r, c = divmod(i, cols)
@@ -2347,9 +2369,12 @@ class StartupManagerGUI(ctk.CTk):
                 grid.grid_rowconfigure(r, weight=0, minsize=_CARD_H)
             for c in range(3):
                 grid.grid_columnconfigure(c, weight=1, uniform='col')
+            # We store buttons in a grid to calculate arrow key traversal
+            grid_btns = {}
             for i, (icon, title, desc, action_text, cmd, badge) in enumerate(cards):
-                card = ctk_theme.frame(grid, CARD_BG, corner_radius=10)
-                card.grid(row=i // 3, column=i % 3, sticky='nsew',
+                r, c = i // 3, i % 3
+                card = ctk_theme.frame(grid, CARD_BG, corner_radius=10, border_color=CARD_BG, border_width=2)
+                card.grid(row=r, column=c, sticky='nsew',
                           padx=(_CARD_PAD // 2, _CARD_PAD // 2),
                           pady=(_CARD_PAD // 2, _CARD_PAD // 2))
                 inner = tk.Frame(card, bg=CARD_BG)
@@ -2366,13 +2391,34 @@ class StartupManagerGUI(ctk.CTk):
                          font=('Segoe UI', 12), anchor='w', justify='left',
                          wraplength=260).pack(anchor='w', fill='x', pady=(6, 0))
                 tk.Frame(inner, bg=CARD_BG).pack(fill='both', expand=True)
-                ttk.Button(inner, text=action_text, style='Action.TButton',
-                           command=cmd).pack(anchor='w', pady=(4, 0))
+                btn = ttk.Button(inner, text=action_text, style='Action.TButton', command=cmd)
+                btn.pack(anchor='w', pady=(4, 0))
+                
+                # Visual focus ring on the entire card
+                def _focus_in(e, _c=card): _c.configure(border_color=ACCENT)
+                def _focus_out(e, _c=card): _c.configure(border_color=CARD_BG)
+                btn.bind('<FocusIn>', _focus_in)
+                btn.bind('<FocusOut>', _focus_out)
+                
+                grid_btns[(r, c)] = btn
+                
                 self._all_tools_cards.append({
                     'title': title,
                     'badge': badge,
                     'command': cmd,
                 })
+
+            # Bind arrow keys for this section
+            for (r, c), btn in grid_btns.items():
+                def _move(dr, dc, cur_r=r, cur_c=c, gb=grid_btns):
+                    target = gb.get((cur_r + dr, cur_c + dc))
+                    if target:
+                        target.focus_set()
+                    return "break"
+                btn.bind('<Up>', lambda e, r=r, c=c: _move(-1, 0, r, c))
+                btn.bind('<Down>', lambda e, r=r, c=c: _move(1, 0, r, c))
+                btn.bind('<Left>', lambda e, r=r, c=c: _move(0, -1, r, c))
+                btn.bind('<Right>', lambda e, r=r, c=c: _move(0, 1, r, c))
 
     def _build_activity_tab(self):
         """Proof ledger — every action Cleanroom ever took, with custody status."""
@@ -2714,6 +2760,8 @@ class StartupManagerGUI(ctk.CTk):
             on_select=self._on_archive_select,
             on_double=self._on_archive_double_click,
             on_right=self._on_archive_right_click,
+            on_enter=lambda e: self._archive_restore_selected(),
+            on_delete=lambda e: self.confirm_delete_archive_selected(),
         )
         self._archive_records_all = []
         self._archive_records = []
@@ -3205,6 +3253,8 @@ class StartupManagerGUI(ctk.CTk):
             on_select=lambda: (self._update_detail(), self._update_actions()),
             on_double=self._on_startup_double_click,
             on_right=self._on_startup_right_click,
+            on_enter=self._on_startup_double_click,
+            on_space=lambda e: self.startup_primary_action(),
         )
         self.startup_empty_hint = self._make_empty_hint(
             self.tree, 'No startup items to show.\nTry clearing the search or switching category.')
@@ -3349,8 +3399,8 @@ class StartupManagerGUI(ctk.CTk):
             review_btn_row, text=ctk_theme.LABEL_ARCHIVE_CLEAN, style='Action.TButton', command=self.apply_cleanup)
         self.apply_clean_btn.pack(side='left', padx=(8, 0), **BTN_IPAD)
         self.delete_live_btn = ttk.Button(
-            review_btn_row, text='Permanently Delete Selected from PC…', style='Danger.TButton',
-            command=self.confirm_delete_live_files)
+            review_btn_row, text='More Actions ▾', style='Action.TButton',
+            command=lambda: self._show_cleaner_more_menu())
         self.delete_live_btn.pack(side='left', padx=(20, 0), **BTN_IPAD)
 
         chips = ttk.Frame(self.cleanup_tab, style='Content.TFrame')
@@ -3411,13 +3461,14 @@ class StartupManagerGUI(ctk.CTk):
         self.cleanup_tree.tag_configure('group', foreground=MUTED)
         self.cleanup_tree.tag_configure('checked', background=PROOF_SOFT)
         self.cleanup_tree.bind('<Button-1>', self._on_cleanup_click)
-        self.cleanup_tree.bind('<Double-Button-1>', self._on_cleanup_double_click)
-        self.cleanup_tree.bind('<Button-3>', self._on_cleanup_right_click)
-        self.cleanup_tree.bind('<Return>', lambda e: self._cleanup_open_location())
-        self.cleanup_tree.bind('<space>', self._on_cleanup_space)
-        self.cleanup_tree.bind('<<TreeviewSelect>>', lambda e: self._on_cleanup_select())
-        for key in ('<Up>', '<Down>', '<Prior>', '<Next>'):
-            self.cleanup_tree.bind(key, lambda e: self.after_idle(self._on_cleanup_select))
+        self._bind_selectable_table(
+            self.cleanup_tree,
+            on_select=self._on_cleanup_select,
+            on_double=self._on_cleanup_double_click,
+            on_right=self._on_cleanup_right_click,
+            on_enter=self._cleanup_open_location,
+            on_space=self._on_cleanup_space,
+        )
         for reason, color in REASON_COLORS.items():
             self.cleanup_tree.tag_configure(f'reason:{reason}', foreground=color)
         cleanup_vscroll = ttk.Scrollbar(tree_wrap, orient='vertical', command=self.cleanup_tree.yview)
@@ -3967,10 +4018,12 @@ class StartupManagerGUI(ctk.CTk):
                                     borderwidth=0, foreground=TEXT, insertbackground=TEXT)
         self.preview_text.pack(fill='both', expand=True, padx=6, pady=6)
 
-        self.restore_tree.bind('<<TreeviewSelect>>', lambda e: self._on_restore_select())
-        self.restore_tree.bind('<Return>', lambda e: self.restore_selected_entry())
-        self.restore_tree.bind('<Button-3>', self._on_restore_right_click)
-
+        self._bind_selectable_table(
+            self.restore_tree,
+            on_select=self._on_restore_select,
+            on_right=self._on_restore_right_click,
+            on_enter=lambda e: self.restore_selected_entry(),
+        )
         status = ttk.Frame(self.restore_tab)
         status.pack(fill='x', padx=10, pady=(0, 10))
         self.restore_status_lbl = ttk.Label(
@@ -4892,11 +4945,15 @@ class StartupManagerGUI(ctk.CTk):
         self.uninstall_tree.tag_configure('oddrow', background=CARD_BG)
         self.uninstall_tree.tag_configure('evenrow', background=ROW_ALT)
         self.uninstall_tree.tag_configure('actioncol', foreground=ACCENT)
-        self.uninstall_tree.bind('<Double-1>', self._on_uninstall_double)
-        self.uninstall_tree.bind('<Button-1>', self._on_uninstall_click)
-        self.uninstall_tree.bind('<Button-3>', self._on_uninstall_right_click)
-        self.uninstall_tree.bind('<space>', self._on_uninstall_space)
-        self.uninstall_tree.bind('<<TreeviewSelect>>', self._on_uninstall_select)
+        self._bind_selectable_table(
+            self.uninstall_tree,
+            on_select=self._on_uninstall_select,
+            on_double=self._on_uninstall_double,
+            on_right=self._on_uninstall_right_click,
+            on_enter=self._on_uninstall_double,
+            on_space=self._on_uninstall_space,
+            on_delete=lambda e: self.uninst_primary_action(),
+        )
         self._uninst_context_menu = None
         self.uninst_empty_hint = self._make_empty_hint(
             self.uninstall_tree, 'No programs match this view.\nTry "All Programs" or Refresh.')
@@ -5807,7 +5864,8 @@ class StartupManagerGUI(ctk.CTk):
         canvas = tk.Canvas(scroll_host, bg=dlg.colors['head'], highlightthickness=0)
         vsb = ttk.Scrollbar(scroll_host, orient='vertical', command=canvas.yview)
         inner = ttk.Frame(canvas, style='Card.TFrame')
-        inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
+        _updater = ScrollRegionUpdater(canvas)
+        inner.bind('<Configure>', _updater.schedule)
         canvas.create_window((0, 0), window=inner, anchor='nw')
         canvas.configure(yscrollcommand=vsb.set)
         canvas.pack(side='left', fill='both', expand=True, padx=4, pady=4)
@@ -7273,6 +7331,37 @@ class StartupManagerGUI(ctk.CTk):
             return
         self._add_manual_candidate_paths(file_paths, reason='manual-folder')
 
+    def _show_cleaner_more_menu(self, event=None):
+        if not hasattr(self, 'delete_live_btn'):
+            return
+        btn = self.delete_live_btn
+        if btn.cget('state') == 'disabled':
+            return
+        
+        try:
+            if event and hasattr(event, 'x_root'):
+                x, y = event.x_root, event.y_root
+            else:
+                x = btn.winfo_rootx()
+                y = btn.winfo_rooty() + btn.winfo_height() + 4
+        except Exception:
+            return
+
+        actions = [
+            (
+                'Permanently Delete Selected from PC...',
+                self.confirm_delete_live_files,
+                True
+            )
+        ]
+        
+        pop = show_action_popover(
+            self, x, y, actions,
+            colors={'card': CARD_BG, 'border': BORDER, 'text': TEXT, 'muted': MUTED, 'accent': ACCENT, 'accent_soft': ACCENT_SOFT},
+        )
+        if pop:
+            pop.focus_set()
+
     def confirm_delete_live_files(self):
         """Button action: delete all checked live files."""
         indices = sorted(self.cleanup_selected or [])
@@ -7841,7 +7930,7 @@ class StartupManagerGUI(ctk.CTk):
         except tk.TclError:
             messagebox.showinfo('Copy Path', text)
 
-    def _bind_selectable_table(self, tree, *, on_select, on_double=None, on_right=None, on_enter=None):
+    def _bind_selectable_table(self, tree, *, on_select, on_double=None, on_right=None, on_enter=None, on_space=None, on_delete=None):
         """Wire standard table selection: click, keyboard, double-click, right-click."""
         tree.bind('<<TreeviewSelect>>', lambda e: on_select())
         if on_double:
@@ -7850,7 +7939,11 @@ class StartupManagerGUI(ctk.CTk):
             tree.bind('<Button-3>', on_right)
         if on_enter:
             tree.bind('<Return>', on_enter)
-        for key in ('<Up>', '<Down>', '<Prior>', '<Next>'):
+        if on_space:
+            tree.bind('<space>', on_space)
+        if on_delete:
+            tree.bind('<Delete>', on_delete)
+        for key in ('<Up>', '<Down>', '<Prior>', '<Next>', '<Home>', '<End>'):
             tree.bind(key, lambda e: self.after_idle(on_select))
 
         def _click(_event):
@@ -8923,7 +9016,8 @@ class StartupManagerGUI(ctk.CTk):
         canvas = tk.Canvas(scroll_host, bg=dlg.colors['head'], highlightthickness=0)
         vsb = ttk.Scrollbar(scroll_host, orient='vertical', command=canvas.yview)
         inner = ttk.Frame(canvas, style='Card.TFrame')
-        inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
+        _updater = ScrollRegionUpdater(canvas)
+        inner.bind('<Configure>', _updater.schedule)
         canvas.create_window((0, 0), window=inner, anchor='nw')
         canvas.configure(yscrollcommand=vsb.set)
         canvas.pack(side='left', fill='both', expand=True, padx=4, pady=4)

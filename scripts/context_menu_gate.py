@@ -21,8 +21,15 @@ REQUIRED = (
 
 BIND_REQUIRED = (
     ("set_paths_list.bind('<Button-3>'", 'Settings folder list'),
-    ("cleanup_tree.bind('<Button-3>'", 'Cleaner tree'),
     ("custom_list.bind('<Button-3>'", 'Explorer custom list'),
+)
+
+ABSTRACTION_REQUIRED = (
+    ("on_right=self._on_cleanup_right_click", 'Cleaner tree'),
+    ("on_right=self._on_startup_right_click", 'Startup tree'),
+    ("on_right=self._on_uninstall_right_click", 'Uninstaller tree'),
+    ("on_right=self._on_archive_right_click", 'Archive tree'),
+    ("on_right=self._on_restore_right_click", 'Restore tree'),
 )
 
 
@@ -38,6 +45,9 @@ def main() -> int:
     for needle, label in BIND_REQUIRED:
         if needle not in GUI:
             failed.append(f'{label}: missing bind {needle}')
+    for needle, label in ABSTRACTION_REQUIRED:
+        if needle not in GUI:
+            failed.append(f'{label}: missing abstraction property {needle}')
     if failed:
         print('context_menu_gate: FAIL')
         for line in failed:
