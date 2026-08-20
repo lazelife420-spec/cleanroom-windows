@@ -912,14 +912,26 @@ def settings_pill_nav(
     row = ctk_theme.frame(parent, bg)
     row.pack(fill='x', pady=(0, 8))
     buttons: dict[str, ctk.CTkButton] = {}
+    btn_list = []
     for label, key in items:
         btn = ctk_theme.button(
             row, label, lambda k=key: on_select(k),
             fg_color='transparent', hover_color=accent, text_color=text_color,
-            height=32, corner_radius=16,
+            height=32, corner_radius=16, takefocus=1,
         )
         btn.pack(side='left', padx=(0, 6))
         buttons[key] = btn
+        btn_list.append(btn)
+        
+    for i, btn in enumerate(btn_list):
+        def _move(di, cur=i, bl=btn_list):
+            target = cur + di
+            if 0 <= target < len(bl):
+                bl[target].focus_set()
+            return "break"
+        btn.bind('<Left>', lambda e, i=i: _move(-1))
+        btn.bind('<Right>', lambda e, i=i: _move(1))
+        
     return buttons
 
 
@@ -1126,4 +1138,250 @@ def sidebar_nav_button(
         text_color=txt,
         anchor='w', height=36, corner_radius=8,
         font=ctk_theme.font(ctk_theme.TYPE_BODY, 'bold' if active else 'normal'),
+        takefocus=1,
     )
+
+# ===========================================================================
+# NEW UI COMPONENTS FOR UX OVERHAUL
+# ===========================================================================
+
+def dashboard_status_hero(
+    parent,
+    *,
+    card_bg: str,
+    title_color: str,
+    proof: str,
+    muted: str,
+    last_cleanup: str = "Never",
+    in_custody: str = "0 items · 0 GB",
+    safe_to_free: str = "0 items",
+    receipt_status: str = "No receipts"
+) -> dict:
+    """Home dashboard replacement answering: Is my PC okay? What happened recently?"""
+    shell = ctk_theme.frame(parent, card_bg, corner_radius=ctk_theme.RADIUS_MD)
+    inner = tk.Frame(shell, bg=card_bg)
+    inner.pack(fill='both', expand=True, padx=20, pady=20)
+    
+    # Title
+    tk.Label(
+        inner, text="Your PC is protected", bg=card_bg, fg=title_color,
+        font=('Segoe UI', 20, 'bold')
+    ).pack(anchor='w', pady=(0, 16))
+    
+    # Metrics grid
+    grid = tk.Frame(inner, bg=card_bg)
+    grid.pack(fill='x')
+    
+    def _metric(master, label, val):
+        col = tk.Frame(master, bg=card_bg)
+        tk.Label(col, text=label, bg=card_bg, fg=muted, font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        tk.Label(col, text=val, bg=card_bg, fg=proof, font=('Segoe UI', 12)).pack(anchor='w', pady=(2,0))
+        return col
+
+    last_cleanup_lbl = tk.Label(grid, text=last_cleanup, bg=card_bg, fg=proof, font=('Segoe UI', 12))
+    in_custody_lbl = tk.Label(grid, text=in_custody, bg=card_bg, fg=proof, font=('Segoe UI', 12))
+    safe_to_free_lbl = tk.Label(grid, text=safe_to_free, bg=card_bg, fg=proof, font=('Segoe UI', 12))
+    receipt_status_lbl = tk.Label(grid, text=receipt_status, bg=card_bg, fg=proof, font=('Segoe UI', 12))
+
+    def _pack_metric(master, label, val_lbl):
+        col = tk.Frame(master, bg=card_bg)
+        tk.Label(col, text=label, bg=card_bg, fg=muted, font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        val_lbl.pack(in_=col, anchor='w', pady=(2,0))
+        return col
+
+    _pack_metric(grid, "Last cleanup", last_cleanup_lbl).pack(side='left', fill='x', expand=True)
+    _pack_metric(grid, "In custody", in_custody_lbl).pack(side='left', fill='x', expand=True)
+    _pack_metric(grid, "Safe to free now", safe_to_free_lbl).pack(side='left', fill='x', expand=True)
+    _pack_metric(grid, "Latest receipt", receipt_status_lbl).pack(side='left', fill='x', expand=True)
+    
+    return {
+        'frame': shell,
+        'inner': inner,
+        'last_cleanup_lbl': last_cleanup_lbl,
+        'in_custody_lbl': in_custody_lbl,
+        'safe_to_free_lbl': safe_to_free_lbl,
+        'receipt_status_lbl': receipt_status_lbl,
+    }
+
+
+def archive_action_bar(
+    parent,
+    *,
+    bg: str,
+    card_bg: str,
+    head_bg: str,
+    accent: str,
+    text: str,
+    muted: str,
+    on_restore,
+    on_browse_all,
+    on_browse_keep,
+    on_browse_review,
+    on_browse_safe,
+    on_search,
+    on_more
+) -> dict:
+    """Reorganized 3-tier Archive controls (Primary, Browsing, More)."""
+    shell = ctk_theme.frame(parent, bg)
+    
+    # Tier 1 & 3: Primary + More
+    top_row = tk.Frame(shell, bg=bg)
+    top_row.pack(fill='x', pady=(0, 8))
+    
+    restore_btn = ctk_theme.button(
+        top_row, 'Restore Selected', on_restore,
+        fg_color=accent, hover_color=accent, text_color='#FFFFFF', primary=True, height=34
+    )
+    restore_btn.pack(side='left')
+    
+    more_btn = ctk_theme.button(
+        top_row, 'Archive Settings & More ▾', on_more,
+        fg_color=head_bg, hover_color=head_bg, text_color=text, height=34
+    )
+    more_btn.pack(side='right')
+
+    # Tier 2: Browsing Filters
+    browse_row = ctk_theme.frame(shell, card_bg, corner_radius=6)
+    browse_row.pack(fill='x')
+    
+    inner = tk.Frame(browse_row, bg=card_bg)
+    inner.pack(fill='x', padx=8, pady=6)
+    
+    filters = [
+        ('All', on_browse_all),
+        ('Keep', on_browse_keep),
+        ('Review', on_browse_review),
+        ('Safe to remove', on_browse_safe),
+    ]
+    
+    btns = []
+    for lbl, cmd in filters:
+        b = ctk_theme.button(
+            inner, lbl, cmd,
+            fg_color=head_bg, hover_color=head_bg, text_color=text, height=28
+        )
+        b.pack(side='left', padx=(0, 6))
+        btns.append(b)
+        
+    # Dummy search for visuals
+    search_lbl = tk.Label(inner, text="Search...", bg=card_bg, fg=muted, font=('Segoe UI', 10))
+    search_lbl.pack(side='right', padx=10)
+
+    return {
+        'frame': shell,
+        'restore_btn': restore_btn,
+        'more_btn': more_btn,
+        'filter_btns': btns,
+    }
+
+
+def scan_progress_dashboard(
+    parent,
+    *,
+    card_bg: str,
+    text_color: str,
+    muted: str,
+    accent: str,
+    on_stop
+) -> dict:
+    """Full-canvas scanning activity dashboard."""
+    shell = ctk_theme.frame(parent, card_bg, corner_radius=ctk_theme.RADIUS_MD)
+    inner = tk.Frame(shell, bg=card_bg)
+    inner.pack(fill='both', expand=True, padx=40, pady=40)
+    
+    title = tk.Label(inner, text="Scanning your PC", bg=card_bg, fg=text_color, font=('Segoe UI', 24, 'bold'))
+    title.pack(anchor='center', pady=(0, 20))
+    
+    stats_frame = tk.Frame(inner, bg=card_bg)
+    stats_frame.pack(anchor='center', pady=10)
+    
+    lbl_files = tk.Label(stats_frame, text="0 files checked", bg=card_bg, fg=text_color, font=('Segoe UI', 16))
+    lbl_files.pack(pady=4)
+    
+    lbl_candidates = tk.Label(stats_frame, text="0 candidates found", bg=card_bg, fg=accent, font=('Segoe UI', 16, 'bold'))
+    lbl_candidates.pack(pady=4)
+    
+    lbl_size = tk.Label(stats_frame, text="0 B potentially recoverable", bg=card_bg, fg=muted, font=('Segoe UI', 14))
+    lbl_size.pack(pady=4)
+    
+    perf_frame = tk.Frame(inner, bg=card_bg)
+    perf_frame.pack(anchor='center', pady=(10, 0))
+    
+    lbl_elapsed = tk.Label(perf_frame, text="Elapsed: 0s", bg=card_bg, fg=muted, font=('Segoe UI', 10))
+    lbl_elapsed.pack(side='left', padx=10)
+    
+    lbl_speed = tk.Label(perf_frame, text="0 files/sec", bg=card_bg, fg=muted, font=('Segoe UI', 10))
+    lbl_speed.pack(side='left', padx=10)
+    
+    path_lbl = tk.Label(inner, text="Initializing...", bg=card_bg, fg=muted, font=('Segoe UI', 10))
+    path_lbl.pack(anchor='center', pady=(10, 10))
+    
+    # Progress bar placeholder
+    pb = ttk.Progressbar(inner, mode='indeterminate', length=400)
+    pb.pack(anchor='center', pady=10)
+    pb.start(10)
+    
+    # Do not add Stop Scan twice; one goes here or in the header. We'll use the header one.
+    
+    return {
+        'frame': shell,
+        'lbl_files': lbl_files,
+        'lbl_candidates': lbl_candidates,
+        'lbl_size': lbl_size,
+        'lbl_elapsed': lbl_elapsed,
+        'lbl_speed': lbl_speed,
+        'path_lbl': path_lbl,
+        'pb': pb,
+    }
+
+
+def archive_complete_hero(
+    parent,
+    *,
+    card_bg: str,
+    title_color: str,
+    proof: str,
+    muted: str,
+    count: int = 0,
+    size_str: str = "0 B",
+    archive_path: str = "",
+    on_receipt,
+    on_open,
+    on_restore
+) -> dict:
+    """Hero screen displayed immediately after archive completes."""
+    shell = ctk_theme.frame(parent, card_bg, corner_radius=ctk_theme.RADIUS_MD)
+    inner = tk.Frame(shell, bg=card_bg)
+    inner.pack(fill='both', expand=True, padx=40, pady=40)
+    
+    tk.Label(inner, text="Cleanup safely archived", bg=card_bg, fg=proof, font=('Segoe UI', 24, 'bold')).pack(anchor='center', pady=(0, 20))
+    
+    stats = tk.Frame(inner, bg=card_bg)
+    stats.pack(anchor='center', pady=10)
+    count_lbl = tk.Label(stats, text=f"{count} items", bg=card_bg, fg=title_color, font=('Segoe UI', 16, 'bold'))
+    count_lbl.pack(pady=2)
+    size_lbl = tk.Label(stats, text=size_str, bg=card_bg, fg=title_color, font=('Segoe UI', 16))
+    size_lbl.pack(pady=2)
+    tk.Label(stats, text="No originals permanently deleted", bg=card_bg, fg=muted, font=('Segoe UI', 12)).pack(pady=2)
+    
+    info = tk.Frame(inner, bg=card_bg)
+    info.pack(anchor='center', pady=20)
+    tk.Label(info, text="Receipt created", bg=card_bg, fg=proof, font=('Segoe UI', 10, 'bold')).pack()
+    path_lbl = tk.Label(info, text=f"Archive: {archive_path}", bg=card_bg, fg=muted, font=('Segoe UI', 10))
+    path_lbl.pack()
+    
+    btn_row = tk.Frame(inner, bg=card_bg)
+    btn_row.pack(anchor='center', pady=20)
+    
+    ctk_theme.button(btn_row, 'View Receipt', on_receipt, fg_color=proof, hover_color=proof, text_color='#000000', primary=True).pack(side='left', padx=10)
+    ctk_theme.button(btn_row, 'Open Archive', on_open, fg_color='#1C232B', hover_color='#263746', text_color=title_color).pack(side='left', padx=10)
+    ctk_theme.button(btn_row, 'Restore Something', on_restore, fg_color='#1C232B', hover_color='#263746', text_color=title_color).pack(side='left', padx=10)
+    
+    tk.Label(inner, text="You can permanently remove archived copies later after you've had time to verify everything.", bg=card_bg, fg=muted, font=('Segoe UI', 10)).pack(anchor='center', pady=20)
+
+    return {
+        'frame': shell,
+        'count_lbl': count_lbl,
+        'size_lbl': size_lbl,
+        'path_lbl': path_lbl,
+    }

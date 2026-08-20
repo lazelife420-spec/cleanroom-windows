@@ -60,11 +60,18 @@ def show_grouped_popover(
     inner = ctk.CTkFrame(shell, fg_color=c['card'])
     inner.pack(padx=10, pady=10)
 
+    opener = master.focus_get()
+
     def _close(_e=None):
         try:
             pop.destroy()
         except Exception:
             pass
+        if opener and opener.winfo_exists():
+            try:
+                opener.focus_set()
+            except Exception:
+                pass
 
     pop.bind('<Escape>', _close)
     root = master.winfo_toplevel()
@@ -81,6 +88,7 @@ def show_grouped_popover(
     pop.after(60, lambda: root.bind('<Button-1>', _outside, add='+'))
     pop.bind('<Destroy>', lambda _e: root.unbind('<Button-1>'))
 
+    btn_list = []
     for gi, (section, items) in enumerate(groups):
         if gi:
             ctk.CTkFrame(inner, fg_color=c['border'], height=1).pack(fill='x', pady=(8, 8))
@@ -96,18 +104,33 @@ def show_grouped_popover(
                 label, cmd = entry
                 enabled = True
             state = 'normal' if enabled else 'disabled'
-            ctk_theme.button(
+            b = ctk_theme.button(
                 inner, label,
                 lambda c=cmd: (c(), _close()),
                 fg_color='transparent',
                 hover_color=c['accent_soft'],
                 text_color=c['muted'] if not enabled else c['text'],
                 anchor='w', height=32, width=width,
-                state=state,
-            ).pack(fill='x', pady=1)
+                state=state, takefocus=1 if enabled else 0,
+            )
+            b.pack(fill='x', pady=1)
+            b.bind('<Escape>', _close)
+            if enabled:
+                btn_list.append(b)
+
+    for i, b in enumerate(btn_list):
+        def _move(di, cur=i, bl=btn_list):
+            target = cur + di
+            if 0 <= target < len(bl):
+                bl[target].focus_set()
+            return "break"
+        b.bind('<Up>', lambda e, i=i: _move(-1))
+        b.bind('<Down>', lambda e, i=i: _move(1))
 
     pop.update_idletasks()
     pop.focus_force()
+    if btn_list:
+        btn_list[0].focus_set()
     return pop
 
 

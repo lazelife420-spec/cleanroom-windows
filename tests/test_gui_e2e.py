@@ -654,11 +654,46 @@ def test_stop_scan_controls_share_style_and_actually_stop_a_scan(sandbox):
         assert pump(app, lambda: not app._cleaner_loading, timeout=15)
 
 
-def test_permanent_delete_remains_danger_styled(sandbox):
-    """4. Permanent Delete keeps the existing danger treatment after moving
-    into the 'Review and act' group."""
+def test_permanent_delete_is_demoted_to_more_actions(sandbox):
+    """4. Permanent Delete is demoted into a More Actions popover to prevent accidental clicks."""
+    import tkinter as tk
+    import customtkinter as ctk
+
     app = sandbox['app']
-    assert str(app.delete_live_btn.cget('style')) == 'Danger.TButton'
+    assert str(app.delete_live_btn.cget('style')) == 'Action.TButton'
+    assert 'More Actions' in str(app.delete_live_btn.cget('text'))
+
+    # Open the popover by simulating the exact event bound to it
+    class MockEvent:
+        x_root = 100
+        y_root = 100
+    # Call the bound menu method directly to avoid Tkinter event flakiness
+    app.delete_live_btn.state(['!disabled'])
+    app._show_cleaner_more_menu(MockEvent())
+    app.update()
+
+    # Find the popover (a Toplevel window created by show_action_popover)
+    popovers = [w for w in app.winfo_children() if isinstance(w, ctk.CTkToplevel)]
+    assert len(popovers) >= 1, f"Popover did not open. Children: {app.winfo_children()}"
+    pop = popovers[-1]
+
+    found_danger = False
+    
+    def find_buttons(widget):
+        nonlocal found_danger
+        if isinstance(widget, ctk.CTkButton):
+            if 'Permanently Delete Selected from PC' in widget.cget('text'):
+                found_danger = True
+        for c in widget.winfo_children():
+            find_buttons(c)
+            
+    find_buttons(pop)
+    
+    assert found_danger, "Permanent delete command not found in More Actions popover"
+    
+    # Verify we can close it
+    pop.destroy()
+    app.update_idletasks()
 
 
 def test_archive_reviewed_becomes_primary_when_receipt_ready(sandbox):

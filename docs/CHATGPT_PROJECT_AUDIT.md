@@ -1,7 +1,7 @@
 # Cleanroom Project Audit for Future ChatGPT Sessions
 
 Last updated: 2026-06-28
-Workspace: `C:\Users\KickA\smart_clean_tool`
+Workspace: `C:\Users\DevUser\smart_clean_tool`
 
 ## Executive Summary
 

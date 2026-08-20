@@ -58,7 +58,7 @@ def test_frozen_default_config_prefers_user_profile(tmp_path, monkeypatch):
     assert path.exists()
     parsed = yaml.safe_load(path.read_text(encoding='utf-8'))
     assert any(str(p).startswith(str(profile)) for p in parsed['paths'])
-    assert r'C:\Users\KickA\Downloads' not in [str(p) for p in parsed['paths']]
+    assert r'C:\Users\DevUser\Downloads' not in [str(p) for p in parsed['paths']]
 
 
 def test_generate_default_config(tmp_path):

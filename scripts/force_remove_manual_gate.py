@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-EVIDENCE = Path(r'C:\Users\KickA\cleanroom-proofs\ui-uninstaller-slice-3')
+EVIDENCE = Path(r'C:\Users\DevUser\cleanroom-proofs\ui-uninstaller-slice-3')
 if EVIDENCE.exists():
     sys.path.insert(0, str(EVIDENCE))
 

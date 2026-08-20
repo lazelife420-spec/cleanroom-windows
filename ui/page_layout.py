@@ -21,6 +21,29 @@ def classify_layout(width: int, height: int, *, scale: float = 1.0) -> str:
     return 'normal'
 
 
+class ScrollRegionUpdater:
+    """Debounces canvas.bbox('all') updates during resize to eliminate scroll lag."""
+    def __init__(self, canvas):
+        self.canvas = canvas
+        self._job = None
+
+    def schedule(self, _event=None):
+        if self._job is not None:
+            try:
+                self.canvas.after_cancel(self._job)
+            except Exception:
+                pass
+        self._job = self.canvas.after(80, self._apply)
+
+    def _apply(self):
+        self._job = None
+        try:
+            self.canvas.configure(scrollregion=self.canvas.bbox('all'))
+        except Exception:
+            pass
+
+
+
 def apply_centered_shell(body_grid, body_center, width: int) -> None:
     """Center main content on ultrawide windows; full width below threshold."""
     if width > CONTENT_MAX_WIDTH + 48:

@@ -113,7 +113,7 @@ Release surface verification PASSED
 |-------------------|-----------|-------------------------------------------------------------|
 | Python            | YES       | (pytest ran successfully)                                   |
 | PyInstaller       | YES       | 6.16.0                                                      |
-| Inno Setup (ISCC) | YES       | C:\Users\KickA\AppData\Local\Programs\Inno Setup 6\ISCC.exe |
+| Inno Setup (ISCC) | YES       | C:\Users\DevUser\AppData\Local\Programs\Inno Setup 6\ISCC.exe |
 
 All tools required for local build are present, but local build is not the release path.
 Release artifacts must come from CI to be attestable and match SHA256SUMS.txt.

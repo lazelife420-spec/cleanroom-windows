@@ -2,7 +2,7 @@
 
 ## Lane
 
-- Repo: `C:\Users\KickA\smart_clean_tool`
+- Repo: `C:\Users\DevUser\smart_clean_tool`
 - Branch: `ui/home-cleaner-v2-foundation`
 - Baseline requested for this lane: `8c7b989b9bb6459d697590015908313b97d2bfb5`
 - This is a separate Cleanroom UI/product lane.
@@ -35,13 +35,13 @@ That uncommitted work is a visual-only experiment that threads a derived hero ar
 Planning / foundation work already landed:
 
 - Added implementation plan doc:
-  - [docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md](C:/Users/KickA/smart_clean_tool/docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md)
+  - [docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md](C:/Users/DevUser/smart_clean_tool/docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md)
 - Added shared spacing / radius tokens in:
-  - [ui/ctk_theme.py](C:/Users/KickA/smart_clean_tool/ui/ctk_theme.py)
+  - [ui/ctk_theme.py](C:/Users/DevUser/smart_clean_tool/ui/ctk_theme.py)
 - Added reusable UI helpers in:
-  - [ui/proof_dashboard.py](C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py)
+  - [ui/proof_dashboard.py](C:/Users/DevUser/smart_clean_tool/ui/proof_dashboard.py)
 - Rewired Home and Cleaner to use shared helpers in:
-  - [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py)
+  - [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py)
 
 Shared helper targets now present:
 
@@ -60,35 +60,35 @@ Important compatibility fix already landed:
 Primary build points:
 
 - Home builder:
-  - [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2022)
+  - [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py:2022)
 - Cleaner builder:
-  - [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3075)
+  - [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py:3075)
 
 Shared state sync points:
 
 - Home state sync:
-  - [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:780)
+  - [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py:780)
 - Cleaner state sync:
-  - [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:670)
+  - [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py:670)
 
 Shared helper definitions:
 
-- [ui/proof_dashboard.py](C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:42)
+- [ui/proof_dashboard.py](C:/Users/DevUser/smart_clean_tool/ui/proof_dashboard.py:42)
 
 Brand / asset paths:
 
-- [brand.py](C:/Users/KickA/smart_clean_tool/brand.py)
+- [brand.py](C:/Users/DevUser/smart_clean_tool/brand.py)
 
 ## Visual asset experiment in working tree
 
 User asked to use this external reference image in the UI:
 
-- `C:\Users\KickA\Downloads\Gemini_Generated_Image_f7f4plf7f4plf7f4.png`
+- `C:\Users\DevUser\Downloads\Gemini_Generated_Image_f7f4plf7f4plf7f4.png`
 
 Approach taken in working tree:
 
 - Created a derived crop:
-  - [assets/brand/cleanroom-proof-hero.png](C:/Users/KickA/smart_clean_tool/assets/brand/cleanroom-proof-hero.png)
+  - [assets/brand/cleanroom-proof-hero.png](C:/Users/DevUser/smart_clean_tool/assets/brand/cleanroom-proof-hero.png)
 - Did not drop the full external "The Proof Foundry" wordmark into Cleanroom unchanged.
 - Cropped the central emblem/slate area only, so the art reads as industrial proof/trust texture instead of conflicting product naming.
 - Added a new brand asset path:
@@ -101,10 +101,10 @@ Approach taken in working tree:
 
 Files touched by this uncommitted visual work:
 
-- [brand.py](C:/Users/KickA/smart_clean_tool/brand.py)
-- [ui/proof_dashboard.py](C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py)
-- [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py)
-- [assets/brand/cleanroom-proof-hero.png](C:/Users/KickA/smart_clean_tool/assets/brand/cleanroom-proof-hero.png)
+- [brand.py](C:/Users/DevUser/smart_clean_tool/brand.py)
+- [ui/proof_dashboard.py](C:/Users/DevUser/smart_clean_tool/ui/proof_dashboard.py)
+- [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py)
+- [assets/brand/cleanroom-proof-hero.png](C:/Users/DevUser/smart_clean_tool/assets/brand/cleanroom-proof-hero.png)
 
 ## Verification for current working tree
 
@@ -169,7 +169,7 @@ Prefer:
 
 ## Good files to open first
 
-1. [docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md](C:/Users/KickA/smart_clean_tool/docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md)
-2. [ui/proof_dashboard.py](C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py)
-3. [startup_manager_gui.py](C:/Users/KickA/smart_clean_tool/startup_manager_gui.py)
-4. [brand.py](C:/Users/KickA/smart_clean_tool/brand.py)
+1. [docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md](C:/Users/DevUser/smart_clean_tool/docs/HOME_CLEANER_V2_IMPLEMENTATION_PLAN.md)
+2. [ui/proof_dashboard.py](C:/Users/DevUser/smart_clean_tool/ui/proof_dashboard.py)
+3. [startup_manager_gui.py](C:/Users/DevUser/smart_clean_tool/startup_manager_gui.py)
+4. [brand.py](C:/Users/DevUser/smart_clean_tool/brand.py)

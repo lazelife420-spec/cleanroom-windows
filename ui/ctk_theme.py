@@ -153,7 +153,22 @@ def button(master, text: str, command, *, fg_color: str, hover_color: str,
     if width is not None:
         opts['width'] = width
     opts.update(kw)
-    return ctk.CTkButton(master, **opts)
+    takefocus = opts.pop('takefocus', None)
+    btn = ctk.CTkButton(master, **opts)
+    if takefocus:
+        # Pass takefocus down to underlying canvas manually, though CTkButton handles focus internally
+        btn._canvas.configure(takefocus=1)
+        def _on_focus_in(e):
+            btn.configure(border_width=2, border_color=hover_color)
+        def _on_focus_out(e):
+            btn.configure(border_width=opts.get('border_width', 0), border_color=opts.get('border_color', 'transparent'))
+        def _on_enter(e):
+            if command: command()
+        btn.bind('<FocusIn>', _on_focus_in)
+        btn.bind('<FocusOut>', _on_focus_out)
+        btn.bind('<Return>', _on_enter)
+        btn.bind('<space>', _on_enter)
+    return btn
 
 
 def switch(master, text: str, variable, command=None, *, text_color: str,

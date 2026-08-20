@@ -45,24 +45,24 @@ to those module names.
 
 These references required code changes before any file move:
 
-- [main.py](C:/Users/KickA/smart_clean_tool/main.py):747 imports `smart_config`
+- [main.py](C:/Users/DevUser/smart_clean_tool/main.py):747 imports `smart_config`
   for profile-based cleanup flow
-- [main.py](C:/Users/KickA/smart_clean_tool/main.py):797 imports
+- [main.py](C:/Users/DevUser/smart_clean_tool/main.py):797 imports
   `archive_manager` for `--archive` summary/browse/manage CLI flows
-- [dashboard.py](C:/Users/KickA/smart_clean_tool/dashboard.py):97 calls into
+- [dashboard.py](C:/Users/DevUser/smart_clean_tool/dashboard.py):97 calls into
   `archive_manager.apply_prune(...)`
-- [dashboard.py](C:/Users/KickA/smart_clean_tool/dashboard.py):560 imports
+- [dashboard.py](C:/Users/DevUser/smart_clean_tool/dashboard.py):560 imports
   `archive_manager` for archive summary and browsing
-- [archive_manager.py](C:/Users/KickA/smart_clean_tool/archive_manager.py):12
+- [archive_manager.py](C:/Users/DevUser/smart_clean_tool/archive_manager.py):12
   is a compatibility wrapper, which confirms there are still legacy callers
 
 ## Docs-Only References
 
 These appear informational and would not block runtime if updated later:
 
-- [docs/CHATGPT_PROJECT_AUDIT.md](C:/Users/KickA/smart_clean_tool/docs/CHATGPT_PROJECT_AUDIT.md)
+- [docs/CHATGPT_PROJECT_AUDIT.md](C:/Users/DevUser/smart_clean_tool/docs/CHATGPT_PROJECT_AUDIT.md)
   describes the legacy modules and their risks
-- [README_SMART.md](C:/Users/KickA/smart_clean_tool/legacy/smart_cleaner/README_SMART.md)
+- [README_SMART.md](C:/Users/DevUser/smart_clean_tool/legacy/smart_cleaner/README_SMART.md)
   is the legacy product README and references `dashboard.py`, `smart_config.py`,
   `smart_scheduler.py`, and `smart_config.yaml`
 
@@ -80,12 +80,12 @@ Notes:
 
 ### CI
 
-- [.github/workflows/ci.yml](C:/Users/KickA/smart_clean_tool/.github/workflows/ci.yml)
+- [.github/workflows/ci.yml](C:/Users/DevUser/smart_clean_tool/.github/workflows/ci.yml)
   does not reference the legacy smart-cleaner modules directly
 
 ### Release-surface checks
 
-- [scripts/verify_release_surface.py](C:/Users/KickA/smart_clean_tool/scripts/verify_release_surface.py)
+- [scripts/verify_release_surface.py](C:/Users/DevUser/smart_clean_tool/scripts/verify_release_surface.py)
   does not import or require the legacy smart-cleaner modules directly
 
 ### Packaging / installer / scripts

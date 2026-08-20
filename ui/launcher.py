@@ -87,6 +87,7 @@ def run_launch_splash(
     done = {'called': False}
 
     def _finish():
+        print("DEBUG: splash _finish called")
         if done['called']:
             return
         done['called'] = True
@@ -97,9 +98,11 @@ def run_launch_splash(
         on_complete()
 
     def _fade_in(step=0):
+        print(f"DEBUG: _fade_in step={step}")
         try:
             splash.attributes('-alpha', min(1.0, step / 8.0))
-        except Exception:
+        except Exception as e:
+            print(f"DEBUG: fade_in error: {e}")
             _tick()
             return
         if step < 8:
@@ -108,9 +111,11 @@ def run_launch_splash(
             _tick()
 
     def _fade_out(step=8):
+        print(f"DEBUG: _fade_out step={step}")
         try:
             splash.attributes('-alpha', step / 8.0)
-        except Exception:
+        except Exception as e:
+            print(f"DEBUG: fade_out error: {e}")
             _finish()
             return
         if step > 0:
@@ -119,6 +124,7 @@ def run_launch_splash(
             _finish()
 
     def _tick():
+        print(f"DEBUG: _tick progress={progress['v']}")
         step_idx['i'] = min(step_idx['i'] + 1, len(LAUNCH_STEPS) - 1)
         status_var.set(LAUNCH_STEPS[step_idx['i']])
         progress['v'] = min(1.0, progress['v'] + 0.2)
@@ -126,5 +132,6 @@ def run_launch_splash(
         if progress['v'] < 1.0 and not done['called']:
             splash.after(220, _tick)
 
+    print("DEBUG: splash initialized, scheduling fade in and out")
     splash.after(min_ms, lambda: _fade_out() if not done['called'] else None)
     splash.after(60, _fade_in)

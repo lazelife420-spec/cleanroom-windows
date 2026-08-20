@@ -20,83 +20,83 @@ The product direction is to make Cleanroom feel like a serious local-first produ
 
 ### Main app shell
 
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:365)
+- [`startup_manager_gui.py`](startup_manager_gui.py:365)
   - `StartupManagerGUI` remains the primary composition root for page layout, actions, and state wiring.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:1995)
+- [`startup_manager_gui.py`](startup_manager_gui.py:1995)
   - `_update_page_chrome()` hides the old stacked chrome and keeps page-owned hero sections in control.
 
 ### Home page
 
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2018)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2018)
   - `_build_optimizer_tab()` is the current Home builder.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2022)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2022)
   - Hero block: status, subtitle, and primary CTA row.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2055)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2055)
   - Four top summary cards: review health, startup count, cleanup count, reclaimable size.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2083)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2083)
   - Main Home scroll region.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2091)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2091)
   - "Recent proof" tile row.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2108)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2108)
   - Disk foresight strip.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2123)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2123)
   - "Next recommended action" area with split pane.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2163)
+- [`startup_manager_gui.py`](startup_manager_gui.py:2163)
   - Home recommendations empty state.
 
 ### Cleaner page
 
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3074)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3074)
   - `_build_cleaner_tab()` is the current Cleaner builder.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3078)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3078)
   - Hero block: title, scan state, subtitle, primary CTA row.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3108)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3108)
   - Summary chip strip: candidates, reclaimable size, archive target, category.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3122)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3122)
   - Tool row: dedupe toggle, select all/none, legacy hidden progress control.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3139)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3139)
   - Main Cleaner split workspace.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3147)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3147)
   - Candidate tree/table card.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3174)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3174)
   - Candidate detail panel and row-level actions.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3215)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3215)
   - Cleaner empty state.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3231)
+- [`startup_manager_gui.py`](startup_manager_gui.py:3231)
   - Loading/scanning panel with counters and stop/skip actions.
 
 ### Shared Home + Cleaner state logic
 
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:646)
+- [`startup_manager_gui.py`](startup_manager_gui.py:646)
   - `_scan_display_metrics()` is the shared metric source for both pages.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:666)
+- [`startup_manager_gui.py`](startup_manager_gui.py:666)
   - `_sync_cleaner_state()` is the single source of truth for Cleaner hero, footer, action visibility, and loading/empty/results surface.
-- [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:776)
+- [`startup_manager_gui.py`](startup_manager_gui.py:776)
   - `_sync_home_state()` aligns Home with the same scan lifecycle and custody signals.
-- [`ui/page_state.py`](/C:/Users/KickA/smart_clean_tool/ui/page_state.py:47)
+- [`ui/page_state.py`](ui/page_state.py:47)
   - `cleaner_page_state(...)` defines Cleaner page copy/states.
-- [`ui/page_state.py`](/C:/Users/KickA/smart_clean_tool/ui/page_state.py:113)
+- [`ui/page_state.py`](ui/page_state.py:113)
   - `home_page_state(...)` defines Home page copy/states.
 
 ### Existing reusable UI helpers under `ui/`
 
-- [`ui/page_layout.py`](/C:/Users/KickA/smart_clean_tool/ui/page_layout.py:8)
+- [`ui/page_layout.py`](ui/page_layout.py:8)
   - Shared shell sizing and responsive layout constants already exist.
-- [`ui/page_layout.py`](/C:/Users/KickA/smart_clean_tool/ui/page_layout.py:126)
+- [`ui/page_layout.py`](ui/page_layout.py:126)
   - `sync_split_workspace(...)` already standardizes loading/empty/results split behavior.
-- [`ui/page_layout.py`](/C:/Users/KickA/smart_clean_tool/ui/page_layout.py:149)
+- [`ui/page_layout.py`](ui/page_layout.py:149)
   - `sync_table_empty_view(...)` already standardizes table/detail empty-state switching.
-- [`ui/ctk_theme.py`](/C:/Users/KickA/smart_clean_tool/ui/ctk_theme.py:12)
+- [`ui/ctk_theme.py`](ui/ctk_theme.py:12)
   - Current type scale exists but is minimal and page-specific spacing values still live inline in page builders.
-- [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:13)
+- [`ui/proof_dashboard.py`](ui/proof_dashboard.py:13)
   - `proof_card(...)` is a good precedent for reusable stat card construction.
-- [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:41)
+- [`ui/proof_dashboard.py`](ui/proof_dashboard.py:41)
   - `app_shell_header(...)` shows the repo already accepts shell-level reusable product surfaces.
-- [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:430)
+- [`ui/proof_dashboard.py`](ui/proof_dashboard.py:430)
   - `recent_proof_tile(...)` is already a reusable Home tile primitive.
-- [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:456)
+- [`ui/proof_dashboard.py`](ui/proof_dashboard.py:456)
   - `recommendation_card(...)` is already the nearest existing equivalent to a guided action card.
-- [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:520)
+- [`ui/proof_dashboard.py`](ui/proof_dashboard.py:520)
   - `ProofSummaryCard` is the current right-side Home trust/proof detail surface.
 
 ## Findings
@@ -122,55 +122,55 @@ These should be introduced as reusable helpers, likely under `ui/proof_dashboard
 - `hero_state_panel(...)`
   - Use for the top hero on Home and Cleaner.
   - Current source candidates:
-    - Home hero in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2022)
-    - Cleaner hero in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3078)
+    - Home hero in [`startup_manager_gui.py`](startup_manager_gui.py:2022)
+    - Cleaner hero in [`startup_manager_gui.py`](startup_manager_gui.py:3078)
   - Should accept title, state headline, supporting copy, action slots, and visual tone.
 
 - `trust_stat_tile(...)`
   - Use for compact proof/trust statistics on Home.
   - Current source candidates:
-    - `health_card` in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:2061)
-    - existing `proof_card(...)` in [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:13)
+    - `health_card` in [`startup_manager_gui.py`](startup_manager_gui.py:2061)
+    - existing `proof_card(...)` in [`ui/proof_dashboard.py`](ui/proof_dashboard.py:13)
 
 - `guided_action_card(...)`
   - Use for Home’s recommendation cards.
   - Current source candidates:
-    - `recommendation_card(...)` in [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:456)
+    - `recommendation_card(...)` in [`ui/proof_dashboard.py`](ui/proof_dashboard.py:456)
 
 - `trust_explainer_panel(...)`
   - Use for the right-hand Home panel explaining what the selected action or proof state means.
   - Current source candidates:
-    - `ProofSummaryCard` in [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:520)
+    - `ProofSummaryCard` in [`ui/proof_dashboard.py`](ui/proof_dashboard.py:520)
 
 - `workflow_step_strip(...)`
   - Use for visualizing "Scan -> Preview Receipt -> Archive & Clean -> Restore" in a more deliberate product surface.
   - Current source candidates:
-    - `PROOF_FLOW_TEXT` in [`ui/ctk_theme.py`](/C:/Users/KickA/smart_clean_tool/ui/ctk_theme.py:12)
-    - command-bar proof flow label in [`ui/proof_dashboard.py`](/C:/Users/KickA/smart_clean_tool/ui/proof_dashboard.py:280)
+    - `PROOF_FLOW_TEXT` in [`ui/ctk_theme.py`](ui/ctk_theme.py:12)
+    - command-bar proof flow label in [`ui/proof_dashboard.py`](ui/proof_dashboard.py:280)
 
 ### Cleaner-oriented targets
 
 - `cleaner_summary_tile(...)`
   - Use for candidate count, reclaimable size, archive target, and category summary blocks.
   - Current source candidates:
-    - chip row in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3108)
+    - chip row in [`startup_manager_gui.py`](startup_manager_gui.py:3108)
 
 - `candidate_detail_panel(...)`
   - Use for the Cleaner right-side selected-item detail view.
   - Current source candidates:
-    - detail panel in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3174)
+    - detail panel in [`startup_manager_gui.py`](startup_manager_gui.py:3174)
 
 - `risk_chip(...)`
   - Use for cleaner reason/category severity labeling and risk framing.
   - Current source candidates:
-    - tree `reason` presentation and row hints in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3153)
-    - `_cleanup_reason_hint(...)` in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3310)
+    - tree `reason` presentation and row hints in [`startup_manager_gui.py`](startup_manager_gui.py:3153)
+    - `_cleanup_reason_hint(...)` in [`startup_manager_gui.py`](startup_manager_gui.py:3310)
 
 - `receipt_state_pill(...)`
   - Use for displaying draft/ready/included/not-included proof state.
   - Current source candidates:
-    - Home/Cleaner page-state copy in [`ui/page_state.py`](/C:/Users/KickA/smart_clean_tool/ui/page_state.py:47)
-    - selection-state copy in [`startup_manager_gui.py`](/C:/Users/KickA/smart_clean_tool/startup_manager_gui.py:3272)
+    - Home/Cleaner page-state copy in [`ui/page_state.py`](ui/page_state.py:47)
+    - selection-state copy in [`startup_manager_gui.py`](startup_manager_gui.py:3272)
 
 ## Recommended Safe First Code PR After This
 
