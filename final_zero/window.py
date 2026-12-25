@@ -187,6 +187,8 @@ class FinalZeroWindow(QMainWindow):
     def resizeEvent(self, event):
         if hasattr(self, 'sidebar_footer'):
             self.sidebar_footer.setVisible(self.height() >= 700)
+        if hasattr(self, 'cleaner_dial'):
+            self.cleaner_dial.setVisible(self.height() >= 700)
         super().resizeEvent(event)
 
     def _build_home(self):
@@ -267,9 +269,14 @@ class FinalZeroWindow(QMainWindow):
             Column('name', 'File'), Column('size', 'Size', True), Column('reason', 'Why it was found'),
             Column('folder', 'Location')), checkable=True,
             empty='Ready when you are.\nScan your folders to find files for review.')
+        from final_zero.controls import PritDial
         from final_zero.workflow import WorkflowInstrument
         self.cleaner_workflow = WorkflowInstrument()
-        self.cleaner.work_layout.insertWidget(0, self.cleaner_workflow)
+        review_top = QHBoxLayout()
+        self.cleaner_dial = PritDial()
+        review_top.addWidget(self.cleaner_dial, 0, Qt.AlignmentFlag.AlignTop)
+        review_top.addWidget(self.cleaner_workflow, 1)
+        self.cleaner.work_layout.insertLayout(0, review_top)
         self.scan_btn = button('Scan folders', self.start_scan, kind='primary')
         self.stop_btn = button('Stop scan', self.stop_scan)
         self.stop_btn.hide()
@@ -292,6 +299,13 @@ class FinalZeroWindow(QMainWindow):
         self.reason_filter.currentIndexChanged.connect(lambda: self.cleaner.proxy.set_predicate(
             (lambda row, reason=self.reason_filter.currentData(): row.get('reason') == reason) if self.reason_filter.currentData() else None))
         self.cleaner.filtersReset.connect(lambda: self.reason_filter.setCurrentIndex(0))
+        self.cleaner_dial.set_positions(
+            [(f'reason-{i}', self.reason_filter.itemText(i)) for i in range(self.reason_filter.count())])
+        self.cleaner_dial.positionChanged.connect(self.reason_filter.setCurrentIndex)
+        self.reason_filter.currentIndexChanged.connect(
+            lambda i: self.cleaner_dial.set_position(i, emit=False))
+        self.cleaner_dial.activated.connect(self._review_first_match)
+        self.cleaner_dial.actionRequested.connect(self._cleaner_dial_menu)
         filters.addWidget(self.reason_filter)
         filters.addStretch(1)
         filters.addWidget(self.dedupe)
@@ -307,6 +321,26 @@ class FinalZeroWindow(QMainWindow):
         self.cleaner.detail_actions.addWidget(button('Open file location', lambda: self.open_selected_location(self.cleaner)))
         self.cleaner.detail_actions.addWidget(button('Exclude selected file', self.exclude_selected))
         self.pages.addWidget(self.cleaner)
+
+    def _review_first_match(self, index):
+        """Centre press: focus the first row in the dial-selected filter."""
+        table = self.cleaner.table
+        if table.model().rowCount():
+            table.selectRow(0)
+            table.setFocus()
+
+    def _cleaner_dial_menu(self, action):
+        if action != 'menu':
+            return
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self)
+        for text, fn in (('Check visible', self.check_visible.click),
+                         ('Preview receipt', self.preview),
+                         ('Archive checked…', self.archive_checked),
+                         ('Delete checked…', self.delete_checked)):
+            menu.addAction(text, fn)
+        menu.exec(self.cleaner_dial.mapToGlobal(
+            self.cleaner_dial.rect().center()))
 
     def _build_archive(self):
         self.archive = DataPage('Archive & restore', 'A clear inventory of what moved and where it can go back.', (

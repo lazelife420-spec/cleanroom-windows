@@ -1,7 +1,9 @@
 """Native controls whose physical surfaces follow their real interaction state."""
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QPoint, QRectF, Qt
+import math
+
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QPushButton, QSplitter, QSplitterHandle, QStyle, QStyleOptionButton, QWidget
 from final_zero.skin import nine_slice, part
@@ -270,3 +272,197 @@ class StatusLamp(QWidget):
         painter.setPen(QPen(color.darker(190), 0.8))
         painter.setBrush(lens)
         painter.drawEllipse(QRectF(5, 5, 8, 8))
+
+
+class PritDial(QWidget):
+    """Precision Rotary Interaction Technology — a compact functional dial.
+
+    One ring of weighty detents: rotation steps through named positions and a
+    centre press activates the current one. Deliberately small and honest —
+    no composite readout, no animation loop, no sound.
+    """
+
+    positionChanged = Signal(int)
+    activated = Signal(int)
+    actionRequested = Signal(str)
+
+    _ARC_SWEEP = 270.0          # detents span this arc
+    _ARC_START = 225.0          # degrees, Qt convention (0 = 3 o'clock, CCW)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(112, 112)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+        self._positions: list[tuple[str, str]] = []
+        self._index = 0
+        self._drag_angle = None
+        self.setAccessibleName('PRIT dial')
+        self.setToolTip('PRIT Dial — Precision Rotary Interaction Technology.\n'
+                        'Rotate to step through positions, press the centre to act, '
+                        'right-click for actions. Arrow keys and the wheel rotate when focused.')
+
+    def set_positions(self, positions):
+        self._positions = [(key, label) for key, label in positions]
+        self._index = min(self._index, max(0, len(self._positions) - 1))
+        self._announce()
+        self.update()
+
+    def positions(self):
+        return [key for key, _ in self._positions]
+
+    def position(self):
+        return self._index
+
+    def set_position(self, index, *, emit=True):
+        if not self._positions:
+            return
+        index = max(0, min(index, len(self._positions) - 1))
+        if index == self._index:
+            return
+        self._index = index
+        self._announce()
+        self.update()
+        if emit:
+            self.positionChanged.emit(index)
+
+    def step(self, delta):
+        self.set_position(self._index + delta)
+
+    def _announce(self):
+        if self._positions:
+            key, label = self._positions[self._index]
+            self.setAccessibleName(
+                f'PRIT dial: {label} (position {self._index + 1} of {len(self._positions)})')
+            self.setAccessibleDescription(
+                'Rotate with arrow keys or the wheel, press Enter to act, '
+                'open the context menu for actions.')
+
+    # --- interaction -------------------------------------------------
+
+    def keyPressEvent(self, event):
+        key = event.key()
+        if key in (Qt.Key.Key_Left, Qt.Key.Key_Down):
+            self.step(-1)
+        elif key in (Qt.Key.Key_Right, Qt.Key.Key_Up):
+            self.step(1)
+        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.activated.emit(self._index)
+        else:
+            return super().keyPressEvent(event)
+        event.accept()
+
+    def wheelEvent(self, event):
+        delta = event.angleDelta().y() or event.angleDelta().x()
+        if delta:
+            self.step(-1 if delta > 0 else 1)
+            event.accept()
+
+    def _angle(self, pos):
+        return math.degrees(math.atan2(self.rect().center().y() - pos.y(),
+                                       pos.x() - self.rect().center().x()))
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.RightButton:
+            self.actionRequested.emit('menu')
+            return
+        centre = self.rect().center()
+        radius = min(self.width(), self.height()) / 2
+        dist = math.hypot(event.position().x() - centre.x(), event.position().y() - centre.y())
+        if event.button() == Qt.MouseButton.LeftButton:
+            if dist <= radius * 0.42:
+                self.activated.emit(self._index)
+            elif dist <= radius:
+                self._drag_angle = self._angle(event.position())
+                self.update()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._drag_angle is None or not self._positions:
+            return
+        angle = self._angle(event.position())
+        moved = angle - self._drag_angle
+        if moved > 180:
+            moved -= 360
+        elif moved < -180:
+            moved += 360
+        detent = self._ARC_SWEEP / max(1, len(self._positions) - 1) if len(self._positions) > 1 else 90
+        if abs(moved) >= detent * 0.45:
+            self.step(-1 if moved > 0 else 1)
+            self._drag_angle = angle
+        self.update()
+
+    def mouseReleaseEvent(self, event):
+        if self._drag_angle is not None:
+            self._drag_angle = None
+            self.update()
+        super().mouseReleaseEvent(event)
+
+    # --- paint --------------------------------------------------------
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        side = min(self.width(), self.height())
+        outer = QRectF(self.rect()).adjusted(3, 3, -3, -3)
+        centre = outer.center()
+
+        # Machined bezel
+        bezel = QRadialGradient(centre, side / 2)
+        bezel.setColorAt(0, QColor('#1b242d'))
+        bezel.setColorAt(0.78, QColor('#222d38'))
+        bezel.setColorAt(0.92, QColor('#3a4854'))
+        bezel.setColorAt(1, QColor('#10161d'))
+        painter.setPen(QPen(QColor('#070c12'), 1.4))
+        painter.setBrush(bezel)
+        painter.drawEllipse(outer)
+
+        # Tick ring: one detent per position, lit up to the current one
+        n = len(self._positions)
+        ring_r = side / 2 - 13
+        for i in range(n):
+            frac = i / (n - 1) if n > 1 else 0.5
+            angle = math.radians(self._ARC_START - frac * self._ARC_SWEEP)
+            outer_pt = QPointF(centre.x() + ring_r * math.cos(angle),
+                               centre.y() - ring_r * math.sin(angle))
+            inner_pt = QPointF(centre.x() + (ring_r - 9) * math.cos(angle),
+                               centre.y() - (ring_r - 9) * math.sin(angle))
+            lit = i == self._index
+            painter.setPen(QPen(QColor('#7cecca' if lit else '#4a5d6b'),
+                                2.6 if lit else 1.4))
+            painter.drawLine(inner_pt, outer_pt)
+
+        # Pointer: a machined mark aimed at the current detent
+        if n:
+            frac = self._index / (n - 1) if n > 1 else 0.5
+            angle = math.radians(self._ARC_START - frac * self._ARC_SWEEP)
+            tip = QPointF(centre.x() + (ring_r - 14) * math.cos(angle),
+                          centre.y() - (ring_r - 14) * math.sin(angle))
+            painter.setPen(QPen(QColor('#e9fbf4'), 3.2, Qt.PenStyle.SolidLine,
+                                Qt.PenCapStyle.RoundCap))
+            painter.drawLine(QPointF(centre.x() + (ring_r * 0.52) * math.cos(angle),
+                                     centre.y() - (ring_r * 0.52) * math.sin(angle)), tip)
+
+        # Centre hub
+        hub_r = side * 0.42 / 2
+        hub = QRectF(0, 0, hub_r * 2, hub_r * 2)
+        hub.moveCenter(centre)
+        hub_grad = QRadialGradient(centre, hub_r)
+        hub_grad.setColorAt(0, QColor('#2f3d49'))
+        hub_grad.setColorAt(1, QColor('#151e26'))
+        painter.setPen(QPen(QColor('#070c12'), 1.2))
+        painter.setBrush(hub_grad)
+        painter.drawEllipse(hub)
+        if n:
+            painter.setPen(QColor('#cfe6db'))
+            font = painter.font()
+            font.setPixelSize(max(10, int(side * 0.13)))
+            font.setBold(True)
+            painter.setFont(font)
+            painter.drawText(hub, Qt.AlignmentFlag.AlignCenter, str(self._index + 1))
+
+        # Focus ring
+        if self.hasFocus():
+            painter.setPen(QPen(QColor('#c2f6dd'), 1.4))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(outer.adjusted(2, 2, -2, -2))
