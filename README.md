@@ -18,7 +18,14 @@ Final Zero carries Proof Foundry branding across the desktop shell, proof receip
 
 Repository: [`cleanroom-windows`](https://github.com/lazelife420-spec/cleanroom-windows)
 
-**Latest published GitHub release:** [Final Zero v1.0.10](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10), published August 3, 2026. This is the earlier desktop release.
+**Latest published GitHub release:** [Cleanroom v1.0.10](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10), published August 3, 2026 — `Cleanroom-Setup-1.0.10.exe` + `SHA256SUMS.txt`. The product is now named Final Zero; v1.0.10 is the earlier desktop release.
+
+- Installer SHA-256: `BFEED9A31164B76DC0D18E90B6B083B0F7EA9AFC3A59A789C401304373BD65E1`
+- Installer size: 27,334,124 bytes
+- Windows version metadata: `FileVersion 1.0.10.0`, `ProductVersion 1.0.10.0`
+- This release is unsigned; integrity is provided by the published SHA-256 checksums.
+
+**Latest repo milestone:** [`v1.0.10`](docs/RELEASE-v1.0.10.md) — published
 
 **Local Qt candidate:** v1.2.0 — `FinalZero-Setup-1.2.0.exe`. It is untagged and unpublished; v1.2.0 public release assets have not been published. See [candidate notes and acceptance scope](docs/RELEASE-v1.2.0.md).
 
@@ -86,7 +93,7 @@ the current scope, acceptance criteria and separate task-manager direction.
 |------|----------------|
 | **Safety** | Scanner rescue and contradiction prevention; custody correctness; conservative boundary-aware leftover matching; optional directory and registry targets unchecked by default; explicit Force Remove Programs-list-entry semantics. |
 | **UI** | Home and suite-shell consolidation; Settings and page readability; Uninstaller master/detail redesign; Force Remove stays behind Advanced; Activity Refresh narrow-layout fix. |
-| **Testing and gates** | Zero-failure `ui_merge_gates.py` recovery at four supported geometries; deterministic page activation and geometry settlement; isolated temporary test profiles; expanded regression coverage. |
+| **Testing and gates** | Zero-failure `ui_merge_gates.py` at four supported geometries; deterministic page activation and geometry settlement; isolated temporary test profiles; full Windows test suite 633 passed under canonical Tcl/Tk. |
 
 Full release notes: [`docs/RELEASE-v1.0.10.md`](docs/RELEASE-v1.0.10.md)
 

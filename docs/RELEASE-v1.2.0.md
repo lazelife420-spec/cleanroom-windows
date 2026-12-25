@@ -41,3 +41,5 @@ hashes and report counts are in [Windows qualification](WINDOWS_INSTALL_ACCEPTAN
 Post-rename verification on these artifacts: native package check passed
 (36 modules + 81 assets, no legacy UI) and the packaged smoke passed with tray
 and live readings. Source suite: 1,586 passed / 19 skipped.
+
+Public release (tag, GitHub assets, screenshots): **PENDING_FINAL_BUILD**.

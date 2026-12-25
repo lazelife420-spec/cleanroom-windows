@@ -8,13 +8,9 @@ Cleanroom is a Proof Foundry product.
 
 Release preparation base: `4469cfca5f7448e5910ac63b8cc9dcb84b57a405`.
 
-Release-prep commit: `PENDING_COMMIT`.
+Release tag: [`v1.0.10`](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10) at `9ec700fcc2be5e5ede2877eb605902e78b33beb5`.
 
-## Screenshots
-
-![Cleanroom Review](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/cleanroom-review.png)
-
-![Cleanroom Activity Ledger](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/cleanroom-activity-ledger.png)
+Final artifact build commit: `657a9bdfc319dba97af0f6083ba68598731cef53`.
 
 ## Highlights
 
@@ -37,7 +33,7 @@ Release-prep commit: `PENDING_COMMIT`.
 - Zero-failure `ui_merge_gates.py` across 1080×700, 1050×680, 920×580, and 1920×1080.
 - Deterministic page activation and geometry settlement.
 - Isolated temporary test profiles.
-- Expanded regression coverage: 589 tests, 0 failures.
+- Full Windows test suite: 633 passed under the canonical Tcl/Tk environment; zero-failure `ui_merge_gates.py` at 1080×700, 1050×680, 920×580, and 1920×1080.
 
 ## Build procedure
 
@@ -51,10 +47,32 @@ Expected outputs:
 - `dist\Cleanroom\Cleanroom.exe`
 - `dist\Cleanroom-Setup-1.0.10.exe`
 
+## Artifact identity
+
+Final v1.0.10 artifacts were produced from the merged source commit:
+
+`657a9bdfc319dba97af0f6083ba68598731cef53`
+
+| File | Bytes | SHA-256 |
+|------|-------|---------|
+| `Cleanroom-Setup-1.0.10.exe` | 27,334,124 | `bfeed9a31164b76dc0d18e90b6b083b0f7ea9afc3a59a789c401304373bd65e1` |
+| `Cleanroom/Cleanroom.exe` | 7,251,643 | `4b00ee7db81a0e4cc66a332e22b8d316ee91f3bbfcf3d40947b8a9820f62651c` |
+
+Windows RT_VERSION metadata: `FileVersion 1.0.10.0` and `ProductVersion 1.0.10.0`.
+
+Validation summary:
+
+- packaged smoke passed
+- installed smoke passed
+- installed executable equals the portable executable
+- a fresh `.cleanroom-receipt` was generated
+- no Cleanroom process, temporary profile, child process, or socket remained
+- signing status: unsigned
+
 ## Downloads
 
-- `Cleanroom-Setup-1.0.10.exe`
-- `SHA256SUMS.txt` (PENDING_FINAL_BUILD)
+- [`Cleanroom-Setup-1.0.10.exe`](https://github.com/lazelife420-spec/cleanroom-windows/releases/download/v1.0.10/Cleanroom-Setup-1.0.10.exe)
+- `SHA256SUMS.txt` (final custody hashes)
 
 ## Verification
 
@@ -64,20 +82,13 @@ Check the installer hash before running:
 Get-FileHash .\Cleanroom-Setup-1.0.10.exe -Algorithm SHA256
 ```
 
-Compare against `SHA256SUMS.txt` from the final artifact PR.
+Compare against `SHA256SUMS.txt` from this release.
 
-## Verify provenance
+## Publication status
 
-Release artifacts are built by GitHub Actions and include artifact attestations:
-
-```powershell
-gh attestation verify .\Cleanroom-Setup-1.0.10.exe --repo lazelife420-spec/cleanroom-windows
-```
-
-## Publication blockers
-
-- GitHub Actions account restriction remains unresolved; publication is not authorized in this PR.
-- Final artifacts and checksums will be produced and verified in a separate final-artifact PR after this release preparation merges.
+- GitHub release [`v1.0.10`](https://github.com/lazelife420-spec/cleanroom-windows/releases/tag/v1.0.10) is published.
+- Final artifacts and checksums were produced and custody-verified before upload.
+- Download: `Cleanroom-Setup-1.0.10.exe` + `SHA256SUMS.txt`.
 
 ## Deferred item
 
@@ -88,4 +99,3 @@ gh attestation verify .\Cleanroom-Setup-1.0.10.exe --repo lazelife420-spec/clean
 - Not a one-click cleaner
 - Not automatic cleanup
 - Not a tool-laundry page — only real, working actions are listed
-- Not a public release until the final artifact PR and tag are authorized
