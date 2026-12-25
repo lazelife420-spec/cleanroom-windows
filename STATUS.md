@@ -20,7 +20,9 @@ The current 120.103-second six-icon Performance phase used 22.728% of one CPU
 core (1.4205% of the guest), peaked at 147.664 MiB RSS and had an 82.198 ms maximum
 GUI heartbeat gap. Hidden six-icon monitoring used 2.966% of one core. These are
 instrumented Windows 10 Sandbox measurements, not bare-metal or long-soak results.
-Exact evidence is in `build/monitor/verified-artifacts-0.3.2.json`.
+Exact evidence was recorded in `build/monitor/verified-artifacts-0.3.2.json` on the
+acceptance machine; `build/` artifacts and prior baselines are not committed to this
+repository and are not present in this checkout.
 
 The historical 0.3.1 source suite passed **1,219 tests / 19 skipped** in 107.56 seconds;
 its packaged smoke passed **61 checks**, both with native exit 0. The Windows 10

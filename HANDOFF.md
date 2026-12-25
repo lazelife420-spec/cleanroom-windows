@@ -51,9 +51,10 @@ used 22.728% of one CPU core (1.4205% of the guest), peaked at 147.664 MiB RSS a
 had an 82.198 ms maximum GUI heartbeat gap. The process phase used 11.772% of one
 core with a 42.118 ms maximum gap; hidden six-icon monitoring used 2.966% of one
 core. Both QA workers stopped. These are instrumented guest measurements, not
-bare-metal, long-soak or comparative speed claims. Exact evidence is in
-`build/monitor/verified-artifacts-0.3.2.json`. The 0.3.1 and 0.3.0 results below
-remain historical; their immutable indices and baseline payloads remain intact.
+bare-metal, long-soak or comparative speed claims. Exact evidence was recorded in
+`build/monitor/verified-artifacts-0.3.2.json` on the acceptance machine (`build/`
+artifacts are not committed). The 0.3.1 and 0.3.0 results below
+remain historical; their indices and baseline payloads are not present in this checkout.
 
 Version 0.3.1 adds shared colors with explicit meanings: measured work is mint,
 information/throughput blue, suspension amber, newly observed processes violet
