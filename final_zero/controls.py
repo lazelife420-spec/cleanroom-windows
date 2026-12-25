@@ -466,3 +466,46 @@ class PritDial(QWidget):
             painter.setPen(QPen(QColor('#c2f6dd'), 1.4))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawEllipse(outer.adjusted(2, 2, -2, -2))
+
+
+class Sparkline(QWidget):
+    """A bounded bar trace of recent per-day counts; no animation loop."""
+
+    def __init__(self, parent=None, bars=30):
+        super().__init__(parent)
+        self._bars = bars
+        self._values: list[int] = []
+        self.setMinimumHeight(36)
+        self.setAccessibleName('Recent activity history')
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+
+    def set_values(self, values):
+        self._values = list(values)[-self._bars:]
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = self.rect().adjusted(2, 2, -2, -2)
+        painter.setPen(QPen(QColor('#1d2c36'), 1))
+        painter.setBrush(QColor('#0a141a'))
+        painter.drawRoundedRect(rect, 4, 4)
+        if self.hasFocus() or self.underMouse():
+            painter.setPen(QPen(QColor('#3d5b54'), 1))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(rect.adjusted(1, 1, -1, -1), 3, 3)
+        if not self._values:
+            painter.setPen(QColor('#5e7280'))
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, 'No activity yet')
+            return
+        peak = max(1, max(self._values))
+        gap = 2.0
+        bar_w = max(1.5, (rect.width() - gap * (len(self._values) - 1)) / len(self._values))
+        x = rect.left()
+        base = rect.bottom() - 3
+        for value in self._values:
+            h = max(3.0, (rect.height() - 8) * value / peak) if value else 2.0
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor('#40d9c7' if value else '#233440'))
+            painter.drawRoundedRect(QRectF(x, base - h, bar_w, h), 1.2, 1.2)
+            x += bar_w + gap

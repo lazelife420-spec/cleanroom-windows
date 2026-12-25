@@ -133,7 +133,19 @@ class FinalZeroWindow(QMainWindow):
         product_brand.addWidget(label('FINALZERO', kind='sectionTitle'))
         product_brand.addStretch(1)
         nav.addWidget(self.product_nameplate)
-        nav.addSpacing(14)
+        nav.addSpacing(12)
+        from final_zero.controls import PritDial
+        self.nav_dial = PritDial()
+        self.nav_dial.setFixedSize(124, 124)
+        dial_host = QHBoxLayout()
+        dial_host.addStretch(1)
+        dial_host.addWidget(self.nav_dial)
+        dial_host.addStretch(1)
+        nav.addLayout(dial_host)
+        self.nav_dial_caption = label('', kind='eyebrow')
+        self.nav_dial_caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        nav.addWidget(self.nav_dial_caption)
+        nav.addSpacing(10)
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
         self.nav_buttons = []
@@ -168,6 +180,12 @@ class FinalZeroWindow(QMainWindow):
             self.nav_buttons.append(b)
             nav_items.addWidget(b)
         self.nav_buttons[0].setChecked(True)
+        self.nav_dial.set_positions(
+            [(f'page-{i}', title) for i, (title, icon) in enumerate(entries)])
+        self.nav_dial.positionChanged.connect(self.navigate)
+        self.nav_dial.positionChanged.connect(
+            lambda i: self.nav_dial_caption.setText(entries[i][0].upper()))
+        self.nav_dial_caption.setText('HOME')
         nav_items.addStretch(1)
         nav_scroll.setWidget(nav_host)
         nav.addWidget(nav_scroll, 1)
@@ -249,6 +267,10 @@ class FinalZeroWindow(QMainWindow):
             self.metric_values.append(value)
             metrics.addWidget(frame, 1)
         body_layout.addLayout(metrics)
+        from final_zero.controls import Sparkline
+        self.home_sparkline = Sparkline()
+        self.home_sparkline.setToolTip('Recorded actions per day, newest on the right.')
+        body_layout.addWidget(self.home_sparkline)
         latest, layout = card('Latest recorded action')
         latest.material = 'paper'
         latest.setStyleSheet('QLabel {color:#29353b;}')
@@ -662,6 +684,11 @@ class FinalZeroWindow(QMainWindow):
     def navigate(self, index):
         self.pages.setCurrentIndex(index)
         self.nav_buttons[index].setChecked(True)
+        self.nav_dial.set_position(index, emit=False)
+        entries = ('HOME', 'CLEAN FILES', 'ARCHIVE / RESTORE', 'ACTIVITY', 'STARTUP',
+                   'PROGRAMS', 'REGISTRY REPAIR', 'SCHEDULE', 'SETTINGS')
+        if index < len(entries):
+            self.nav_dial_caption.setText(entries[index])
         self.nav_scroll.ensureWidgetVisible(self.nav_buttons[index], 0, 8)
         self._pending_inventory_page = None
         if self.runner.task and (
@@ -1324,6 +1351,13 @@ class FinalZeroWindow(QMainWindow):
         self.metric_values[1].setText(f'{snapshot["available_count"]:,}')
         self.metric_values[2].setText(engine.human_size(snapshot['archived_bytes']))
         self.metric_values[3].setText(f'{len(receipts.list_receipt_files()):,}')
+        import datetime
+        from collections import Counter
+        days = Counter(str(a.get('when') or '')[:10] for a in snapshot['actions'])
+        today = datetime.date.today()
+        self.home_sparkline.set_values(
+            [days.get((today - datetime.timedelta(days=offset)).isoformat(), 0)
+             for offset in range(29, -1, -1)])
         from final_zero.recent_activity import recent_action
         recent = recent_action(snapshot)
         self.receipt_summary.setText(recent['headline'])
