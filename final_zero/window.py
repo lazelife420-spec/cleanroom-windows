@@ -145,6 +145,9 @@ class FinalZeroWindow(QMainWindow):
         self.nav_dial_caption = label('', kind='eyebrow')
         self.nav_dial_caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
         nav.addWidget(self.nav_dial_caption)
+        self.nav_stats = label('', kind='muted', wrap=True)
+        self.nav_stats.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        nav.addWidget(self.nav_stats)
         nav.addSpacing(10)
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
@@ -347,6 +350,12 @@ class FinalZeroWindow(QMainWindow):
         self.cleaner_dial.activated.connect(self._review_first_match)
         self.cleaner_dial.actionRequested.connect(self._cleaner_dial_menu)
         filters.addWidget(self.reason_filter)
+        self.category_chips = []
+        for i in range(self.reason_filter.count()):
+            chip = button('', lambda checked=False, idx=i: self.reason_filter.setCurrentIndex(idx))
+            chip.setMinimumHeight(24)
+            self.category_chips.append(chip)
+            filters.addWidget(chip)
         filters.addStretch(1)
         filters.addWidget(self.dedupe)
         self.cleaner.work_layout.insertLayout(2, filters)
@@ -360,7 +369,19 @@ class FinalZeroWindow(QMainWindow):
         self.cleaner.search.textChanged.connect(self._update_actions)
         self.cleaner.detail_actions.addWidget(button('Open file location', lambda: self.open_selected_location(self.cleaner)))
         self.cleaner.detail_actions.addWidget(button('Exclude selected file', self.exclude_selected))
+        self._refresh_category_chips()
         self.pages.addWidget(self.cleaner)
+
+    def _refresh_category_chips(self):
+        """Show real candidate counts beside each filter category."""
+        from collections import Counter
+        counts = Counter(row.get('reason') for row in self.cleaner.model.rows)
+        for index, chip in enumerate(self.category_chips):
+            reason = self.reason_filter.itemData(index)
+            label_text = self.reason_filter.itemText(index)
+            count = len(self.cleaner.model.rows) if not reason else counts.get(reason, 0)
+            chip.setText(f'{label_text} · {count:,}')
+            chip.setVisible(bool(count) or not reason)
 
     def _review_first_match(self, index):
         """Centre press: focus the first row in the dial-selected filter."""
@@ -1362,6 +1383,10 @@ class FinalZeroWindow(QMainWindow):
         recent = recent_action(snapshot)
         self.receipt_summary.setText(recent['headline'])
         self.receipt_open.setEnabled(bool(snapshot.get('latest_receipt')))
+        self.nav_stats.setText(
+            f'{snapshot["available_count"]:,} restorable · '
+            f'{engine.human_size(snapshot["archived_bytes"])} in archive')
+        self._refresh_category_chips()
         self.home_recent.setText(recent['headline'])
         self.home_recovery.setText(recent['detail'])
         self.home_recent_action.setText(recent['next_label'])
@@ -1413,6 +1438,7 @@ class FinalZeroWindow(QMainWindow):
             self.last_scan = result
             self.cleaner.model.replace(self._candidate_rows(result['items']))
             self.metric_values[0].setText(f'{len(result["items"]):,}')
+            self._refresh_category_chips()
             self.stop_btn.setEnabled(True)
             prog = result['progress']
             incomplete = bool(prog.get('limit_reached') or prog.get('summarized_folders') or prog.get('skipped_folders'))
@@ -1428,6 +1454,7 @@ class FinalZeroWindow(QMainWindow):
             rows = self.cleaner.model.rows + self._candidate_rows(c for c in result if c['path'] not in existing)
             self.cleaner.model.replace(rows)
             self.metric_values[0].setText(str(len(rows)))
+            self._refresh_category_chips()
             self.statusBar().showMessage(f'{len(result)} file(s) added for review. Nothing has moved.')
         elif kind in ('archive', 'delete'):
             moved = {e['src'] for e in result['moved']}
