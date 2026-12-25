@@ -1,0 +1,2930 @@
+[
+  {
+    "nodeid": "tests/test_monitor_acceptance_guard.py::test_real_host_refuses_before_report_or_workspace_mutations",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_acceptance_guard.py",
+    "name": "test_real_host_refuses_before_report_or_workspace_mutations",
+    "function": "test_real_host_refuses_before_report_or_workspace_mutations"
+  },
+  {
+    "nodeid": "tests/test_monitor_acceptance_guard.py::test_only_new_report_inside_prepared_workspace_is_accepted",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_acceptance_guard.py",
+    "name": "test_only_new_report_inside_prepared_workspace_is_accepted",
+    "function": "test_only_new_report_inside_prepared_workspace_is_accepted"
+  },
+  {
+    "nodeid": "tests/test_monitor_acceptance_guard.py::test_missing_output_and_wrong_manifest_are_refused",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_acceptance_guard.py",
+    "name": "test_missing_output_and_wrong_manifest_are_refused",
+    "function": "test_missing_output_and_wrong_manifest_are_refused"
+  },
+  {
+    "nodeid": "tests/test_monitor_acceptance_guard.py::test_service_entry_guards_precede_imports_or_mutations",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_acceptance_guard.py",
+    "name": "test_service_entry_guards_precede_imports_or_mutations",
+    "function": "test_service_entry_guards_precede_imports_or_mutations"
+  },
+  {
+    "nodeid": "tests/test_monitor_artwork.py::test_missing_or_invalid_custom_artwork_uses_monitor_identity",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_artwork.py",
+    "name": "test_missing_or_invalid_custom_artwork_uses_monitor_identity",
+    "function": "test_missing_or_invalid_custom_artwork_uses_monitor_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_artwork.py::test_monitor_meters_are_independent_of_finalzero_frames",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_artwork.py",
+    "name": "test_monitor_meters_are_independent_of_finalzero_frames",
+    "function": "test_monitor_meters_are_independent_of_finalzero_frames"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_cpu_io_warmup_and_reused_pid_never_mix",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_cpu_io_warmup_and_reused_pid_never_mix",
+    "function": "test_cpu_io_warmup_and_reused_pid_never_mix"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_restricted_counters_and_inventory_bounds_are_explicit",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_restricted_counters_and_inventory_bounds_are_explicit",
+    "function": "test_restricted_counters_and_inventory_bounds_are_explicit"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_termination_refuses_changed_identity[created]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_termination_refuses_changed_identity[created]",
+    "function": "test_termination_refuses_changed_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_termination_refuses_changed_identity[executable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_termination_refuses_changed_identity[executable]",
+    "function": "test_termination_refuses_changed_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_termination_records_intent_and_result",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_termination_records_intent_and_result",
+    "function": "test_termination_records_intent_and_result"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_no_termination_without_durable_intent",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_no_termination_without_durable_intent",
+    "function": "test_no_termination_without_durable_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_identity_is_checked_again_after_durable_intent",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_identity_is_checked_again_after_durable_intent",
+    "function": "test_identity_is_checked_again_after_durable_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_protects_essential_and_own_process",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_protects_essential_and_own_process",
+    "function": "test_protects_essential_and_own_process"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_critical_or_unverified_process_is_never_terminated[True]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_critical_or_unverified_process_is_never_terminated[True]",
+    "function": "test_critical_or_unverified_process_is_never_terminated"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_critical_or_unverified_process_is_never_terminated[None]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_critical_or_unverified_process_is_never_terminated[None]",
+    "function": "test_critical_or_unverified_process_is_never_terminated"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_virtual_executable_is_not_an_actionable_identity",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_virtual_executable_is_not_an_actionable_identity",
+    "function": "test_virtual_executable_is_not_an_actionable_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_idle_capacity_does_not_sort_as_busy_cpu",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_idle_capacity_does_not_sort_as_busy_cpu",
+    "function": "test_idle_capacity_does_not_sort_as_busy_cpu"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_details_report_access_denied_and_exact_file_search",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_details_report_access_denied_and_exact_file_search",
+    "function": "test_details_report_access_denied_and_exact_file_search"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_services_do_not_query_unused_extended_configuration",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_services_do_not_query_unused_extended_configuration",
+    "function": "test_services_do_not_query_unused_extended_configuration"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_service_failures_preserve_other_records_and_mark_partial_fields",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_service_failures_preserve_other_records_and_mark_partial_fields",
+    "function": "test_service_failures_preserve_other_records_and_mark_partial_fields"
+  },
+  {
+    "nodeid": "tests/test_monitor_backend.py::test_empty_or_interrupted_service_inventory_is_not_reported_complete",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_backend.py",
+    "name": "test_empty_or_interrupted_service_inventory_is_not_reported_complete",
+    "function": "test_empty_or_interrupted_service_inventory_is_not_reported_complete"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-system-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-system-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-dump-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-dump-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-handle-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-handle-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-runtime-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[True---windows-monitor-runtime-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-system-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-system-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-dump-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-dump-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-handle-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-handle-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-runtime-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr[False---windows-monitor-runtime-acceptance]",
+    "function": "test_actual_acceptance_dispatch_refuses_before_work_with_or_without_stderr"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_internal_fixture_and_helper_refusals_are_noninteractive[options0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_internal_fixture_and_helper_refusals_are_noninteractive[options0]",
+    "function": "test_internal_fixture_and_helper_refusals_are_noninteractive"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_internal_fixture_and_helper_refusals_are_noninteractive[options1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_internal_fixture_and_helper_refusals_are_noninteractive[options1]",
+    "function": "test_internal_fixture_and_helper_refusals_are_noninteractive"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_internal_fixture_and_helper_refusals_are_noninteractive[options2]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_internal_fixture_and_helper_refusals_are_noninteractive[options2]",
+    "function": "test_internal_fixture_and_helper_refusals_are_noninteractive"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_internal_fixture_and_helper_refusals_are_noninteractive[options3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_internal_fixture_and_helper_refusals_are_noninteractive[options3]",
+    "function": "test_internal_fixture_and_helper_refusals_are_noninteractive"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_noninteractive_install_guard_failure_does_not_open_message_box",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_noninteractive_install_guard_failure_does_not_open_message_box",
+    "function": "test_noninteractive_install_guard_failure_does_not_open_message_box"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_regular_gui_install_guard_failure_remains_visible",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_regular_gui_install_guard_failure_remains_visible",
+    "function": "test_regular_gui_install_guard_failure_remains_visible"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_cli_error_with_detached_pipe_is_bounded_and_preserves_failure",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_cli_error_with_detached_pipe_is_bounded_and_preserves_failure",
+    "function": "test_cli_error_with_detached_pipe_is_bounded_and_preserves_failure"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_success_and_deliberate_nonzero_machine_exit_codes_are_preserved",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_success_and_deliberate_nonzero_machine_exit_codes_are_preserved",
+    "function": "test_success_and_deliberate_nonzero_machine_exit_codes_are_preserved"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-system-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-system-acceptance]",
+    "function": "test_real_cli_guest_refusals_exit_without_traceback_or_report"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-dump-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-dump-acceptance]",
+    "function": "test_real_cli_guest_refusals_exit_without_traceback_or_report"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-handle-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-handle-acceptance]",
+    "function": "test_real_cli_guest_refusals_exit_without_traceback_or_report"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-runtime-acceptance]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_real_cli_guest_refusals_exit_without_traceback_or_report[--windows-monitor-runtime-acceptance]",
+    "function": "test_real_cli_guest_refusals_exit_without_traceback_or_report"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_real_cli_guest_refusals_exit_without_traceback_or_report[--acceptance-service]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_real_cli_guest_refusals_exit_without_traceback_or_report[--acceptance-service]",
+    "function": "test_real_cli_guest_refusals_exit_without_traceback_or_report"
+  },
+  {
+    "nodeid": "tests/test_monitor_cli_refusals.py::test_real_windowed_python_refusal_exits_without_console_or_user_interaction",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_cli_refusals.py",
+    "name": "test_real_windowed_python_refusal_exits_without_console_or_user_interaction",
+    "function": "test_real_windowed_python_refusal_exits_without_console_or_user_interaction"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_success_journals_before_capture_and_releases_custody",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_success_journals_before_capture_and_releases_custody",
+    "function": "test_success_journals_before_capture_and_releases_custody"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_empty_or_oversized_dump_cannot_publish[0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_empty_or_oversized_dump_cannot_publish[0]",
+    "function": "test_empty_or_oversized_dump_cannot_publish"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_empty_or_oversized_dump_cannot_publish[31]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_empty_or_oversized_dump_cannot_publish[31]",
+    "function": "test_empty_or_oversized_dump_cannot_publish"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_empty_or_oversized_dump_cannot_publish[536870913]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_empty_or_oversized_dump_cannot_publish[536870913]",
+    "function": "test_empty_or_oversized_dump_cannot_publish"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_helper_error_reaps_before_discard_and_records_failure",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_helper_error_reaps_before_discard_and_records_failure",
+    "function": "test_helper_error_reaps_before_discard_and_records_failure"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_cancel_active_capture_reaps_discards_and_records",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_cancel_active_capture_reaps_discards_and_records",
+    "function": "test_cancel_active_capture_reaps_discards_and_records"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_precancelled_capture_never_opens_target_or_output",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_precancelled_capture_never_opens_target_or_output",
+    "function": "test_precancelled_capture_never_opens_target_or_output"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_timeout_reaps_discards_and_records",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_timeout_reaps_discards_and_records",
+    "function": "test_timeout_reaps_discards_and_records"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_existing_output_is_never_opened_or_overwritten",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_existing_output_is_never_opened_or_overwritten",
+    "function": "test_existing_output_is_never_opened_or_overwritten"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_nonabsolute_or_wrong_suffix_refused_before_capture[relative.dmp]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_nonabsolute_or_wrong_suffix_refused_before_capture[relative.dmp]",
+    "function": "test_nonabsolute_or_wrong_suffix_refused_before_capture"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_nonabsolute_or_wrong_suffix_refused_before_capture[C:/fixture.txt]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_nonabsolute_or_wrong_suffix_refused_before_capture[C:/fixture.txt]",
+    "function": "test_nonabsolute_or_wrong_suffix_refused_before_capture"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_alternate_streams_devices_and_network_paths_refused[C:/fixture.exe:private.dmp]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_alternate_streams_devices_and_network_paths_refused[C:/fixture.exe:private.dmp]",
+    "function": "test_alternate_streams_devices_and_network_paths_refused"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_alternate_streams_devices_and_network_paths_refused[C:/NUL.dmp]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_alternate_streams_devices_and_network_paths_refused[C:/NUL.dmp]",
+    "function": "test_alternate_streams_devices_and_network_paths_refused"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_alternate_streams_devices_and_network_paths_refused[\\\\\\\\?\\\\C:\\\\private.dmp]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_alternate_streams_devices_and_network_paths_refused[\\\\\\\\?\\\\C:\\\\private.dmp]",
+    "function": "test_alternate_streams_devices_and_network_paths_refused"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_alternate_streams_devices_and_network_paths_refused[\\\\\\\\server\\\\share\\\\private.dmp]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_alternate_streams_devices_and_network_paths_refused[\\\\\\\\server\\\\share\\\\private.dmp]",
+    "function": "test_alternate_streams_devices_and_network_paths_refused"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_destination_race_cannot_publish",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_destination_race_cannot_publish",
+    "function": "test_destination_race_cannot_publish"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_intent_journal_failure_prevents_capture_and_closes_target",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_intent_journal_failure_prevents_capture_and_closes_target",
+    "function": "test_intent_journal_failure_prevents_capture_and_closes_target"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_final_journal_failure_preserves_completed_file_and_reports_warning",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_final_journal_failure_preserves_completed_file_and_reports_warning",
+    "function": "test_final_journal_failure_preserves_completed_file_and_reports_warning"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_cleanup_failure_is_explicit_and_all_handles_still_close",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_cleanup_failure_is_explicit_and_all_handles_still_close",
+    "function": "test_cleanup_failure_is_explicit_and_all_handles_still_close"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_native_target_refuses_self_without_opening_handles",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_native_target_refuses_self_without_opening_handles",
+    "function": "test_native_target_refuses_self_without_opening_handles"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_native_target_stale_identity_fails_before_native_open",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_native_target_stale_identity_fails_before_native_open",
+    "function": "test_native_target_stale_identity_fails_before_native_open"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_native_target_held_identity_mismatch_closes_handle",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_native_target_held_identity_mismatch_closes_handle",
+    "function": "test_native_target_held_identity_mismatch_closes_handle"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_helper_invalid_capabilities_never_load_native_api[arguments0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_helper_invalid_capabilities_never_load_native_api[arguments0]",
+    "function": "test_helper_invalid_capabilities_never_load_native_api"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_helper_invalid_capabilities_never_load_native_api[arguments1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_helper_invalid_capabilities_never_load_native_api[arguments1]",
+    "function": "test_helper_invalid_capabilities_never_load_native_api"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_helper_invalid_capabilities_never_load_native_api[arguments2]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_helper_invalid_capabilities_never_load_native_api[arguments2]",
+    "function": "test_helper_invalid_capabilities_never_load_native_api"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_helper_invalid_capabilities_never_load_native_api[arguments3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_helper_invalid_capabilities_never_load_native_api[arguments3]",
+    "function": "test_helper_invalid_capabilities_never_load_native_api"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_helper_exact_native_creation_ticks_required",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_helper_exact_native_creation_ticks_required",
+    "function": "test_helper_exact_native_creation_ticks_required"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_pe_facts_are_file_declarations",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_pe_facts_are_file_declarations",
+    "function": "test_pe_facts_are_file_declarations"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_malformed_pe_is_bounded_and_rejected[70-64]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_malformed_pe_is_bounded_and_rejected[70-64]",
+    "function": "test_malformed_pe_is_bounded_and_rejected"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_malformed_pe_is_bounded_and_rejected[5000-64]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_malformed_pe_is_bounded_and_rejected[5000-64]",
+    "function": "test_malformed_pe_is_bounded_and_rejected"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_malformed_pe_is_bounded_and_rejected[72-1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_malformed_pe_is_bounded_and_rejected[72-1]",
+    "function": "test_malformed_pe_is_bounded_and_rejected"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_malformed_pe_is_bounded_and_rejected[72-16777217]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_malformed_pe_is_bounded_and_rejected[72-16777217]",
+    "function": "test_malformed_pe_is_bounded_and_rejected"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_truncated_pe_is_rejected",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_truncated_pe_is_rejected",
+    "function": "test_truncated_pe_is_rejected"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_acceptance_guard_precedes_writes_or_processes",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_acceptance_guard_precedes_writes_or_processes",
+    "function": "test_acceptance_guard_precedes_writes_or_processes"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_dialog_review_reserves_worker_against_nested_queries",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_dialog_review_reserves_worker_against_nested_queries",
+    "function": "test_dialog_review_reserves_worker_against_nested_queries"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_dialog_close_and_escape_wait_for_cleanup_without_blocking[close]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_dialog_close_and_escape_wait_for_cleanup_without_blocking[close]",
+    "function": "test_dialog_close_and_escape_wait_for_cleanup_without_blocking"
+  },
+  {
+    "nodeid": "tests/test_monitor_dumps.py::test_dialog_close_and_escape_wait_for_cleanup_without_blocking[reject]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_dumps.py",
+    "name": "test_dialog_close_and_escape_wait_for_cleanup_without_blocking[reject]",
+    "function": "test_dialog_close_and_escape_wait_for_cleanup_without_blocking"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_validates_and_filters_without_exposing_native_pointers",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_validates_and_filters_without_exposing_native_pointers",
+    "function": "test_table_validates_and_filters_without_exposing_native_pointers"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_rejects_truncated_and_unsupported_layouts[]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_rejects_truncated_and_unsupported_layouts[]",
+    "function": "test_table_rejects_truncated_and_unsupported_layouts"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_rejects_truncated_and_unsupported_layouts[xxxxxxxxxxxxxxx]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_rejects_truncated_and_unsupported_layouts[xxxxxxxxxxxxxxx]",
+    "function": "test_table_rejects_truncated_and_unsupported_layouts"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_rejects_truncated_and_unsupported_layouts[\\x02\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00xV4\\x12\\x00\\x00\\x00\\x00d\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x96\\x01\\x12\\x00\\x00\\x00\\x07\\x00\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_rejects_truncated_and_unsupported_layouts[\\x02\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00xV4\\x12\\x00\\x00\\x00\\x00d\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x96\\x01\\x12\\x00\\x00\\x00\\x07\\x00\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "function": "test_table_rejects_truncated_and_unsupported_layouts"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_rejects_truncated_and_unsupported_layouts[AB\\x0f\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_rejects_truncated_and_unsupported_layouts[AB\\x0f\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "function": "test_table_rejects_truncated_and_unsupported_layouts"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_rejects_truncated_and_unsupported_layouts[\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00xV4\\x12\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x96\\x01\\x12\\x00\\x00\\x00\\x07\\x00\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_rejects_truncated_and_unsupported_layouts[\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00xV4\\x12\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x01\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x96\\x01\\x12\\x00\\x00\\x00\\x07\\x00\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "function": "test_table_rejects_truncated_and_unsupported_layouts"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_table_rejects_truncated_and_unsupported_layouts[\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00xV4\\x12\\x00\\x00\\x00\\x00d\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x96\\x01\\x12\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_table_rejects_truncated_and_unsupported_layouts[\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00xV4\\x12\\x00\\x00\\x00\\x00d\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x96\\x01\\x12\\x00\\x00\\x00\\x00\\x00\\x03\\x00\\x00\\x00\\x00\\x00\\x00\\x00]",
+    "function": "test_table_rejects_truncated_and_unsupported_layouts"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_unicode_metadata_pointer_is_validated_before_dereference",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_unicode_metadata_pointer_is_validated_before_dereference",
+    "function": "test_unicode_metadata_pointer_is_validated_before_dereference"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_keeps_complete_rows_after_timeout_and_skips_trailing_fragment",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_keeps_complete_rows_after_timeout_and_skips_trailing_fragment",
+    "function": "test_report_keeps_complete_rows_after_timeout_and_skips_trailing_fragment"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages0]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages1]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages2]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages2]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages3]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages4]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages4]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages5]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages5]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_rejects_invalid_structure[messages6]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_rejects_invalid_structure[messages6]",
+    "function": "test_report_rejects_invalid_structure"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_report_size_is_bounded_before_read",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_report_size_is_bounded_before_read",
+    "function": "test_report_size_is_bounded_before_read"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_accepts_only_private_bounded_schema",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_accepts_only_private_bounded_schema",
+    "function": "test_request_accepts_only_private_bounded_schema"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates0]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates1]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates2]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates2]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates3]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates4]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates4]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates5]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates5]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_request_rejects_invalid_bounds_and_identity[updates6]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_request_rejects_invalid_bounds_and_identity[updates6]",
+    "function": "test_request_rejects_invalid_bounds_and_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_broker_timeout_or_cancel_kills_only_owned_helper_and_cleans_private_directory[False]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_broker_timeout_or_cancel_kills_only_owned_helper_and_cleans_private_directory[False]",
+    "function": "test_broker_timeout_or_cancel_kills_only_owned_helper_and_cleans_private_directory"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_broker_timeout_or_cancel_kills_only_owned_helper_and_cleans_private_directory[True]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_broker_timeout_or_cancel_kills_only_owned_helper_and_cleans_private_directory[True]",
+    "function": "test_broker_timeout_or_cancel_kills_only_owned_helper_and_cleans_private_directory"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_cancelled_or_stale_identity_never_launches_helper",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_cancelled_or_stale_identity_never_launches_helper",
+    "function": "test_cancelled_or_stale_identity_never_launches_helper"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_owned_child_file_event_and_pipe_handles_without_source_mutation",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_owned_child_file_event_and_pipe_handles_without_source_mutation",
+    "function": "test_owned_child_file_event_and_pipe_handles_without_source_mutation"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_native_owned_job_is_installed_before_resume_and_kills_helper_on_close",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_native_owned_job_is_installed_before_resume_and_kills_helper_on_close",
+    "function": "test_native_owned_job_is_installed_before_resume_and_kills_helper_on_close"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_real_unresponsive_owned_helper_is_reaped_within_timeout",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_real_unresponsive_owned_helper_is_reaped_within_timeout",
+    "function": "test_real_unresponsive_owned_helper_is_reaped_within_timeout"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_packaged_acceptance_contract_on_owned_objects_only",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_packaged_acceptance_contract_on_owned_objects_only",
+    "function": "test_packaged_acceptance_contract_on_owned_objects_only"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_global_acceptance_guard_precedes_every_fixture_or_query",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_global_acceptance_guard_precedes_every_fixture_or_query",
+    "function": "test_global_acceptance_guard_precedes_every_fixture_or_query"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_guest_acceptance_enables_global_query_only_after_guard",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_guest_acceptance_enables_global_query_only_after_guard",
+    "function": "test_guest_acceptance_enables_global_query_only_after_guard"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_handle_ui_queries_filters_locates_and_exports_real_model",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_handle_ui_queries_filters_locates_and_exports_real_model",
+    "function": "test_handle_ui_queries_filters_locates_and_exports_real_model"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_handle_close_cancels_query_and_waits_for_its_cleanup[close]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_handle_close_cancels_query_and_waits_for_its_cleanup[close]",
+    "function": "test_handle_close_cancels_query_and_waits_for_its_cleanup"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_handle_close_cancels_query_and_waits_for_its_cleanup[reject]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_handle_close_cancels_query_and_waits_for_its_cleanup[reject]",
+    "function": "test_handle_close_cancels_query_and_waits_for_its_cleanup"
+  },
+  {
+    "nodeid": "tests/test_monitor_handles.py::test_handle_export_finishes_before_close_without_cancellation",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_handles.py",
+    "name": "test_handle_export_finishes_before_close_without_cancellation",
+    "function": "test_handle_export_finishes_before_close_without_cancellation"
+  },
+  {
+    "nodeid": "tests/test_monitor_integrity.py::test_integrity_checks_nested_code_against_current_source",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_integrity.py",
+    "name": "test_integrity_checks_nested_code_against_current_source",
+    "function": "test_integrity_checks_nested_code_against_current_source"
+  },
+  {
+    "nodeid": "tests/test_monitor_integrity.py::test_integrity_rejects_missing_or_modified_nested_artwork[missing]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_integrity.py",
+    "name": "test_integrity_rejects_missing_or_modified_nested_artwork[missing]",
+    "function": "test_integrity_rejects_missing_or_modified_nested_artwork"
+  },
+  {
+    "nodeid": "tests/test_monitor_integrity.py::test_integrity_rejects_missing_or_modified_nested_artwork[changed]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_integrity.py",
+    "name": "test_integrity_rejects_missing_or_modified_nested_artwork[changed]",
+    "function": "test_integrity_rejects_missing_or_modified_nested_artwork"
+  },
+  {
+    "nodeid": "tests/test_monitor_native_counters.py::test_default_collector_uses_native_reads_without_psutil_fallback",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_native_counters.py",
+    "name": "test_default_collector_uses_native_reads_without_psutil_fallback",
+    "function": "test_default_collector_uses_native_reads_without_psutil_fallback"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_real_delta_semantics_warmup_reset_and_individual_devices",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_real_delta_semantics_warmup_reset_and_individual_devices",
+    "function": "test_real_delta_semantics_warmup_reset_and_individual_devices"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_gpu_total_is_busiest_engine_not_sum_of_independent_engines",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_gpu_total_is_busiest_engine_not_sum_of_independent_engines",
+    "function": "test_gpu_total_is_busiest_engine_not_sum_of_independent_engines"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_counter_failure_is_partial_without_inventing_zero",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_counter_failure_is_partial_without_inventing_zero",
+    "function": "test_counter_failure_is_partial_without_inventing_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_totals_and_device_rates_share_one_windows_query_and_timestamp",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_totals_and_device_rates_share_one_windows_query_and_timestamp",
+    "function": "test_totals_and_device_rates_share_one_windows_query_and_timestamp"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_failed_shared_counter_read_is_not_retried_within_the_same_frame",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_failed_shared_counter_read_is_not_retried_within_the_same_frame",
+    "function": "test_failed_shared_counter_read_is_not_retried_within_the_same_frame"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_device_addition_rebaselines_total_without_truncating_totals_to_display_limit",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_device_addition_rebaselines_total_without_truncating_totals_to_display_limit",
+    "function": "test_device_addition_rebaselines_total_without_truncating_totals_to_display_limit"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_optional_gpu_and_interface_metadata_failure_preserve_live_counters",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_optional_gpu_and_interface_metadata_failure_preserve_live_counters",
+    "function": "test_optional_gpu_and_interface_metadata_failure_preserve_live_counters"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry[empty]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry[empty]",
+    "function": "test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry[stats_error]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry[stats_error]",
+    "function": "test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry[addresses_error]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry[addresses_error]",
+    "function": "test_empty_or_failed_adapter_metadata_waits_ten_seconds_before_retry"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_native_counter_structures_do_not_accumulate_per_sample",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_native_counter_structures_do_not_accumulate_per_sample",
+    "function": "test_native_counter_structures_do_not_accumulate_per_sample"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_performance_page_uses_existing_sampler_and_exposes_missing_state",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_performance_page_uses_existing_sampler_and_exposes_missing_state",
+    "function": "test_performance_page_uses_existing_sampler_and_exposes_missing_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_device_histories_retain_numeric_samples_without_interface_metadata",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_device_histories_retain_numeric_samples_without_interface_metadata",
+    "function": "test_device_histories_retain_numeric_samples_without_interface_metadata"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance.py::test_csv_export_preserves_missing_values_and_exact_retained_samples",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance.py",
+    "name": "test_csv_export_preserves_missing_values_and_exact_retained_samples",
+    "function": "test_csv_export_preserves_missing_values_and_exact_retained_samples"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance_ui.py::test_utilization_bands_use_real_values_and_explain_the_colors",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance_ui.py",
+    "name": "test_utilization_bands_use_real_values_and_explain_the_colors",
+    "function": "test_utilization_bands_use_real_values_and_explain_the_colors"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance_ui.py::test_missing_counters_never_render_zero_capacity_or_healthy_status",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance_ui.py",
+    "name": "test_missing_counters_never_render_zero_capacity_or_healthy_status",
+    "function": "test_missing_counters_never_render_zero_capacity_or_healthy_status"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance_ui.py::test_pause_resume_and_stale_retained_readings_share_the_existing_sampler",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance_ui.py",
+    "name": "test_pause_resume_and_stale_retained_readings_share_the_existing_sampler",
+    "function": "test_pause_resume_and_stale_retained_readings_share_the_existing_sampler"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance_ui.py::test_device_selection_tracks_identity_across_reorder_disappearance_and_return",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance_ui.py",
+    "name": "test_device_selection_tracks_identity_across_reorder_disappearance_and_return",
+    "function": "test_device_selection_tracks_identity_across_reorder_disappearance_and_return"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance_ui.py::test_network_link_unknown_is_distinct_from_down_and_error_counts_are_highlighted",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance_ui.py",
+    "name": "test_network_link_unknown_is_distinct_from_down_and_error_counts_are_highlighted",
+    "function": "test_network_link_unknown_is_distinct_from_down_and_error_counts_are_highlighted"
+  },
+  {
+    "nodeid": "tests/test_monitor_performance_ui.py::test_sensor_temperature_has_no_invented_thermal_threshold",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_performance_ui.py",
+    "name": "test_sensor_temperature_has_no_invented_thermal_threshold",
+    "function": "test_sensor_temperature_has_no_invented_thermal_threshold"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_inspector_diagnostics_are_main_window_owned_peers",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_inspector_diagnostics_are_main_window_owned_peers",
+    "function": "test_inspector_diagnostics_are_main_window_owned_peers"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_reputation_never_contacts_external_service_before_user_review",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_reputation_never_contacts_external_service_before_user_review",
+    "function": "test_reputation_never_contacts_external_service_before_user_review"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_reputation_rejects_invalid_hash_without_prompt_or_browser[bad]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_reputation_rejects_invalid_hash_without_prompt_or_browser[bad]",
+    "function": "test_reputation_rejects_invalid_hash_without_prompt_or_browser"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_reputation_rejects_invalid_hash_without_prompt_or_browser[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_reputation_rejects_invalid_hash_without_prompt_or_browser[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+    "function": "test_reputation_rejects_invalid_hash_without_prompt_or_browser"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_reputation_rejects_invalid_hash_without_prompt_or_browser[../aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_reputation_rejects_invalid_hash_without_prompt_or_browser[../aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+    "function": "test_reputation_rejects_invalid_hash_without_prompt_or_browser"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_close_and_escape_preserve_action_until_outcome_then_finish_once[close]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_close_and_escape_preserve_action_until_outcome_then_finish_once[close]",
+    "function": "test_close_and_escape_preserve_action_until_outcome_then_finish_once"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_close_and_escape_preserve_action_until_outcome_then_finish_once[reject]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_close_and_escape_preserve_action_until_outcome_then_finish_once[reject]",
+    "function": "test_close_and_escape_preserve_action_until_outcome_then_finish_once"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_main_close_cancels_dump_but_waits_for_cleanup_and_outcome",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_main_close_cancels_dump_but_waits_for_cleanup_and_outcome",
+    "function": "test_main_close_cancels_dump_but_waits_for_cleanup_and_outcome"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_lifecycle.py::test_native_padded_table_headers_have_readable_initial_widths",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_lifecycle.py",
+    "name": "test_native_padded_table_headers_have_readable_initial_widths",
+    "function": "test_native_padded_table_headers_have_readable_initial_widths"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_counters_update_without_resetting_process_identity",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_counters_update_without_resetting_process_identity",
+    "function": "test_counters_update_without_resetting_process_identity"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_cycles_and_reused_parents_do_not_create_unreachable_rows",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_cycles_and_reused_parents_do_not_create_unreachable_rows",
+    "function": "test_cycles_and_reused_parents_do_not_create_unreachable_rows"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_numeric_sort_and_exact_pid_filter",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_numeric_sort_and_exact_pid_filter",
+    "function": "test_numeric_sort_and_exact_pid_filter"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_process_churn_preserves_unrelated_rows_and_removes_only_exited_subtrees",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_process_churn_preserves_unrelated_rows_and_removes_only_exited_subtrees",
+    "function": "test_process_churn_preserves_unrelated_rows_and_removes_only_exited_subtrees"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_one_proxy_refresh_per_frame_preserves_sort_and_filter_updates",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_one_proxy_refresh_per_frame_preserves_sort_and_filter_updates",
+    "function": "test_one_proxy_refresh_per_frame_preserves_sort_and_filter_updates"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_native_index_bounds_do_not_reenter_virtual_row_count",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_native_index_bounds_do_not_reenter_virtual_row_count",
+    "function": "test_native_index_bounds_do_not_reenter_virtual_row_count"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_accessible_cell_text_matches_display_and_updates_with_live_values",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_accessible_cell_text_matches_display_and_updates_with_live_values",
+    "function": "test_accessible_cell_text_matches_display_and_updates_with_live_values"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_every_cached_column_tracks_sibling_insert_remove_and_pid_reuse",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_every_cached_column_tracks_sibling_insert_remove_and_pid_reuse",
+    "function": "test_every_cached_column_tracks_sibling_insert_remove_and_pid_reuse"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_empty_filter_does_not_request_source_cell_data",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_empty_filter_does_not_request_source_cell_data",
+    "function": "test_empty_filter_does_not_request_source_cell_data"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_generation_reset_preserves_user_column_widths_and_visibility",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_generation_reset_preserves_user_column_widths_and_visibility",
+    "function": "test_generation_reset_preserves_user_column_widths_and_visibility"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes0-idle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes0-idle]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes1-idle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes1-idle]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes2-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes2-active]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes3-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes3-active]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes4-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes4-active]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes5-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes5-unavailable]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes6-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes6-unavailable]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes7-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes7-unavailable]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes8-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes8-unavailable]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes9-suspended]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes9-suspended]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_uses_measured_work_separately_from_running_state[changes10-suspended]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_uses_measured_work_separately_from_running_state[changes10-suspended]",
+    "function": "test_activity_uses_measured_work_separately_from_running_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_column_and_native_roles_do_not_reclassify_idle_cpu_as_busy",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_column_and_native_roles_do_not_reclassify_idle_cpu_as_busy",
+    "function": "test_activity_column_and_native_roles_do_not_reclassify_idle_cpu_as_busy"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_semantic_brushes_live_in_native_cells_and_heat_never_colors_ram_as_danger",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_semantic_brushes_live_in_native_cells_and_heat_never_colors_ram_as_danger",
+    "function": "test_semantic_brushes_live_in_native_cells_and_heat_never_colors_ram_as_danger"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_newly_observed_hint_has_initial_baseline_ttl_and_no_departed_ghosts",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_newly_observed_hint_has_initial_baseline_ttl_and_no_departed_ghosts",
+    "function": "test_newly_observed_hint_has_initial_baseline_ttl_and_no_departed_ghosts"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_metadata_warming_is_not_new_but_verified_pid_reuse_is",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_metadata_warming_is_not_new_but_verified_pid_reuse_is",
+    "function": "test_metadata_warming_is_not_new_but_verified_pid_reuse_is"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_new_filter_expires_without_reset_or_mutating_sampler_rows",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_new_filter_expires_without_reset_or_mutating_sampler_rows",
+    "function": "test_new_filter_expires_without_reset_or_mutating_sampler_rows"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_filters_keep_tree_context_but_direct_counts_do_not_count_ancestors",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_filters_keep_tree_context_but_direct_counts_do_not_count_ancestors",
+    "function": "test_activity_filters_keep_tree_context_but_direct_counts_do_not_count_ancestors"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_activity_only_filter_reads_cached_roles_without_copying_row_payload",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_activity_only_filter_reads_cached_roles_without_copying_row_payload",
+    "function": "test_activity_only_filter_reads_cached_roles_without_copying_row_payload"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_export_preserves_zero_and_blocks_spreadsheet_formula",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_export_preserves_zero_and_blocks_spreadsheet_formula",
+    "function": "test_export_preserves_zero_and_blocks_spreadsheet_formula"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_export_json_redaction_and_checksum_integrity",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_export_json_redaction_and_checksum_integrity",
+    "function": "test_export_json_redaction_and_checksum_integrity"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_model.py::test_recorder_finishes_queued_samples_and_enforces_limits",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_model.py",
+    "name": "test_recorder_finishes_queued_samples_and_enforces_limits",
+    "function": "test_recorder_finishes_queued_samples_and_enforces_limits"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_priority_and_affinity_preserve_original_state_before_change",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_priority_and_affinity_preserve_original_state_before_change",
+    "function": "test_priority_and_affinity_preserve_original_state_before_change"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_suspend_resume_can_be_reopened_without_in_memory_ownership",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_suspend_resume_can_be_reopened_without_in_memory_ownership",
+    "function": "test_suspend_resume_can_be_reopened_without_in_memory_ownership"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_repeated_suspend_does_not_increment_windows_suspend_count",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_repeated_suspend_does_not_increment_windows_suspend_count",
+    "function": "test_repeated_suspend_does_not_increment_windows_suspend_count"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_concurrent_action_on_same_generation_is_refused",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_concurrent_action_on_same_generation_is_refused",
+    "function": "test_concurrent_action_on_same_generation_is_refused"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_invalid_controls_do_not_mutate_or_record_intent[priority-Realtime]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_invalid_controls_do_not_mutate_or_record_intent[priority-Realtime]",
+    "function": "test_invalid_controls_do_not_mutate_or_record_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_invalid_controls_do_not_mutate_or_record_intent[affinity-value1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_invalid_controls_do_not_mutate_or_record_intent[affinity-value1]",
+    "function": "test_invalid_controls_do_not_mutate_or_record_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_invalid_controls_do_not_mutate_or_record_intent[affinity-value2]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_invalid_controls_do_not_mutate_or_record_intent[affinity-value2]",
+    "function": "test_invalid_controls_do_not_mutate_or_record_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_invalid_controls_do_not_mutate_or_record_intent[affinity-value3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_invalid_controls_do_not_mutate_or_record_intent[affinity-value3]",
+    "function": "test_invalid_controls_do_not_mutate_or_record_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_invalid_controls_do_not_mutate_or_record_intent[affinity-value4]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_invalid_controls_do_not_mutate_or_record_intent[affinity-value4]",
+    "function": "test_invalid_controls_do_not_mutate_or_record_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_no_action_without_durable_intent",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_no_action_without_durable_intent",
+    "function": "test_no_action_without_durable_intent"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_pid_reuse_after_intent_prevents_mutation",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_pid_reuse_after_intent_prevents_mutation",
+    "function": "test_pid_reuse_after_intent_prevents_mutation"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_failed_result_record_does_not_erase_completed_action",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_failed_result_record_does_not_erase_completed_action",
+    "function": "test_failed_result_record_does_not_erase_completed_action"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_critical_unknown_and_monitor_ancestor_are_protected",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_critical_unknown_and_monitor_ancestor_are_protected",
+    "function": "test_critical_unknown_and_monitor_ancestor_are_protected"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_changed_tree_requires_new_review_and_does_not_expand_targets",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_changed_tree_requires_new_review_and_does_not_expand_targets",
+    "function": "test_changed_tree_requires_new_review_and_does_not_expand_targets"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_tree_termination_is_deepest_first_and_stops_on_failure",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_tree_termination_is_deepest_first_and_stops_on_failure",
+    "function": "test_tree_termination_is_deepest_first_and_stops_on_failure"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_generation_changes_discard_inspection_result",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_generation_changes_discard_inspection_result",
+    "function": "test_generation_changes_discard_inspection_result"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_real_owned_process_metadata_and_action_roundtrip",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_real_owned_process_metadata_and_action_roundtrip",
+    "function": "test_real_owned_process_metadata_and_action_roundtrip"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_real_reviewed_owned_tree_terminates_only_its_generations",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_real_reviewed_owned_tree_terminates_only_its_generations",
+    "function": "test_real_reviewed_owned_tree_terminates_only_its_generations"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_inspector_close_waits_for_action_but_not_read_only_work",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_inspector_close_waits_for_action_but_not_read_only_work",
+    "function": "test_inspector_close_waits_for_action_but_not_read_only_work"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_inspector_graph_history_is_bounded_and_numeric_sort_is_real",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_inspector_graph_history_is_bounded_and_numeric_sort_is_real",
+    "function": "test_inspector_graph_history_is_bounded_and_numeric_sort_is_real"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_inspector_modal_review_reserves_worker_against_graph_timer",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_inspector_modal_review_reserves_worker_against_graph_timer",
+    "function": "test_inspector_modal_review_reserves_worker_against_graph_timer"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_inspector_copy_escapes_spreadsheet_formulas_without_touching_host_clipboard",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_inspector_copy_escapes_spreadsheet_formulas_without_touching_host_clipboard",
+    "function": "test_inspector_copy_escapes_spreadsheet_formulas_without_touching_host_clipboard"
+  },
+  {
+    "nodeid": "tests/test_monitor_process_tools.py::test_repeated_owned_inspections_do_not_grow_ctypes_pointer_type_cache",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_process_tools.py",
+    "name": "test_repeated_owned_inspections_do_not_grow_ctypes_pointer_type_cache",
+    "function": "test_repeated_owned_inspections_do_not_grow_ctypes_pointer_type_cache"
+  },
+  {
+    "nodeid": "tests/test_monitor_qa_lifecycle.py::test_smoke_failure_keeps_nonzero_exit_after_journal_flush",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_qa_lifecycle.py",
+    "name": "test_smoke_failure_keeps_nonzero_exit_after_journal_flush",
+    "function": "test_smoke_failure_keeps_nonzero_exit_after_journal_flush"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_native_visibility_keeps_pointer_width_and_checks_actual_window_state",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_native_visibility_keeps_pointer_width_and_checks_actual_window_state",
+    "function": "test_native_visibility_keeps_pointer_width_and_checks_actual_window_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_native_visibility_does_not_substitute_qt_logical_state",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_native_visibility_does_not_substitute_qt_logical_state",
+    "function": "test_native_visibility_does_not_substitute_qt_logical_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_guest_runtime_guard_precedes_all_output_and_workload",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_guest_runtime_guard_precedes_all_output_and_workload",
+    "function": "test_guest_runtime_guard_precedes_all_output_and_workload"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_guest_runtime_refuses_source_before_output",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_guest_runtime_refuses_source_before_output",
+    "function": "test_guest_runtime_refuses_source_before_output"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_guest_runtime_copies_result_and_only_capture_metadata",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_guest_runtime_copies_result_and_only_capture_metadata",
+    "function": "test_guest_runtime_copies_result_and_only_capture_metadata"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_guest_runtime_preserves_failed_workload",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_guest_runtime_preserves_failed_workload",
+    "function": "test_guest_runtime_preserves_failed_workload"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_diagnostic_dispatch_records_only_bounded_type_metadata",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_diagnostic_dispatch_records_only_bounded_type_metadata",
+    "function": "test_diagnostic_dispatch_records_only_bounded_type_metadata"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_phase_end_counts_stall_before_overdue_heartbeat_is_delivered",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_phase_end_counts_stall_before_overdue_heartbeat_is_delivered",
+    "function": "test_phase_end_counts_stall_before_overdue_heartbeat_is_delivered"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_phase_end_keeps_previously_delivered_stall_and_handles_first_beat_pending",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_phase_end_keeps_previously_delivered_stall_and_handles_first_beat_pending",
+    "function": "test_phase_end_keeps_previously_delivered_stall_and_handles_first_beat_pending"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_fresh_resource_boundary_rejects_ready_sample_after_deadline[102.0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_fresh_resource_boundary_rejects_ready_sample_after_deadline[102.0]",
+    "function": "test_fresh_resource_boundary_rejects_ready_sample_after_deadline"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_fresh_resource_boundary_rejects_ready_sample_after_deadline[102.5]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_fresh_resource_boundary_rejects_ready_sample_after_deadline[102.5]",
+    "function": "test_fresh_resource_boundary_rejects_ready_sample_after_deadline"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_gate.py::test_fresh_resource_boundary_requires_ready_generation_before_deadline",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_gate.py",
+    "name": "test_fresh_resource_boundary_requires_ready_generation_before_deadline",
+    "function": "test_fresh_resource_boundary_requires_ready_generation_before_deadline"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_self_native_layout_conversion_timestamps_and_immutable_sample",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_self_native_layout_conversion_timestamps_and_immutable_sample",
+    "function": "test_self_native_layout_conversion_timestamps_and_immutable_sample"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_resource_reads_run_only_in_owned_worker_and_publish_latest",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_resource_reads_run_only_in_owned_worker_and_publish_latest",
+    "function": "test_resource_reads_run_only_in_owned_worker_and_publish_latest"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_fresh_boundary_cannot_use_in_flight_sample_started_before_request",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_fresh_boundary_cannot_use_in_flight_sample_started_before_request",
+    "function": "test_fresh_boundary_cannot_use_in_flight_sample_started_before_request"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_stop_is_bounded_reports_unreturned_read_and_can_finish_after_return",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_stop_is_bounded_reports_unreturned_read_and_can_finish_after_return",
+    "function": "test_stop_is_bounded_reports_unreturned_read_and_can_finish_after_return"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_failed_native_reader_is_explicit_and_stops_instead_of_returning_zero",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_failed_native_reader_is_explicit_and_stops_instead_of_returning_zero",
+    "function": "test_failed_native_reader_is_explicit_and_stops_instead_of_returning_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_native_self_resources_match_psutil_and_report_real_uptime",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_native_self_resources_match_psutil_and_report_real_uptime",
+    "function": "test_native_self_resources_match_psutil_and_report_real_uptime"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_delayed_native_resource_read_does_not_block_publication_lock_or_heartbeat",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_delayed_native_resource_read_does_not_block_publication_lock_or_heartbeat",
+    "function": "test_delayed_native_resource_read_does_not_block_publication_lock_or_heartbeat"
+  },
+  {
+    "nodeid": "tests/test_monitor_runtime_resources.py::test_runtime_gui_no_longer_calls_psutil_process_resource_queries",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_runtime_resources.py",
+    "name": "test_runtime_gui_no_longer_calls_psutil_process_resource_queries",
+    "function": "test_runtime_gui_no_longer_calls_psutil_process_resource_queries"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_optional_nvml_values_preserve_units_and_unsupported_fields",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_optional_nvml_values_preserve_units_and_unsupported_fields",
+    "function": "test_optional_nvml_values_preserve_units_and_unsupported_fields"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_missing_and_unsupported_gpu_memory_do_not_become_zero",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_missing_and_unsupported_gpu_memory_do_not_become_zero",
+    "function": "test_missing_and_unsupported_gpu_memory_do_not_become_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_gpu_identity_is_independent_of_enumeration_index_and_unavailable_is_not_invented",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_gpu_identity_is_independent_of_enumeration_index_and_unavailable_is_not_invented",
+    "function": "test_gpu_identity_is_independent_of_enumeration_index_and_unavailable_is_not_invented"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_windows_gpu_adapter_memory_is_not_percent_without_capacity",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_windows_gpu_adapter_memory_is_not_percent_without_capacity",
+    "function": "test_windows_gpu_adapter_memory_is_not_percent_without_capacity"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_selected_tray_channels_render_correct_device_and_gap_when_missing",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_selected_tray_channels_render_correct_device_and_gap_when_missing",
+    "function": "test_selected_tray_channels_render_correct_device_and_gap_when_missing"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_gpu_without_stable_identity_can_feed_aggregate_but_never_an_individual_target",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_gpu_without_stable_identity_can_feed_aggregate_but_never_an_individual_target",
+    "function": "test_gpu_without_stable_identity_can_feed_aggregate_but_never_an_individual_target"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_device_picker_persists_missing_targets_and_lists_live_sources",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_device_picker_persists_missing_targets_and_lists_live_sources",
+    "function": "test_device_picker_persists_missing_targets_and_lists_live_sources"
+  },
+  {
+    "nodeid": "tests/test_monitor_sensors.py::test_real_sensor_panel_and_selected_tray_tooltip_use_shared_samples",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_sensors.py",
+    "name": "test_real_sensor_panel_and_selected_tray_tooltip_use_shared_samples",
+    "function": "test_real_sensor_panel_and_selected_tray_tooltip_use_shared_samples"
+  },
+  {
+    "nodeid": "tests/test_monitor_session_journal.py::test_native_envelopes_are_scoped_to_owned_registered_window",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_session_journal.py",
+    "name": "test_native_envelopes_are_scoped_to_owned_registered_window",
+    "function": "test_native_envelopes_are_scoped_to_owned_registered_window"
+  },
+  {
+    "nodeid": "tests/test_monitor_session_journal.py::test_real_native_session_subscription_without_changing_host_session",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_session_journal.py",
+    "name": "test_real_native_session_subscription_without_changing_host_session",
+    "function": "test_real_native_session_subscription_without_changing_host_session"
+  },
+  {
+    "nodeid": "tests/test_monitor_session_journal.py::test_baseline_is_not_login_and_notifications_survive_restart",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_session_journal.py",
+    "name": "test_baseline_is_not_login_and_notifications_survive_restart",
+    "function": "test_baseline_is_not_login_and_notifications_survive_restart"
+  },
+  {
+    "nodeid": "tests/test_monitor_session_journal.py::test_journal_rotation_malformed_records_and_bounded_backlog",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_session_journal.py",
+    "name": "test_journal_rotation_malformed_records_and_bounded_backlog",
+    "function": "test_journal_rotation_malformed_records_and_bounded_backlog"
+  },
+  {
+    "nodeid": "tests/test_monitor_session_journal.py::test_writer_failure_is_visible_and_finishes",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_session_journal.py",
+    "name": "test_writer_failure_is_visible_and_finishes",
+    "function": "test_writer_failure_is_visible_and_finishes"
+  },
+  {
+    "nodeid": "tests/test_monitor_session_journal.py::test_delayed_inventory_cannot_reinstall_owner_after_session_id_reuse",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_session_journal.py",
+    "name": "test_delayed_inventory_cannot_reinstall_owner_after_session_id_reuse",
+    "function": "test_delayed_inventory_cannot_reinstall_owner_after_session_id_reuse"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Running-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Running-active]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Active-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Active-active]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[ESTABLISHED-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[ESTABLISHED-active]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Up-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Up-active]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[stopped-idle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[stopped-idle]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Disconnected-idle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Disconnected-idle]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Disabled-idle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Disabled-idle]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Unavailable-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Unavailable-unavailable]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Down / unavailable-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Down / unavailable-unavailable]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[start_pending-warning]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[start_pending-warning]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[paused-warning]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[paused-warning]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[TIME_WAIT-warning]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[TIME_WAIT-warning]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Warning-warning]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Warning-warning]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Failed-danger]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Failed-danger]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Error-danger]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Error-danger]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Succeeded with errors-danger]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Succeeded with errors-danger]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Succeeded-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Succeeded-active]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Enabled-info]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Enabled-info]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Registered-info]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Registered-info]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[LISTEN-info]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[LISTEN-info]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_reported_states_have_literal_meanings[Information-info]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_reported_states_have_literal_meanings[Information-info]",
+    "function": "test_reported_states_have_literal_meanings"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_system_table_uses_native_cells_and_preserves_zero_and_status_accessibility",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_system_table_uses_native_cells_and_preserves_zero_and_status_accessibility",
+    "function": "test_system_table_uses_native_cells_and_preserves_zero_and_status_accessibility"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_state_filter_combines_with_search_and_clear_restores_every_record",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_state_filter_combines_with_search_and_clear_restores_every_record",
+    "function": "test_state_filter_combines_with_search_and_clear_restores_every_record"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_refresh_keeps_filter_even_when_matching_state_disappears",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_refresh_keeps_filter_even_when_matching_state_disappears",
+    "function": "test_refresh_keeps_filter_even_when_matching_state_disappears"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_native_refresh_preserves_column_layout_and_exact_selection",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_native_refresh_preserves_column_layout_and_exact_selection",
+    "function": "test_native_refresh_preserves_column_layout_and_exact_selection"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_unchanged_snapshot_keeps_native_cells_and_selection_without_reset",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_unchanged_snapshot_keeps_native_cells_and_selection_without_reset",
+    "function": "test_unchanged_snapshot_keeps_native_cells_and_selection_without_reset"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_session_and_update_history_keep_state_text_alongside_color",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_session_and_update_history_keep_state_text_alongside_color",
+    "function": "test_session_and_update_history_keep_state_text_alongside_color"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_service_action_reasons_follow_state_disabled_startup_and_stale_snapshot",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_service_action_reasons_follow_state_disabled_startup_and_stale_snapshot",
+    "function": "test_service_action_reasons_follow_state_disabled_startup_and_stale_snapshot"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_transition_disables_service_actions_and_process_focus_uses_known_pid",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_transition_disables_service_actions_and_process_focus_uses_known_pid",
+    "function": "test_transition_disables_service_actions_and_process_focus_uses_known_pid"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_actual_service_failure_remains_visible_after_successful_inventory_refresh",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_actual_service_failure_remains_visible_after_successful_inventory_refresh",
+    "function": "test_actual_service_failure_remains_visible_after_successful_inventory_refresh"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_panel.py::test_unavailable_empty_and_paused_states_are_distinct",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_panel.py",
+    "name": "test_unavailable_empty_and_paused_states_are_distinct",
+    "function": "test_unavailable_empty_and_paused_states_are_distinct"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_executable_targets_never_export_arguments[\"C:\\\\Program Files\\\\Tool\\\\tool.exe\" --token secret-C:\\\\Program Files\\\\Tool\\\\tool.exe]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_executable_targets_never_export_arguments[\"C:\\\\Program Files\\\\Tool\\\\tool.exe\" --token secret-C:\\\\Program Files\\\\Tool\\\\tool.exe]",
+    "function": "test_executable_targets_never_export_arguments"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_executable_targets_never_export_arguments[C:\\\\Program Files\\\\Tool\\\\tool.exe /password:secret-C:\\\\Program Files\\\\Tool\\\\tool.exe]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_executable_targets_never_export_arguments[C:\\\\Program Files\\\\Tool\\\\tool.exe /password:secret-C:\\\\Program Files\\\\Tool\\\\tool.exe]",
+    "function": "test_executable_targets_never_export_arguments"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_executable_targets_never_export_arguments[powershell.exe -EncodedCommand private-powershell.exe]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_executable_targets_never_export_arguments[powershell.exe -EncodedCommand private-powershell.exe]",
+    "function": "test_executable_targets_never_export_arguments"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_executable_targets_never_export_arguments[https://example.invalid/secret-[URL target omitted]]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_executable_targets_never_export_arguments[https://example.invalid/secret-[URL target omitted]]",
+    "function": "test_executable_targets_never_export_arguments"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_service_review_excludes_raw_arguments",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_service_review_excludes_raw_arguments",
+    "function": "test_service_review_excludes_raw_arguments"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_changed_service_review_cannot_mutate[fingerprint-changed]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_changed_service_review_cannot_mutate[fingerprint-changed]",
+    "function": "test_changed_service_review_cannot_mutate"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_changed_service_review_cannot_mutate[state-4]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_changed_service_review_cannot_mutate[state-4]",
+    "function": "test_changed_service_review_cannot_mutate"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_changed_service_review_cannot_mutate[pid-2000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_changed_service_review_cannot_mutate[pid-2000]",
+    "function": "test_changed_service_review_cannot_mutate"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_changed_service_review_cannot_mutate[created-999.0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_changed_service_review_cannot_mutate[created-999.0]",
+    "function": "test_changed_service_review_cannot_mutate"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_durable_service_intent_precedes_action_and_omits_arguments",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_durable_service_intent_precedes_action_and_omits_arguments",
+    "function": "test_durable_service_intent_precedes_action_and_omits_arguments"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_service_journal_failure_prevents_action",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_service_journal_failure_prevents_action",
+    "function": "test_service_journal_failure_prevents_action"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_critical_or_unknown_service_process_is_protected[True]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_critical_or_unknown_service_process_is_protected[True]",
+    "function": "test_critical_or_unknown_service_process_is_protected"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_critical_or_unknown_service_process_is_protected[None]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_critical_or_unknown_service_process_is_protected[None]",
+    "function": "test_critical_or_unknown_service_process_is_protected"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_new_active_dependent_blocks_stop_without_stopping_dependents",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_new_active_dependent_blocks_stop_without_stopping_dependents",
+    "function": "test_new_active_dependent_blocks_stop_without_stopping_dependents"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_cancelled_restart_does_not_restart_stopped_service",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_cancelled_restart_does_not_restart_stopped_service",
+    "function": "test_cancelled_restart_does_not_restart_stopped_service"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_timeout_reports_requested_without_claiming_running",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_timeout_reports_requested_without_claiming_running",
+    "function": "test_timeout_reports_requested_without_claiming_running"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_post_action_journal_failure_keeps_real_outcome",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_post_action_journal_failure_keeps_real_outcome",
+    "function": "test_post_action_journal_failure_keeps_real_outcome"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_restart_failure_explicitly_preserves_the_completed_stop",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_restart_failure_explicitly_preserves_the_completed_stop",
+    "function": "test_restart_failure_explicitly_preserves_the_completed_stop"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_network_ipv6_and_cancellation_are_explicit",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_network_ipv6_and_cancellation_are_explicit",
+    "function": "test_network_ipv6_and_cancellation_are_explicit"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_machine_journal_never_reads_message_inserts_or_security_log",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_machine_journal_never_reads_message_inserts_or_security_log",
+    "function": "test_machine_journal_never_reads_message_inserts_or_security_log"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_service_fixture_refuses_owner_host_before_writes",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_service_fixture_refuses_owner_host_before_writes",
+    "function": "test_service_fixture_refuses_owner_host_before_writes"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_partial_and_unavailable_service_inventory_are_visible",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_partial_and_unavailable_service_inventory_are_visible",
+    "function": "test_partial_and_unavailable_service_inventory_are_visible"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_refresh_failure_marks_previous_records_stale",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_refresh_failure_marks_previous_records_stale",
+    "function": "test_refresh_failure_marks_previous_records_stale"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_service_ui_reviews_then_runs_once_and_refreshes",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_service_ui_reviews_then_runs_once_and_refreshes",
+    "function": "test_service_ui_reviews_then_runs_once_and_refreshes"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_shutdown_cannot_discard_an_active_service_action",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_shutdown_cannot_discard_an_active_service_action",
+    "function": "test_shutdown_cannot_discard_an_active_service_action"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_service_confirmation_reserves_worker_during_nested_event_loop",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_service_confirmation_reserves_worker_during_nested_event_loop",
+    "function": "test_service_confirmation_reserves_worker_during_nested_event_loop"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_rejected_service_submission_never_claims_working",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_rejected_service_submission_never_claims_working",
+    "function": "test_rejected_service_submission_never_claims_working"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_shutdown_during_review_prevents_later_confirmed_action",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_shutdown_during_review_prevents_later_confirmed_action",
+    "function": "test_shutdown_during_review_prevents_later_confirmed_action"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_system_pid_columns_sort_numerically_and_keep_unavailable_explicit",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_system_pid_columns_sort_numerically_and_keep_unavailable_explicit",
+    "function": "test_system_pid_columns_sort_numerically_and_keep_unavailable_explicit"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_disabled_windows_update_service_is_explicitly_unavailable[initialize]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_disabled_windows_update_service_is_explicitly_unavailable[initialize]",
+    "function": "test_disabled_windows_update_service_is_explicitly_unavailable"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_disabled_windows_update_service_is_explicitly_unavailable[dispatch]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_disabled_windows_update_service_is_explicitly_unavailable[dispatch]",
+    "function": "test_disabled_windows_update_service_is_explicitly_unavailable"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_disabled_windows_update_service_is_explicitly_unavailable[searcher]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_disabled_windows_update_service_is_explicitly_unavailable[searcher]",
+    "function": "test_disabled_windows_update_service_is_explicitly_unavailable"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_disabled_windows_update_service_is_explicitly_unavailable[count]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_disabled_windows_update_service_is_explicitly_unavailable[count]",
+    "function": "test_disabled_windows_update_service_is_explicitly_unavailable"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_disabled_windows_update_service_is_explicitly_unavailable[history]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_disabled_windows_update_service_is_explicitly_unavailable[history]",
+    "function": "test_disabled_windows_update_service_is_explicitly_unavailable"
+  },
+  {
+    "nodeid": "tests/test_monitor_system_tools.py::test_update_history_distinguishes_empty_success_from_partial_failure",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_system_tools.py",
+    "name": "test_update_history_distinguishes_empty_success_from_partial_failure",
+    "function": "test_update_history_distinguishes_empty_success_from_partial_failure"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_preferences_are_independent_normalized_and_atomic",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_preferences_are_independent_normalized_and_atomic",
+    "function": "test_preferences_are_independent_normalized_and_atomic"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_corrupt_preferences_do_not_disappear_or_silently_claim_saved",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_corrupt_preferences_do_not_disappear_or_silently_claim_saved",
+    "function": "test_corrupt_preferences_do_not_disappear_or_silently_claim_saved"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_multiple_instruments_share_sampler_and_remain_live_when_hidden",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_multiple_instruments_share_sampler_and_remain_live_when_hidden",
+    "function": "test_multiple_instruments_share_sampler_and_remain_live_when_hidden"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_close_default_is_explicit_and_explorer_loss_restores_window",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_close_default_is_explicit_and_explorer_loss_restores_window",
+    "function": "test_close_default_is_explicit_and_explorer_loss_restores_window"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_logo_only_idle_has_no_sampler_but_performance_view_can_request_it",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_logo_only_idle_has_no_sampler_but_performance_view_can_request_it",
+    "function": "test_logo_only_idle_has_no_sampler_but_performance_view_can_request_it"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_alerts_can_sample_with_logo_only_and_pause_signal_is_not_recursive",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_alerts_can_sample_with_logo_only_and_pause_signal_is_not_recursive",
+    "function": "test_alerts_can_sample_with_logo_only_and_pause_signal_is_not_recursive"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_stop_ignores_late_frames_and_hides_every_icon",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_stop_ignores_late_frames_and_hides_every_icon",
+    "function": "test_stop_ignores_late_frames_and_hides_every_icon"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_sustained_alerts_are_opt_in_bounded_and_reset_after_missing_data",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_sustained_alerts_are_opt_in_bounded_and_reset_after_missing_data",
+    "function": "test_sustained_alerts_are_opt_in_bounded_and_reset_after_missing_data"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_history_renderer_respects_configured_elapsed_window",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_history_renderer_respects_configured_elapsed_window",
+    "function": "test_history_renderer_respects_configured_elapsed_window"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_tray_history_keeps_pause_gaps_after_long_window_downsampling",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_tray_history_keeps_pause_gaps_after_long_window_downsampling",
+    "function": "test_tray_history_keeps_pause_gaps_after_long_window_downsampling"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-500]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-500]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-1000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-1000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-2000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-2000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-5000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[30-5000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-500]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-500]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-1000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-1000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-2000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-2000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-5000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[60-5000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-500]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-500]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-1000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-1000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-2000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-2000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-5000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[120-5000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-500]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-500]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-1000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-1000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-2000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-2000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-5000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[300-5000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-500]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-500]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-1000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-1000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-2000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-2000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-5000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_normalized_tray_timeline_marks_only_actual_missing_intervals[600-5000]",
+    "function": "test_normalized_tray_timeline_marks_only_actual_missing_intervals"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_each_instrument_tooltip_has_its_own_metric_and_direction",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_each_instrument_tooltip_has_its_own_metric_and_direction",
+    "function": "test_each_instrument_tooltip_has_its_own_metric_and_direction"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_selected_tooltips_preserve_identity_and_real_values_while_paused_or_stale",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_selected_tooltips_preserve_identity_and_real_values_while_paused_or_stale",
+    "function": "test_selected_tooltips_preserve_identity_and_real_values_while_paused_or_stale"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_long_unicode_device_tooltips_fit_windows_without_losing_the_reading",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_long_unicode_device_tooltips_fit_windows_without_losing_the_reading",
+    "function": "test_long_unicode_device_tooltips_fit_windows_without_losing_the_reading"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_invalid_tooltip_readings_match_unavailable_renderer_state[None]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_invalid_tooltip_readings_match_unavailable_renderer_state[None]",
+    "function": "test_invalid_tooltip_readings_match_unavailable_renderer_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_invalid_tooltip_readings_match_unavailable_renderer_state[True]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_invalid_tooltip_readings_match_unavailable_renderer_state[True]",
+    "function": "test_invalid_tooltip_readings_match_unavailable_renderer_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_invalid_tooltip_readings_match_unavailable_renderer_state[-1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_invalid_tooltip_readings_match_unavailable_renderer_state[-1]",
+    "function": "test_invalid_tooltip_readings_match_unavailable_renderer_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_invalid_tooltip_readings_match_unavailable_renderer_state[inf]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_invalid_tooltip_readings_match_unavailable_renderer_state[inf]",
+    "function": "test_invalid_tooltip_readings_match_unavailable_renderer_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_invalid_tooltip_readings_match_unavailable_renderer_state[nan]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_invalid_tooltip_readings_match_unavailable_renderer_state[nan]",
+    "function": "test_invalid_tooltip_readings_match_unavailable_renderer_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_pause_and_stale_render_states_retain_history_instead_of_appending_fake_gaps",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_pause_and_stale_render_states_retain_history_instead_of_appending_fake_gaps",
+    "function": "test_pause_and_stale_render_states_retain_history_instead_of_appending_fake_gaps"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_disabling_icons_restores_hidden_window_before_last_access_disappears",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_disabling_icons_restores_hidden_window_before_last_access_disappears",
+    "function": "test_disabling_icons_restores_hidden_window_before_last_access_disappears"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_customization_roundtrip_keeps_each_instrument",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_customization_roundtrip_keeps_each_instrument",
+    "function": "test_customization_roundtrip_keeps_each_instrument"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_preferences_show_exact_physical_pixels_separately_from_enlarged_inspection",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_preferences_show_exact_physical_pixels_separately_from_enlarged_inspection",
+    "function": "test_preferences_show_exact_physical_pixels_separately_from_enlarged_inspection"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_preview_color_controls_name_the_actual_series_and_disable_unused_secondary",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_preview_color_controls_name_the_actual_series_and_disable_unused_secondary",
+    "function": "test_preview_color_controls_name_the_actual_series_and_disable_unused_secondary"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray.py::test_sampler_shutdown_is_bounded_and_closes_counter_resources",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray.py",
+    "name": "test_sampler_shutdown_is_bounded_and_closes_counter_resources",
+    "function": "test_sampler_shutdown_is_bounded_and_closes_counter_resources"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[16-graph]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[16-graph]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[16-bars]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[16-bars]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[16-number]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[16-number]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[20-graph]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[20-graph]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[20-bars]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[20-bars]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[20-number]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[20-number]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[24-graph]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[24-graph]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[24-bars]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[24-bars]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[24-number]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[24-number]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[32-graph]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[32-graph]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[32-bars]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[32-bars]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_real_size_zero_missing_pause_and_stale_are_distinguishable[32-number]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_real_size_zero_missing_pause_and_stale_are_distinguishable[32-number]",
+    "function": "test_real_size_zero_missing_pause_and_stale_are_distinguishable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[cpu]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[cpu]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[ram]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[ram]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[cpu_ram]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[cpu_ram]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[disk]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[disk]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[network]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[network]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[gpu]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[gpu]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[gpu_memory]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[gpu_memory]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_icon_has_all_native_frames_and_never_mutates_callers[logo]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_icon_has_all_native_frames_and_never_mutates_callers[logo]",
+    "function": "test_icon_has_all_native_frames_and_never_mutates_callers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_number_extremes_and_single_sample_are_visible[16]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_number_extremes_and_single_sample_are_visible[16]",
+    "function": "test_number_extremes_and_single_sample_are_visible"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_number_extremes_and_single_sample_are_visible[20]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_number_extremes_and_single_sample_are_visible[20]",
+    "function": "test_number_extremes_and_single_sample_are_visible"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_number_extremes_and_single_sample_are_visible[24]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_number_extremes_and_single_sample_are_visible[24]",
+    "function": "test_number_extremes_and_single_sample_are_visible"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_number_extremes_and_single_sample_are_visible[32]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_number_extremes_and_single_sample_are_visible[32]",
+    "function": "test_number_extremes_and_single_sample_are_visible"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_paired_channels_remain_independent_and_colors_are_configurable[cpu_ram]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_paired_channels_remain_independent_and_colors_are_configurable[cpu_ram]",
+    "function": "test_paired_channels_remain_independent_and_colors_are_configurable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_paired_channels_remain_independent_and_colors_are_configurable[disk]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_paired_channels_remain_independent_and_colors_are_configurable[disk]",
+    "function": "test_paired_channels_remain_independent_and_colors_are_configurable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_paired_channels_remain_independent_and_colors_are_configurable[network]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_paired_channels_remain_independent_and_colors_are_configurable[network]",
+    "function": "test_paired_channels_remain_independent_and_colors_are_configurable"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_gpu_instrument_identity_survives_projection_to_cpu_data",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_gpu_instrument_identity_survives_projection_to_cpu_data",
+    "function": "test_gpu_instrument_identity_survives_projection_to_cpu_data"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps[2000-30]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps[2000-30]",
+    "function": "test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps[5000-30]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps[5000-30]",
+    "function": "test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps[5000-60]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps[5000-60]",
+    "function": "test_normalized_legal_intervals_draw_continuous_lines_instead_of_false_gaps"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_normalized_window_clips_old_samples_and_preserves_explicit_missing_markers",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_normalized_window_clips_old_samples_and_preserves_explicit_missing_markers",
+    "function": "test_normalized_window_clips_old_samples_and_preserves_explicit_missing_markers"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_sheet_keeps_small_images_at_native_pixels",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_sheet_keeps_small_images_at_native_pixels",
+    "function": "test_sheet_keeps_small_images_at_native_pixels"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_expired_rate_spike_does_not_flatten_visible_window[graph]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_expired_rate_spike_does_not_flatten_visible_window[graph]",
+    "function": "test_expired_rate_spike_does_not_flatten_visible_window"
+  },
+  {
+    "nodeid": "tests/test_monitor_tray_rendering.py::test_expired_rate_spike_does_not_flatten_visible_window[bars]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_tray_rendering.py",
+    "name": "test_expired_rate_spike_does_not_flatten_visible_window[bars]",
+    "function": "test_expired_rate_spike_does_not_flatten_visible_window"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_catalog_queries_only_uninstalled_nonhidden_metadata_and_cleans_up",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_catalog_queries_only_uninstalled_nonhidden_metadata_and_cleans_up",
+    "function": "test_catalog_queries_only_uninstalled_nonhidden_metadata_and_cleans_up"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_async_query_abort_on_cancel_or_deadline[True]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_async_query_abort_on_cancel_or_deadline[True]",
+    "function": "test_async_query_abort_on_cancel_or_deadline"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_async_query_abort_on_cancel_or_deadline[False]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_async_query_abort_on_cancel_or_deadline[False]",
+    "function": "test_async_query_abort_on_cancel_or_deadline"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_unsuccessful_catalog_is_not_reported_as_no_updates_available",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_unsuccessful_catalog_is_not_reported_as_no_updates_available",
+    "function": "test_unsuccessful_catalog_is_not_reported_as_no_updates_available"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_query_failure_still_cleans_up",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_query_failure_still_cleans_up",
+    "function": "test_query_failure_still_cleans_up"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_private_request_is_bound_to_temp_directory_and_actual_parent",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_private_request_is_bound_to_temp_directory_and_actual_parent",
+    "function": "test_private_request_is_bound_to_temp_directory_and_actual_parent"
+  },
+  {
+    "nodeid": "tests/test_monitor_updates.py::test_online_ui_requires_explicit_confirmation_and_close_cancels",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_updates.py",
+    "name": "test_online_ui_requires_explicit_confirmation_and_close_cancels",
+    "function": "test_online_ui_requires_explicit_confirmation_and_close_cancels"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[None-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[None-unavailable]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[nan-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[nan-unavailable]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[inf-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[inf-unavailable]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[-1-unavailable]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[-1-unavailable]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[0-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[0-active]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[69.9-active]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[69.9-active]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[70-warning]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[70-warning]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[89.9-warning]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[89.9-warning]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[90-danger]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[90-danger]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_percent_colors_distinguish_missing_from_real_zero[100-danger]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_percent_colors_distinguish_missing_from_real_zero[100-danger]",
+    "function": "test_percent_colors_distinguish_missing_from_real_zero"
+  },
+  {
+    "nodeid": "tests/test_monitor_visuals.py::test_semantic_brushes_are_cached_and_badge_only_restyles_on_transition",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_visuals.py",
+    "name": "test_semantic_brushes_are_cached_and_badge_only_restyles_on_transition",
+    "function": "test_semantic_brushes_are_cached_and_badge_only_restyles_on_transition"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_selection_survives_refresh_but_not_pid_reuse",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_selection_survives_refresh_but_not_pid_reuse",
+    "function": "test_selection_survives_refresh_but_not_pid_reuse"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_exact_pid_filter_numeric_sort_and_pause_state",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_exact_pid_filter_numeric_sort_and_pause_state",
+    "function": "test_exact_pid_filter_numeric_sort_and_pause_state"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_background_query_is_bounded_and_can_cancel_without_gui_wait",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_background_query_is_bounded_and_can_cancel_without_gui_wait",
+    "function": "test_background_query_is_bounded_and_can_cancel_without_gui_wait"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_system_pid_focus_and_layout_preferences_are_wired",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_system_pid_focus_and_layout_preferences_are_wired",
+    "function": "test_system_pid_focus_and_layout_preferences_are_wired"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_file_lookup_results_survive_background_process_refresh",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_file_lookup_results_survive_background_process_refresh",
+    "function": "test_file_lookup_results_survive_background_process_refresh"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_tray_pause_and_main_resume_update_every_workspace",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_tray_pause_and_main_resume_update_every_workspace",
+    "function": "test_tray_pause_and_main_resume_update_every_workspace"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_record_export_buttons_and_shutdown_flush",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_record_export_buttons_and_shutdown_flush",
+    "function": "test_record_export_buttons_and_shutdown_flush"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_close_waits_for_reviewed_action_completion",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_close_waits_for_reviewed_action_completion",
+    "function": "test_close_waits_for_reviewed_action_completion"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_native_activity_handles_partial_record",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_native_activity_handles_partial_record",
+    "function": "test_native_activity_handles_partial_record"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_cached_fallback_is_not_recorded_as_a_fresh_sample",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_cached_fallback_is_not_recorded_as_a_fresh_sample",
+    "function": "test_cached_fallback_is_not_recorded_as_a_fresh_sample"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_hidden_main_window_does_not_poll_processes",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_hidden_main_window_does_not_poll_processes",
+    "function": "test_hidden_main_window_does_not_poll_processes"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_activity_filters_combine_search_and_do_not_retarget_controls",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_activity_filters_combine_search_and_do_not_retarget_controls",
+    "function": "test_activity_filters_combine_search_and_do_not_retarget_controls"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_header_instruments_navigate_and_paused_stale_colors_are_explicit",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_header_instruments_navigate_and_paused_stale_colors_are_explicit",
+    "function": "test_header_instruments_navigate_and_paused_stale_colors_are_explicit"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_previous_eleven_column_layout_introduces_activity_without_losing_preferences",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_previous_eleven_column_layout_introduces_activity_without_losing_preferences",
+    "function": "test_previous_eleven_column_layout_introduces_activity_without_losing_preferences"
+  },
+  {
+    "nodeid": "tests/test_monitor_window.py::test_live_activity_change_does_not_retarget_selected_process",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_window.py",
+    "name": "test_live_activity_change_does_not_retarget_selected_process",
+    "function": "test_live_activity_change_does_not_retarget_selected_process"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_native_structure_sizes_offsets_and_types_are_stable",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_native_structure_sizes_offsets_and_types_are_stable",
+    "function": "test_native_structure_sizes_offsets_and_types_are_stable"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_accounting_includes_interrupts_once_and_sums_all_cores",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_accounting_includes_interrupts_once_and_sums_all_cores",
+    "function": "test_cpu_accounting_includes_interrupts_once_and_sums_all_cores"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_delta_consumed_by_metric_collector_has_correct_busy_fraction",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_delta_consumed_by_metric_collector_has_correct_busy_fraction",
+    "function": "test_cpu_delta_consumed_by_metric_collector_has_correct_busy_fraction"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_truncated_or_out_of_bounds_return_length[0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_truncated_or_out_of_bounds_return_length[0]",
+    "function": "test_cpu_rejects_truncated_or_out_of_bounds_return_length"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_truncated_or_out_of_bounds_return_length[1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_truncated_or_out_of_bounds_return_length[1]",
+    "function": "test_cpu_rejects_truncated_or_out_of_bounds_return_length"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_truncated_or_out_of_bounds_return_length[47]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_truncated_or_out_of_bounds_return_length[47]",
+    "function": "test_cpu_rejects_truncated_or_out_of_bounds_return_length"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_truncated_or_out_of_bounds_return_length[49]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_truncated_or_out_of_bounds_return_length[49]",
+    "function": "test_cpu_rejects_truncated_or_out_of_bounds_return_length"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_truncated_or_out_of_bounds_return_length[97]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_truncated_or_out_of_bounds_return_length[97]",
+    "function": "test_cpu_rejects_truncated_or_out_of_bounds_return_length"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_truncated_or_out_of_bounds_return_length[4294967295]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_truncated_or_out_of_bounds_return_length[4294967295]",
+    "function": "test_cpu_rejects_truncated_or_out_of_bounds_return_length"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_processor_count_is_bounded_before_native_allocation[0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_processor_count_is_bounded_before_native_allocation[0]",
+    "function": "test_processor_count_is_bounded_before_native_allocation"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_processor_count_is_bounded_before_native_allocation[1025]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_processor_count_is_bounded_before_native_allocation[1025]",
+    "function": "test_processor_count_is_bounded_before_native_allocation"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_processor_count_is_bounded_before_native_allocation[4294967295]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_processor_count_is_bounded_before_native_allocation[4294967295]",
+    "function": "test_processor_count_is_bounded_before_native_allocation"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row0]",
+    "function": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row1]",
+    "function": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row2]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row2]",
+    "function": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization[row3]",
+    "function": "test_cpu_rejects_invalid_times_instead_of_inventing_utilization"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_accepts_fewer_complete_records_after_processor_removal",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_accepts_fewer_complete_records_after_processor_removal",
+    "function": "test_cpu_accepts_fewer_complete_records_after_processor_removal"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_retries_hot_add_with_native_returned_capacity",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_retries_hot_add_with_native_returned_capacity",
+    "function": "test_cpu_retries_hot_add_with_native_returned_capacity"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_retry_count_and_native_failure_do_not_fall_back",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_retry_count_and_native_failure_do_not_fall_back",
+    "function": "test_cpu_retry_count_and_native_failure_do_not_fall_back"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_cpu_resize_cannot_exceed_record_limit",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_cpu_resize_cannot_exceed_record_limit",
+    "function": "test_cpu_resize_cannot_exceed_record_limit"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_memory_uses_available_pages_including_reclaimable_standby",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_memory_uses_available_pages_including_reclaimable_standby",
+    "function": "test_memory_uses_available_pages_including_reclaimable_standby"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_memory_invalid_values_raise[0-100-25]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_memory_invalid_values_raise[0-100-25]",
+    "function": "test_memory_invalid_values_raise"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_memory_invalid_values_raise[4096-0-0]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_memory_invalid_values_raise[4096-0-0]",
+    "function": "test_memory_invalid_values_raise"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_memory_invalid_values_raise[4096-10-11]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_memory_invalid_values_raise[4096-10-11]",
+    "function": "test_memory_invalid_values_raise"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_frequency_uses_read_only_information_level_and_first_processor_default",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_frequency_uses_read_only_information_level_and_first_processor_default",
+    "function": "test_frequency_uses_read_only_information_level_and_first_processor_default"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_frequency_native_errors_and_retries_are_explicit_and_bounded",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_frequency_native_errors_and_retries_are_explicit_and_bounded",
+    "function": "test_frequency_native_errors_and_retries_are_explicit_and_bounded"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_native_cpu_memory_and_frequency_agree_with_psutil",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_native_cpu_memory_and_frequency_agree_with_psutil",
+    "function": "test_native_cpu_memory_and_frequency_agree_with_psutil"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_cpu.py::test_slow_native_query_keeps_qt_heartbeat_running",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_cpu.py",
+    "name": "test_slow_native_query_keeps_qt_heartbeat_running",
+    "function": "test_slow_native_query_keeps_qt_heartbeat_running"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_windows_abi_sizes_and_offsets_are_exact_for_x64",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_windows_abi_sizes_and_offsets_are_exact_for_x64",
+    "function": "test_windows_abi_sizes_and_offsets_are_exact_for_x64"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_shared_network_frame_units_totals_and_filter_exclusion",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_shared_network_frame_units_totals_and_filter_exclusion",
+    "function": "test_shared_network_frame_units_totals_and_filter_exclusion"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_malformed_native_interface_table_is_rejected_and_freed[too_many]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_malformed_native_interface_table_is_rejected_and_freed[too_many]",
+    "function": "test_malformed_native_interface_table_is_rejected_and_freed"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_malformed_native_interface_table_is_rejected_and_freed[bad_range]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_malformed_native_interface_table_is_rejected_and_freed[bad_range]",
+    "function": "test_malformed_native_interface_table_is_rejected_and_freed"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_malformed_native_interface_table_is_rejected_and_freed[duplicate_alias]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_malformed_native_interface_table_is_rejected_and_freed[duplicate_alias]",
+    "function": "test_malformed_native_interface_table_is_rejected_and_freed"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_malformed_native_interface_table_is_rejected_and_freed[bad_mac]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_malformed_native_interface_table_is_rejected_and_freed[bad_mac]",
+    "function": "test_malformed_native_interface_table_is_rejected_and_freed"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_addresses_join_by_interface_index_and_decode_ipv4_and_ipv6",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_addresses_join_by_interface_index_and_decode_ipv4_and_ipv6",
+    "function": "test_addresses_join_by_interface_index_and_decode_ipv4_and_ipv6"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_ipv6_scope_is_preserved_and_unused_allocation_is_not_a_valid_pointer",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_ipv6_scope_is_preserved_and_unused_allocation_is_not_a_valid_pointer",
+    "function": "test_ipv6_scope_is_preserved_and_unused_allocation_is_not_a_valid_pointer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[adapter_cycle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[adapter_cycle]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[outside_adapter]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[outside_adapter]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[short_adapter]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[short_adapter]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[address_cycle]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[address_cycle]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[outside_socket]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[outside_socket]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[short_socket]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[short_socket]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[outside_unicast]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer[outside_unicast]",
+    "function": "test_adapter_linked_lists_and_sockets_stay_inside_the_owned_buffer"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_adapter_growth_retries_are_bounded_and_no_data_is_empty",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_adapter_growth_retries_are_bounded_and_no_data_is_empty",
+    "function": "test_adapter_growth_retries_are_bounded_and_no_data_is_empty"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_membership_and_addresses_cache_empty_and_failed_queries_for_ten_seconds[empty]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_membership_and_addresses_cache_empty_and_failed_queries_for_ten_seconds[empty]",
+    "function": "test_membership_and_addresses_cache_empty_and_failed_queries_for_ten_seconds"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_membership_and_addresses_cache_empty_and_failed_queries_for_ten_seconds[error]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_membership_and_addresses_cache_empty_and_failed_queries_for_ten_seconds[error]",
+    "function": "test_membership_and_addresses_cache_empty_and_failed_queries_for_ten_seconds"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_membership_changes_preserve_aliases_and_reset_only_aggregate_traffic_baseline",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_membership_changes_preserve_aliases_and_reset_only_aggregate_traffic_baseline",
+    "function": "test_membership_changes_preserve_aliases_and_reset_only_aggregate_traffic_baseline"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_disk_identifiers_counters_handle_cleanup_and_shared_frame",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_disk_identifiers_counters_handle_cleanup_and_shared_frame",
+    "function": "test_disk_identifiers_counters_handle_cleanup_and_shared_frame"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_disk_error_and_buffer_growth_close_every_open_handle[truncated]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_disk_error_and_buffer_growth_close_every_open_handle[truncated]",
+    "function": "test_disk_error_and_buffer_growth_close_every_open_handle"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_disk_error_and_buffer_growth_close_every_open_handle[unsupported]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_disk_error_and_buffer_growth_close_every_open_handle[unsupported]",
+    "function": "test_disk_error_and_buffer_growth_close_every_open_handle"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_disk_error_and_buffer_growth_close_every_open_handle[resize]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_disk_error_and_buffer_growth_close_every_open_handle[resize]",
+    "function": "test_disk_error_and_buffer_growth_close_every_open_handle"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_disk_error_and_buffer_growth_close_every_open_handle[failed]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_disk_error_and_buffer_growth_close_every_open_handle[failed]",
+    "function": "test_disk_error_and_buffer_growth_close_every_open_handle"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_native_api_uses_gil_releasing_functions_and_stable_ctypes_types",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_native_api_uses_gil_releasing_functions_and_stable_ctypes_types",
+    "function": "test_native_api_uses_gil_releasing_functions_and_stable_ctypes_types"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_io.py::test_slow_native_disk_call_does_not_hold_the_python_main_thread",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_io.py",
+    "name": "test_slow_native_disk_call_does_not_hold_the_python_main_thread",
+    "function": "test_slow_native_disk_call_does_not_hold_the_python_main_thread"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_reads_only_metadata_and_linked_records",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_reads_only_metadata_and_linked_records",
+    "function": "test_native_parser_reads_only_metadata_and_linked_records"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[0-<I-8]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[0-<I-8]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[0-<I-1000000]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[0-<I-1000000]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[4-<I-4294967295]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[4-<I-4294967295]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[56-<H-3]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[56-<H-3]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[64-<Q-1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[64-<Q-1]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[80-<Q-281474976710655]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[80-<Q-281474976710655]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_invalid_buffer_offsets[232-<q--1]",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_invalid_buffer_offsets[232-<q--1]",
+    "function": "test_native_parser_rejects_invalid_buffer_offsets"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_parser_rejects_duplicate_identifiers_and_invalid_lengths",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_parser_rejects_duplicate_identifiers_and_invalid_lengths",
+    "function": "test_native_parser_rejects_duplicate_identifiers_and_invalid_lengths"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_delta_identity_cache_and_generation_reuse",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_delta_identity_cache_and_generation_reuse",
+    "function": "test_native_delta_identity_cache_and_generation_reuse"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_metadata_budget_keeps_unverified_rows_visible_but_not_actionable",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_metadata_budget_keeps_unverified_rows_visible_but_not_actionable",
+    "function": "test_native_metadata_budget_keeps_unverified_rows_visible_but_not_actionable"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_metadata_must_match_native_generation",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_metadata_must_match_native_generation",
+    "function": "test_native_metadata_must_match_native_generation"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_fallback_is_explicit_cached_and_periodically_retried",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_fallback_is_explicit_cached_and_periodically_retried",
+    "function": "test_native_fallback_is_explicit_cached_and_periodically_retried"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_query_bounds_retries_and_errors_without_allocating_unbounded_memory",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_query_bounds_retries_and_errors_without_allocating_unbounded_memory",
+    "function": "test_native_query_bounds_retries_and_errors_without_allocating_unbounded_memory"
+  },
+  {
+    "nodeid": "tests/test_monitor_windows_processes.py::test_native_real_readonly_snapshot_matches_current_process_metadata",
+    "file": "C:\\Users\\KickA\\Final Zero\\tests\\test_monitor_windows_processes.py",
+    "name": "test_native_real_readonly_snapshot_matches_current_process_metadata",
+    "function": "test_native_real_readonly_snapshot_matches_current_process_metadata"
+  }
+]

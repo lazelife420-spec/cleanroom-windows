@@ -1,9 +1,9 @@
-"""Bridge from Cleanroom to the optional standalone RECEIPT proof viewer.
+"""Bridge from Final Zero to the optional standalone RECEIPT proof viewer.
 
-Cleanroom never depends on RECEIPT existing. This module discovers an
+Final Zero never depends on RECEIPT existing. This module discovers an
 installed ``Receipt.exe`` through Windows App Paths (HKCU, then HKLM) and
 launches it out-of-process. If no executable is registered, or if the
-registered path is missing, callers fall back to Cleanroom's own in-app
+registered path is missing, callers fall back to Final Zero's own in-app
 receipt viewer.
 
 Local-only: this shells out to a local viewer process and nothing else. No
@@ -28,7 +28,7 @@ def _app_paths_exe() -> Path | None:
 
     Returns the path only when the registry default value points to an
     existing file. Stale/missing registrations are treated as "not installed"
-    so Cleanroom falls back to the internal viewer.
+    so Final Zero falls back to the internal viewer.
     """
     if winreg is None:
         return None
@@ -57,7 +57,7 @@ def is_available() -> bool:
 def open_receipt(path) -> tuple[bool, str]:
     """Launch the installed RECEIPT viewer on *path* out-of-process.
 
-    Returns ``(ok, error)``. Never raises: Cleanroom must stay alive whatever
+    Returns ``(ok, error)``. Never raises: Final Zero must stay alive whatever
     happens here, and the caller falls back to the in-app viewer on failure.
 
     The launched command is always ``Receipt.exe --open-receipt

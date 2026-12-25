@@ -122,7 +122,7 @@ def walk_bounded(
     """Yield file ``Path`` objects under ``root``.
 
     Prunes symlinked/junctioned directories, names in ``skip_dir_names``,
-    paths under ``skip_path_prefixes`` (e.g. the Cleanroom archive dir), and
+    paths under ``skip_path_prefixes`` (e.g. the Final Zero archive dir), and
     directory identities already visited. Stops quietly (without raising)
     once a ``ScanBounds`` limit trips, recording why on ``stats``.
     """

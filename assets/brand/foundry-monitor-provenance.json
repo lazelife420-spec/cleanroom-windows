@@ -1,0 +1,40 @@
+{
+  "generator": "Blender Cycles",
+  "blender_version": "5.2.3 LTS",
+  "samples": 64,
+  "transparent_background": true,
+  "design": "Machined graphite/titanium instrument, cyan M-shaped telemetry trace and amber status enamel.",
+  "source": "assets/design/foundry-monitor-identity.blend",
+  "files": {
+    "scripts/blender_foundry_monitor_brand.py": "ae9575f7cfd6ddbc541d11845131308b40ca01bff93c32f862a7fbf0ad692be6",
+    "scripts/blender_final_zero_brand.py": "e7c1723f4536bb95c295ec6918fe0b9e6096e97876b20edb2967e9ebc47a1fe5",
+    "assets/design/foundry-monitor-identity.blend": "6372ef529941c6182656ef4a4d05885680fc30e180ce0a95c9f3d0b934629e58",
+    "assets/brand/foundry-monitor-render.png": "fd5f61321559e608d96cd7a61f427bd83888c6623c8f2ae6df4850f31c3be684",
+    "assets/brand/foundry-monitor-tray-render.png": "06354302ea10a092440047fb0cbd72e5b61ab27dad99698895d915fedfa05829",
+    "scripts/generate_foundry_monitor_icons.py": "071eaa9e3ae8e9c10e91c4c91c47066e5b1e4651d8d0a373fec2c1f68906b10c",
+    "assets/brand/foundry-monitor-icon-tray.png": "c9e04d55db2fbcbe774ca8636b54c0a3e6944a3cca98be523e4c1ceb9c93ab6c",
+    "assets/brand/foundry-monitor-icon.ico": "5121aac4d740f1c4ce9076ca65e7e3b8d22b1954035e0759deb3b8b123a45c5c",
+    "assets/brand/foundry-monitor-icon.png": "9f41491b1d5a6815d98a933853e2a83cf4dfd33729910b74698d4b7901d2e3b7",
+    "assets/brand/foundry-monitor-logo.png": "09e1b2b94c9cc9c5c086a9f7318c8e7525b7c9411fc0a66e5544e6299dbca290",
+    "assets/brand/foundry-monitor-preview.png": "d66ef145bdf865a981040085c43488ba820d8e23c530e4c2b0cc959f02346b9a",
+    "assets/brand/foundry-monitor-tray-16.png": "93ea4a0b64b5c75b7e2abe9b9a8ff57ea7a017f81609bf484ac013096a2abcee",
+    "assets/brand/foundry-monitor-tray-20.png": "ce06ac4b2f4683c8b28c7ce7c4a67151a2f3178fab46a123ac464701de3e638a",
+    "assets/brand/foundry-monitor-tray-24.png": "d222bc0681e0327bc4ba3a37975fafa02e07e06d394e673ffa1f4f6928b7f104",
+    "assets/brand/foundry-monitor-tray-32.png": "c9e04d55db2fbcbe774ca8636b54c0a3e6944a3cca98be523e4c1ceb9c93ab6c",
+    "assets/brand/foundry-monitor-tray-48.png": "0bd4dd46c373fd30bc022fe0ff8329d53e5a2f203e49a112afade2a9e936f94d",
+    "assets/brand/foundry-monitor-tray-64.png": "2ae071c0d9d1f282149f8541b2627301fda143ef943ba561085e525e3616503d",
+    "assets/brand/foundry-monitor-tray.ico": "c0b835a999077ebba0953f436ff5f1c7b5d1fd47fd12082f77efad4c086f8c18"
+  },
+  "icon_sizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    96,
+    128,
+    256
+  ]
+}

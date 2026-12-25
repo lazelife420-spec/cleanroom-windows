@@ -33,7 +33,10 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
         custody.get('total', 0),
         custody.get('missing', 0),
     )
-    seal_uri = brand.data_uri(brand.VERIFIED_SEAL_PNG_PATH)
+    # Publisher mark is identity, not a verification result — shown whenever the
+    # asset exists, regardless of custody state. No verification seal is emitted:
+    # the custody check is presence (+ recorded size), not cryptographic proof.
+    publisher_uri = brand.data_uri(brand.PF_HEADER_WEBP_PATH)
 
     rows = []
     for e in feed[:500]:
@@ -61,7 +64,7 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Cleanroom Proof Pack — {now}</title>
+<title>Final Zero Proof Pack — {now}</title>
 <style>
   :root {{ --bg:#0b0f14; --field:#07111f; --card:#101923; --text:#f4f7f8;
            --muted:#91a0af; --accent:#00d1b2; --gold:#d6a84f;
@@ -77,7 +80,7 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
   .hero-head {{ display:flex; align-items:center; justify-content:space-between; gap:16px; }}
   .eyebrow {{ color:var(--gold); font-size:.74rem; font-weight:700;
               text-transform:uppercase; letter-spacing:.14em; }}
-  .seal {{ width:92px; height:92px; object-fit:contain; flex:none; }}
+  .pubmark {{ width:20px; height:20px; object-fit:contain; vertical-align:-4px; margin-right:6px; }}
   .status {{ font-size:1.4rem; font-weight:700; color:{status_color}; }}
   .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:16px; }}
   .stat {{ background:#0b0f14; border-radius:8px; padding:14px; text-align:center; }}
@@ -99,19 +102,21 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
 </style>
 </head>
 <body>
-<h1>Cleanroom — Proof Pack</h1>
+<h1>Final Zero — Proof Pack</h1>
 <p class="sub">Generated {now} · v{_esc(app_version)} · independently verifiable</p>
 
 <div class="hero">
   <div class="hero-head">
     <div>
-      <div class="eyebrow">The Proof Foundry</div>
+      <div class="eyebrow">{f'<img class="pubmark" src="{publisher_uri}" alt="The Proof Foundry maker mark">' if publisher_uri else ''}The Proof Foundry</div>
       <div class="status">{status}</div>
     </div>
-    {f'<img class="seal" src="{seal_uri}" alt="Verified proof receipt seal">' if seal_uri else ''}
   </div>
   <p>Trust score: <strong>{trust_display}</strong> — {custody.get("verified",0)}/{custody.get("total",0)} archived
      artifacts verified on disk ({_human(custody.get("bytes_in_custody",0))} in custody).</p>
+  <p class="muted" style="margin-top:-8px;">Custody check: every archived item exists on disk at its
+     logged location (and matches its recorded size where recorded). This report does not
+     cryptographically verify file contents.</p>
   <div class="grid">
     <div class="stat"><b>{summary.get("total_actions",0)}</b><span>Actions logged</span></div>
     <div class="stat"><b>{summary.get("present",0)}</b><span>Restorable now</span></div>
@@ -122,7 +127,7 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
     <strong>Why this matters</strong>
     <ul>
       <li>Other optimizers: &ldquo;Fixed 1,247 registry errors!&rdquo; — no proof, no undo.</li>
-      <li>Cleanroom: every row below is a real file or registry export you can restore.</li>
+      <li>Final Zero: every row below is a real file or registry export you can restore.</li>
       <li>Missing rows usually mean you pruned the archive or changed files outside the app.</li>
     </ul>
   </div>
@@ -141,8 +146,8 @@ def export_html_audit(feed, custody, summary, trust, output_path, app_version='1
   </table>
 </div>
 
-<p class="footer">Cleanroom by The Proof Foundry™ never permanently deletes during normal cleanup; items are archived
-or exported to .reg backups first. Open Restore or Cleanroom Rewind to roll back.
+<p class="footer">Final Zero by The Proof Foundry™ never permanently deletes during normal cleanup; items are archived
+or exported to .reg backups first. Open Restore or Final Zero Rewind to roll back.
 This report was generated locally and never left your PC.</p>
 </body>
 </html>'''

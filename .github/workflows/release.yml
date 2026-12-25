@@ -26,11 +26,11 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Configure Tcl/Tk for GUI tests
+      - name: Configure Qt for isolated GUI tests
         shell: pwsh
         run: |
-          "TCL_LIBRARY=$env:pythonLocation\tcl\tcl8.6" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "TK_LIBRARY=$env:pythonLocation\tcl\tk8.6" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "QT_QPA_PLATFORM=offscreen" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
@@ -51,6 +51,12 @@ jobs:
 
       - name: Build portable exe
         run: powershell -NoProfile -ExecutionPolicy Bypass -File build_exe.ps1
+
+      - name: Verify packaged source, artwork and Windows runtime dependencies
+        run: python scripts/verify_native_package.py
+
+      - name: Verify packaged Windows workflows before release
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_packaged_smoke.ps1
 
       - name: Install Inno Setup
         run: |
@@ -95,11 +101,11 @@ jobs:
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
-            dist/Cleanroom-Setup-${{ steps.ver.outputs.version }}.exe
+            dist/FinalZero-Setup-${{ steps.ver.outputs.version }}.exe
             SHA256SUMS.txt
-            assets/screenshots/cleanroom-review.png
-            assets/screenshots/cleanroom-activity-ledger.png
-            assets/screenshots/cleanroom-proof-pack-demo.png
+            assets/screenshots/final-zero-review.png
+            assets/screenshots/final-zero-activity-ledger.png
+            assets/screenshots/final-zero-proof-pack-demo.png
 
       - name: Create GitHub Release
         env:
@@ -109,7 +115,7 @@ jobs:
           TAG="${{ github.ref_name }}"
           VERSION="${{ steps.ver.outputs.version }}"
           NOTES="docs/RELEASE-v${VERSION}.md"
-          INSTALLER="dist/Cleanroom-Setup-${VERSION}.exe"
+          INSTALLER="dist/FinalZero-Setup-${VERSION}.exe"
 
           if [[ ! -f "$INSTALLER" ]]; then
             echo "Installer not found: $INSTALLER"
@@ -119,19 +125,19 @@ jobs:
           ASSETS=(
             "$INSTALLER"
             SHA256SUMS.txt
-            assets/screenshots/cleanroom-review.png
-            assets/screenshots/cleanroom-activity-ledger.png
-            assets/screenshots/cleanroom-proof-pack-demo.png
-            docs/demo/cleanroom-proof-pack-demo.html
+            assets/screenshots/final-zero-review.png
+            assets/screenshots/final-zero-activity-ledger.png
+            assets/screenshots/final-zero-proof-pack-demo.png
+            docs/demo/final-zero-proof-pack-demo.html
           )
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "Cleanroom v${VERSION} — Proof-first Windows cleanup with rollback" --notes-file "$NOTES"
+            gh release edit "$TAG" --title "Final Zero v${VERSION} — Proof-first Windows cleanup with rollback" --notes-file "$NOTES"
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
             echo "Updated existing release $TAG with tag-built artifacts."
           else
             gh release create "$TAG" \
-              --title "Cleanroom v${VERSION} — Proof-first Windows cleanup with rollback" \
+              --title "Final Zero v${VERSION} — Proof-first Windows cleanup with rollback" \
               --notes-file "$NOTES" \
               "${ASSETS[@]}"
             echo "Created release $TAG from tag commit."

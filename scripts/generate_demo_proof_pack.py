@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 import audit  # noqa: E402
 
 DEMO_DIR = ROOT / 'docs' / 'demo'
-OUT = DEMO_DIR / 'cleanroom-proof-pack-demo.html'
+OUT = DEMO_DIR / 'final-zero-proof-pack-demo.html'
 
 FEED = [
     {'when': '2026-06-10T14:22:11', 'reason': 'large-file', 'src': r'C:\Users\Demo\Downloads\installer_backup.msi',

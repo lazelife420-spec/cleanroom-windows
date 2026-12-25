@@ -2,7 +2,7 @@
 
 These tests validate build-pipeline scripts without mutating the repository:
 - build_installer.ps1 locates Inno Setup 7 and supports explicit overrides.
-- build_exe.ps1 does not rewrite the tracked Cleanroom.spec.
+- build_exe.ps1 does not rewrite the tracked FinalZero.spec.
 """
 from __future__ import annotations
 
@@ -29,9 +29,9 @@ def _run_pwsh(*args, check: bool = True, timeout: int = 60, env: dict[str, str] 
 
 
 @pytest.fixture
-def tracked_cleanroom_spec(tmp_path_factory) -> 'PathLike[str]':
+def tracked_finalzero_spec(tmp_path_factory) -> 'PathLike[str]':
     from pathlib import Path
-    return Path(__file__).resolve().parents[1] / 'Cleanroom.spec'
+    return Path(__file__).resolve().parents[1] / 'FinalZero.spec'
 
 
 def test_inno_setup_7_discovery():
@@ -98,14 +98,14 @@ def test_inno_setup_path_fallback_and_lists_searched():
 
 
 def test_build_exe_fails_without_tracked_spec(tmp_path):
-    """build_exe.ps1 must refuse to run if Cleanroom.spec is missing."""
+    """build_exe.ps1 must refuse to run if FinalZero.spec is missing."""
     from pathlib import Path
     repo = Path(__file__).resolve().parents[1]
-    spec = repo / 'Cleanroom.spec'
+    spec = repo / 'FinalZero.spec'
     if not spec.is_file():
-        pytest.skip('Cleanroom.spec does not exist in this checkout')
+        pytest.skip('FinalZero.spec does not exist in this checkout')
 
-    moved = tmp_path / 'Cleanroom.spec.bak'
+    moved = tmp_path / 'FinalZero.spec.bak'
     shutil.copy(spec, moved)
     spec.unlink()
     try:
@@ -118,13 +118,13 @@ def test_build_exe_fails_without_tracked_spec(tmp_path):
     assert 'TRACKED SPEC MISSING' in re.sub(r'\s+', ' ', combined), combined
 
 
-def test_build_exe_preserves_tracked_spec(tracked_cleanroom_spec):
+def test_build_exe_preserves_tracked_spec(tracked_finalzero_spec):
     """build_exe.ps1 must fail if the tracked spec is modified during the build.
 
     The guard records the SHA-256 of the tracked spec before the build and
     compares it after. This test documents the intent; the full PyInstaller
     build is exercised at the end of release-prep closure work, not here.
     """
-    before = hashlib.sha256(tracked_cleanroom_spec.read_bytes()).hexdigest().upper()
-    assert tracked_cleanroom_spec.is_file()
+    before = hashlib.sha256(tracked_finalzero_spec.read_bytes()).hexdigest().upper()
+    assert tracked_finalzero_spec.is_file()
     assert before is not None

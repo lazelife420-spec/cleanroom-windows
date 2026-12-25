@@ -49,6 +49,12 @@ def validate(receipt: Receipt) -> ValidationResult:
 
     # --- custody ---
     _compute_custody(receipt, result)
+    if result.missing_count > 0 and result.trust_display.endswith('/100'):
+        # A saved proof snapshot must not keep displaying perfect custody after
+        # the viewer discovers that a recorded archive copy is now missing.
+        saved = int(result.trust_display.removesuffix('/100'))
+        current = _trust_score(result.verified_count, result.total_count, result.missing_count)
+        result.trust_display = f'{min(saved, current)}/100'
 
     # --- aggregate ---
     if result.errors:
@@ -116,8 +122,13 @@ def _trust_label(receipt: Receipt) -> str:
 
 
 def _compute_custody(receipt: Receipt, result: ValidationResult) -> None:
+    if receipt.receipt_type == ReceiptType.PREVIEW:
+        result.custody_status = CustodyStatus.NO_ARTIFACT_PATHS
+        result.warnings.append('Preview only — planned actions are not archived copies.')
+        return
     artifacts = [a for a in receipt.artifacts
-                 if a.archive_path and a.action != 'summary']
+                 if a.archive_path and a.action.strip().lower() not in
+                 ('summary', 'deleted', 'trashed', 'pruned', 'prune', 'planned')]
     if not artifacts:
         result.custody_status = CustodyStatus.NO_ARTIFACT_PATHS
         result.warnings.append(

@@ -1,0 +1,272 @@
+"""Native controls whose physical surfaces follow their real interaction state."""
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, QPoint, QRectF, Qt
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
+from PySide6.QtWidgets import QPushButton, QSplitter, QSplitterHandle, QStyle, QStyleOptionButton, QWidget
+from final_zero.skin import nine_slice, part
+
+
+_GRAIN = None
+
+
+def _grain():
+    """One shared, deterministic texture; no per-control image generation."""
+    global _GRAIN
+    if _GRAIN is None:
+        _GRAIN = QPixmap(96, 64)
+        _GRAIN.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(_GRAIN)
+        for y in range(1, 64, 3):
+            painter.setPen(QColor(226, 237, 243, 5 if y % 2 else 3))
+            painter.drawLine((y * 7) % 11, y, 95, y)
+        painter.end()
+    return _GRAIN
+
+
+class MaterialButton(QPushButton):
+    """A spring-return button, retaining QPushButton's input and accessibility.
+
+    The face moves into its well while the native button is down. Navigation
+    selectors keep their existing flat, latched appearance instead.
+    """
+    def __init__(self, text='', parent=None):
+        super().__init__(text, parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+
+    def event(self, event):
+        if event.type() in (QEvent.Type.Enter, QEvent.Type.Leave,
+                            QEvent.Type.FocusIn, QEvent.Type.FocusOut):
+            self.update()
+        return super().event(event)
+
+    def paintEvent(self, event):
+        if self.objectName() == 'nav':
+            painter = QPainter(self)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            if self.isChecked() or self.isDown() or self.underMouse():
+                nine_slice(painter, QRectF(self.rect()), part('button-graphite-pressed' if self.isChecked() else 'button-graphite-normal'), 12, 8)
+                painter.fillRect(self.rect().adjusted(7, 7, -7, -7), QColor(0, 0, 0, 45))
+            painter.setPen(QColor('#88e6bd' if self.isChecked() else '#344149'))
+            painter.setBrush(QColor('#88e6bd' if self.isChecked() else '#172126'))
+            painter.drawRoundedRect(QRectF(5, self.height()/2-7, 3, 14), 1, 1)
+            if self.hasFocus():
+                painter.setPen(QPen(QColor('#c2f6dd'), 1.2))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(QRectF(self.rect()).adjusted(1,1,-2,-2), 4, 4)
+            option = QStyleOptionButton()
+            self.initStyleOption(option)
+            option.rect.adjust(7, 0, -3, 0)
+            self.style().drawControl(QStyle.ControlElement.CE_PushButtonLabel, option, painter, self)
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        enabled = self.isEnabled()
+        down = enabled and (self.isDown() or self.isChecked())
+        hover = enabled and self.underMouse()
+        kind = self.objectName()
+        if not enabled:
+            top, bottom, edge, ink = '#27303a', '#1d242d', '#39434d', '#788591'
+        elif kind == 'primary':
+            top, bottom, edge, ink = ('#9de7c9', '#4cba98', '#a5f3d1', '#0d2b23')
+        elif kind == 'danger':
+            top, bottom, edge, ink = ('#593c45', '#33262f', '#81606b', '#281316')
+        else:
+            top, bottom, edge, ink = ('#4a5866', '#293643', '#687786', '#edf4fa')
+            parent = self.parentWidget()
+            while parent is not None and not parent.property('station'):
+                parent = parent.parentWidget()
+            station = parent.property('station') if parent is not None else ''
+            if station == 'cast':
+                top, bottom, edge = '#605548', '#393127', '#92806a'
+            elif station == 'switchboard':
+                top, bottom, edge = '#47616d', '#253e4a', '#7897a4'
+            elif station == 'vault':
+                top, bottom, edge = '#465b60', '#22373e', '#7c9696'
+
+        # Fixed chassis/well remains in place as the face travels downward.
+        well = QRectF(self.rect()).adjusted(0.6, 1, -0.6, -0.8)
+        painter.setPen(QPen(QColor('#0a1017'), 1.2))
+        painter.setBrush(QColor('#080e14'))
+        painter.drawRoundedRect(well, 6, 6)
+        face = well.adjusted(0.8, 0, -0.8, -2.5)
+        if down:
+            face.translate(0, 2)
+        gradient = QLinearGradient(face.topLeft(), face.bottomLeft())
+        top_color, bottom_color = QColor(top), QColor(bottom)
+        if down:
+            top_color, bottom_color = bottom_color.darker(115), top_color.darker(116)
+        elif hover:
+            top_color, bottom_color = top_color.lighter(112), bottom_color.lighter(108)
+        gradient.setColorAt(0, top_color)
+        gradient.setColorAt(0.16, top_color.darker(106))
+        gradient.setColorAt(1, bottom_color)
+        cap = part(f'button-{"mint" if kind == "primary" else "oxide" if kind == "danger" else "graphite"}-{"pressed" if down else "normal"}')
+        if not cap.isNull():
+            painter.save()
+            painter.setOpacity(1.0 if enabled else .38)
+            nine_slice(painter, QRectF(self.rect()), cap, 12, 8)
+            painter.restore()
+            if kind not in ('primary', 'danger'):
+                painter.fillRect(face.adjusted(6, 6, -6, -4), QColor(0, 0, 0, 35))
+            if hover and not down:
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor(255, 255, 255, 14))
+                painter.drawRoundedRect(face.adjusted(3, 3, -3, -3), 3, 3)
+        else:
+            painter.setPen(QPen(QColor(edge), 0.8))
+            painter.setBrush(gradient)
+            painter.drawRoundedRect(face, 5, 5)
+
+        clip = QPainterPath()
+        clip.addRoundedRect(face.adjusted(1, 1, -1, -1), 4, 4)
+        painter.save()
+        painter.setClipPath(clip)
+        if cap.isNull():
+            painter.drawTiledPixmap(face, _grain())
+        # Thin upper bevel and bottom cut make the face read as a separate part.
+        painter.setPen(QPen(QColor(242, 251, 255, 18 if down else 62), 0.8))
+        if cap.isNull():
+            painter.drawLine(face.topLeft() + QPoint(5, 1), face.topRight() + QPoint(-5, 1))
+        painter.setPen(QPen(QColor(0, 0, 0, 88), 1))
+        if cap.isNull():
+            painter.drawLine(face.bottomLeft() + QPoint(5, -1), face.bottomRight() + QPoint(-5, -1))
+        painter.restore()
+        if self.hasFocus() and enabled:
+            painter.setPen(QPen(QColor('#b1f2d8'), 1.3))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawRoundedRect(well.adjusted(1.5, 1.5, -1.5, -1.5), 4, 4)
+
+        # Let Qt lay out the label, mnemonic, RTL text and icon. Geometry and
+        # hit testing stay native; only the face/label translate visually.
+        option = QStyleOptionButton()
+        self.initStyleOption(option)
+        option.rect = face.adjusted(8, 0, -8, 0).toRect()
+        option.state &= ~QStyle.StateFlag.State_Sunken
+        option.palette.setColor(option.palette.ColorRole.ButtonText, QColor(ink))
+        self.style().drawControl(QStyle.ControlElement.CE_PushButtonLabel, option, painter, self)
+
+
+class MechanicalSplitterHandle(QSplitterHandle):
+    """A real draggable grip, with arrow-key resizing when it has focus."""
+    def __init__(self, orientation, parent):
+        super().__init__(orientation, parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAccessibleName('Resize the list and details panes')
+        self.setToolTip('Drag to resize panes. Use arrow keys when focused.')
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover)
+
+    def event(self, event):
+        if event.type() in (QEvent.Type.Enter, QEvent.Type.Leave,
+                            QEvent.Type.FocusIn, QEvent.Type.FocusOut):
+            self.update()
+        return super().event(event)
+
+    def keyPressEvent(self, event):
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        keys = (Qt.Key.Key_Left, Qt.Key.Key_Right) if horizontal else (Qt.Key.Key_Up, Qt.Key.Key_Down)
+        if event.key() in keys:
+            delta = (24 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else 8)
+            if event.key() == keys[0]:
+                delta = -delta
+            if horizontal and self.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+                delta = -delta
+            splitter = self.splitter()
+            index = next(i for i in range(1, splitter.count()) if splitter.handle(i) is self)
+            position = self.pos().x() if horizontal else self.pos().y()
+            splitter.moveSplitter(position + delta, index)
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.fillRect(self.rect(), QColor('#0b121a'))
+        active = self.underMouse() or self.hasFocus()
+        horizontal = self.orientation() == Qt.Orientation.Horizontal
+        if horizontal:
+            grip = QRectF(1, self.height() / 2 - 24, self.width() - 2, 48)
+            gradient = QLinearGradient(grip.topLeft(), grip.topRight())
+        else:
+            grip = QRectF(self.width() / 2 - 24, 1, 48, self.height() - 2)
+            gradient = QLinearGradient(grip.topLeft(), grip.bottomLeft())
+        hardware = part('grip')
+        if not hardware.isNull():
+            painter.save()
+            painter.translate(grip.center())
+            if horizontal:
+                painter.rotate(90)
+            painter.drawPixmap(QRectF(-24, -3.5, 48, 7), hardware, QRectF(hardware.rect()))
+            painter.restore()
+            if active:
+                painter.setPen(QPen(QColor('#8bd7b8'), 1))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(grip, 2, 2)
+            return
+        gradient.setColorAt(0, QColor('#263745'))
+        gradient.setColorAt(0.5, QColor('#4b606a' if active else '#354650'))
+        gradient.setColorAt(1, QColor('#16212b'))
+        painter.setPen(QPen(QColor('#698879' if active else '#45525c'), 0.7))
+        painter.setBrush(gradient)
+        painter.drawRoundedRect(grip, 3, 3)
+        for offset in (-2, 0, 2):
+            painter.setPen(QPen(QColor('#a1c4bb' if active else '#72838d'), 0.6))
+            if horizontal:
+                x = grip.center().x() + offset
+                painter.drawLine(int(x), int(grip.center().y() - 11), int(x), int(grip.center().y() + 11))
+            else:
+                y = grip.center().y() + offset
+                painter.drawLine(int(grip.center().x() - 11), int(y), int(grip.center().x() + 11), int(y))
+
+
+class MechanicalSplitter(QSplitter):
+    def __init__(self, parent=None):
+        super().__init__(Qt.Orientation.Horizontal, parent)
+        self.setHandleWidth(9)
+
+    def createHandle(self):
+        return MechanicalSplitterHandle(self.orientation(), self)
+
+
+class StatusLamp(QWidget):
+    """A static status indicator whose state is supplied by real job signals."""
+    COLORS = {'ready': '#76d9b0', 'busy': '#e5b864', 'error': '#ed8288'}
+    LABELS = {'ready': 'Ready', 'busy': 'Operation in progress', 'error': 'Operation needs attention'}
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(18, 18)
+        self._state = 'ready'
+        self.set_state('ready')
+
+    @property
+    def state(self):
+        return self._state
+
+    def set_state(self, state):
+        if state not in self.COLORS:
+            raise ValueError('Status lamp state must be ready, busy, or error.')
+        self._state = state
+        self.setAccessibleName(self.LABELS[state])
+        self.setToolTip(self.LABELS[state])
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        ring = QLinearGradient(2, 2, 15, 15)
+        ring.setColorAt(0, QColor('#7d8a91'))
+        ring.setColorAt(0.45, QColor('#2c3741'))
+        ring.setColorAt(1, QColor('#090f17'))
+        painter.setPen(QPen(QColor('#0a0e14'), 0.8))
+        painter.setBrush(ring)
+        painter.drawEllipse(QRectF(2, 2, 14, 14))
+        color = QColor(self.COLORS[self._state])
+        lens = QRadialGradient(8, 7, 7)
+        lens.setColorAt(0, color.lighter(135))
+        lens.setColorAt(0.5, color)
+        lens.setColorAt(1, color.darker(170))
+        painter.setPen(QPen(color.darker(190), 0.8))
+        painter.setBrush(lens)
+        painter.drawEllipse(QRectF(5, 5, 8, 8))

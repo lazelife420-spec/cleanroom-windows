@@ -89,7 +89,7 @@ def test_total_bytes_claimed_handles_junk_size():
 def test_to_dict_is_json_safe():
     r = Receipt(
         receipt_type=ReceiptType.CLEANUP,
-        producer_app="Cleanroom",
+        producer_app="Final Zero",
         producer_version="1.0.4",
         created_at="2026-06-10T12:00:00",
         summary="43 items moved",

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Final Zero: machined C and archive drawer">
+<title>Final Zero — open C chassis and archive drawer</title>
+<rect x="10" y="10" width="236" height="236" rx="32" fill="#1b2a32" stroke="#48606b" stroke-width="3"/>
+<path d="M70 41H208V80H92L74 98V158L92 176H208V215H70L36 181V75Z" fill="#d1dfe4" stroke="#eef5f7" stroke-width="2" stroke-linejoin="round"/>
+<rect x="100" y="110" width="98" height="48" rx="9" fill="#64cdb0"/>
+<path d="M100 106H198" stroke="#d1dfe4" stroke-width="7" stroke-linecap="round"/>
+<rect x="133" y="130" width="32" height="6" rx="2" fill="#263f47"/>
+</svg>

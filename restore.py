@@ -5,6 +5,9 @@ import os
 import shutil
 import sys
 from datetime import datetime
+from uuid import uuid4
+
+import cleanup_log_io
 
 try:
     from send2trash import send2trash
@@ -13,6 +16,10 @@ except Exception:
 
 
 def load_log(path):
+    return cleanup_log_io.read_entries(path)
+
+
+def _legacy_load_log(path):
     # open with utf-8-sig to gracefully handle files starting with a BOM
     with open(path, "r", encoding="utf-8-sig") as f:
         content = f.read()
@@ -37,11 +44,20 @@ def load_log(path):
 def entries_from_log(actions):
     # Yield tuples (src, dest, timestamp, entry)
     for e in actions:
+        if not isinstance(e, dict) or e.get('action') in ('restore', 'prune', 'deleted', 'trashed'):
+            continue
         # Try common key names
         src = e.get("src") or e.get("src_path") or e.get("source") or e.get("original")
         dest = e.get("dest") or e.get("dest_path") or e.get("target") or e.get("archive") or e.get("archived_path")
         ts = e.get("timestamp") or e.get("time") or e.get("when")
         if src and dest:
+            if not os.path.exists(dest):
+                if os.path.exists(src):
+                    e["status"] = "Already restored"
+                else:
+                    e["status"] = "Archive copy missing"
+            else:
+                e["status"] = "Ready to restore"
             yield src, dest, ts, e
 
 
@@ -53,7 +69,7 @@ def ensure_parent(path):
 
 def unique_path(path):
     base, ext = os.path.splitext(path)
-    t = datetime.now().strftime("%Y%m%d-%H%M%S")
+    t = uuid4().hex
     return f"{base}.restoreconflict.{t}{ext}"
 
 
@@ -71,9 +87,9 @@ def restore_one(src, dest, apply=False, use_trash=False):
                 return (False, f"failed to move existing src to {new_src}: {e}")
         else:
             return (False, f"would rename existing target {src} -> {new_src}")
-    ensure_parent(src)
     if apply:
         try:
+            ensure_parent(src)
             shutil.move(dest, src)
             return (True, f"moved {dest} -> {src}")
         except Exception as e:

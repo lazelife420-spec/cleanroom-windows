@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Activity ledger — every Cleanroom action, provably restorable.
+"""Activity ledger — every Final Zero action, provably restorable.
 
 Turns the cleanup log into a chronological feed with per-item custody
 status (artifact still on disk?) and a suite-wide trust score.

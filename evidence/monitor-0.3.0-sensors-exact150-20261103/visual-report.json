@@ -1,0 +1,96 @@
+{
+  "platform": "windows",
+  "scale": "1.5",
+  "captures": [
+    {
+      "path": "performance-normal.png",
+      "saved": true,
+      "logical_size": [
+        1280,
+        820
+      ],
+      "physical_size": [
+        1920,
+        1230
+      ],
+      "device_ratio": 1.5
+    },
+    {
+      "path": "sensors-normal.png",
+      "saved": true,
+      "logical_size": [
+        1280,
+        820
+      ],
+      "physical_size": [
+        1920,
+        1230
+      ],
+      "device_ratio": 1.5
+    },
+    {
+      "path": "sensors-narrow.png",
+      "saved": true,
+      "logical_size": [
+        920,
+        650
+      ],
+      "physical_size": [
+        1380,
+        975
+      ],
+      "device_ratio": 1.5
+    },
+    {
+      "path": "tray-normal.png",
+      "saved": true,
+      "logical_size": [
+        680,
+        850
+      ],
+      "physical_size": [
+        1020,
+        1275
+      ],
+      "device_ratio": 1.5
+    },
+    {
+      "path": "tray-narrow-top.png",
+      "saved": true,
+      "logical_size": [
+        620,
+        640
+      ],
+      "physical_size": [
+        930,
+        960
+      ],
+      "device_ratio": 1.5
+    },
+    {
+      "path": "tray-narrow-bottom.png",
+      "saved": true,
+      "logical_size": [
+        620,
+        640
+      ],
+      "physical_size": [
+        930,
+        960
+      ],
+      "device_ratio": 1.5
+    }
+  ],
+  "checks": [
+    {
+      "name": "source_roundtrip",
+      "passed": true
+    },
+    {
+      "name": "exact_requested_device_ratio",
+      "passed": true
+    }
+  ],
+  "scope": "Native Qt read-only real host counters; no sensor values are simulated.",
+  "ok": true
+}

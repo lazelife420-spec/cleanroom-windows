@@ -5,6 +5,8 @@ param(
     [switch]$CheckOnly
 )
 
+$ErrorActionPreference = 'Stop'
+
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 
 # Locate the Inno Setup compiler
@@ -53,22 +55,23 @@ if (-not $iscc) {
     exit 1
 }
 
-if ($CheckOnly) {
-    exit 0
-}
-
-$exe = Join-Path $scriptDir 'dist\Cleanroom.exe'
-if (-not (Test-Path $exe)) {
-    $exe = Join-Path $scriptDir 'dist\Cleanroom\Cleanroom.exe'
-}
-if (-not (Test-Path $exe)) {
-    Write-Error "dist\Cleanroom.exe not found. Run build_exe.ps1 first."
-    exit 1
+$exe = Join-Path $scriptDir 'dist\FinalZero\FinalZero.exe'
+foreach ($relative in @('dist\FinalZero\FinalZero.exe',
+                         'dist\FinalZero\_internal\PySide6\QtCore.pyd',
+                         'dist\FinalZero\_internal\PySide6\plugins\platforms\qwindows.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $scriptDir $relative) -PathType Leaf)) {
+        throw "CANONICAL_QT_PAYLOAD_MISSING: $relative. Run build_exe.ps1 first."
+    }
 }
 
 $issPath = Join-Path $scriptDir $IssFile
+if (-not (Test-Path -LiteralPath $issPath -PathType Leaf)) { throw "INSTALLER_SCRIPT_MISSING: $issPath" }
 $isccArgs = @($issPath)
 if ($Version) {
+    if ($Version -notmatch '^\d{1,5}\.\d{1,5}\.\d{1,5}$' -or
+        @($Version.Split('.') | Where-Object { [int]$_ -gt 65535 }).Count) {
+        throw 'VERSION_PARSE_ERROR: Use three numeric components from 0 through 65535.'
+    }
     $isccArgs = @("/DAppVersion=$Version", $issPath)
     Write-Host "Installer version override: $Version"
 }
@@ -76,7 +79,7 @@ if ($Version) {
 Write-Host "Compiling installer with: $iscc"
 & $iscc @isccArgs
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "Installer built in dist\ (Cleanroom-Setup-*.exe)"
+    Write-Host "Installer built in dist\ (FinalZero-Setup-*.exe)"
 } else {
     Write-Error "Installer build failed with exit code $LASTEXITCODE"
     exit $LASTEXITCODE

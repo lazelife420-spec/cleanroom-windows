@@ -12,7 +12,7 @@ if (-not $pfxB64) {
     exit 0
 }
 
-$pfxPath = Join-Path $env:RUNNER_TEMP "cleanroom-sign.pfx"
+$pfxPath = Join-Path $env:RUNNER_TEMP "final-zero-sign.pfx"
 [System.IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($pfxB64))
 
 $signScript = Join-Path $root 'sign_artifacts.ps1'

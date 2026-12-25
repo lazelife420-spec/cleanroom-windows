@@ -1,4 +1,4 @@
-"""Tests for receipt_desktop — CLI, state, and parse/display integration."""
+"""Tests for receipt_desktop â€” CLI, state, and parse/display integration."""
 import sys
 from pathlib import Path
 
@@ -7,49 +7,25 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-def _tk_works() -> bool:
-    try:
-        import customtkinter as ctk
-        root = ctk.CTk()
-        ctk.CTkButton(root, text='probe')
-        root.update_idletasks()
-        root.destroy()
-        return True
-    except Exception:
-        return False
+from PySide6.QtWidgets import QApplication
+from tests.test_qt_desktop import wait_for
 
-
-_needs_display = pytest.mark.skipif(
-    not _tk_works(), reason='requires a working tk install (headless CI may lack button.tcl)',
-)
-
+_app = None
 
 def _make_viewer_app(monkeypatch, receipt_path=None):
-    """Instantiate ReceiptViewerApp and optionally load a receipt.
-
-    The whole tk-touching lifecycle (construct + load) runs under one
-    guard. On hosted Windows runners tk can pass the import-time probe yet
-    still fail mid-test when a tcl file (e.g. button.tcl) reads flakily, so
-    any such failure skips rather than fails — the pure-logic assertions
-    that follow do not depend on a live tk.
-    """
-    monkeypatch.setattr('customtkinter.CTk.mainloop', lambda s: None)
-    try:
-        from receipt_desktop.viewer import ReceiptViewerApp as App
-        app = App()
-        if receipt_path is not None:
-            app.load_receipt(str(receipt_path))
-        return app
-    except Exception as exc:
-        pytest.skip(f'tk unavailable on this runner: {exc}')
-
+    global _app
+    _app = QApplication.instance() or QApplication([])
+    from receipt_desktop.viewer import ReceiptViewerApp
+    window = ReceiptViewerApp()
+    if receipt_path is not None:
+        window.load_receipt(str(receipt_path))
+        wait_for(_app, lambda: not window.runner.task)
+    return window
 
 def _safe_destroy(app):
-    """Destroy a viewer app without letting a flaky-tk teardown fail a test."""
-    try:
-        app.destroy()
-    except Exception:
-        pass
+    app.close()
+    app.deleteLater()
+    QApplication.processEvents()
 
 
 class TestAppCLI:
@@ -60,17 +36,17 @@ class TestAppCLI:
 
     def test_parse_args_open_flag(self):
         from receipt_desktop.app import parse_args
-        args = parse_args(['--open', r'C:\foo\receipt.cleanroom-receipt'])
-        assert args.receipt_path == r'C:\foo\receipt.cleanroom-receipt'
+        args = parse_args(['--open', r'C:\foo\receipt.finalzero-receipt'])
+        assert args.receipt_path == r'C:\foo\receipt.finalzero-receipt'
 
     def test_parse_args_positional_path(self):
         from receipt_desktop.app import parse_args
-        args = parse_args([r'C:\foo\receipt.cleanroom-receipt'])
-        assert args.positional_path == r'C:\foo\receipt.cleanroom-receipt'
+        args = parse_args([r'C:\foo\receipt.finalzero-receipt'])
+        assert args.positional_path == r'C:\foo\receipt.finalzero-receipt'
 
     def test_open_receipt_standalone_missing_file(self, tmp_path):
         from receipt_desktop.app import open_receipt_standalone
-        rc = open_receipt_standalone(str(tmp_path / 'nonexistent.cleanroom-receipt'))
+        rc = open_receipt_standalone(str(tmp_path / 'nonexistent.finalzero-receipt'))
         assert rc == 1
 
 
@@ -101,7 +77,7 @@ class TestViewerState:
             summary='1 item moved',
             legacy=True,
         )
-        s = ViewerState(receipt=r, file_path='C:\\test.cleanroom-receipt')
+        s = ViewerState(receipt=r, file_path='C:\\test.finalzero-receipt')
         assert s.loaded is True
         assert s.artifact_count == 1
         assert s.total_bytes == 100
@@ -166,7 +142,6 @@ class TestParseThenDisplay:
         assert s.trust_display == 'Unknown'
 
 
-@_needs_display
 class TestCustodySummary:
     """Tests for the _build_custody_summary_text output."""
 
@@ -174,7 +149,7 @@ class TestCustodySummary:
         from brand import APP_MOTTO
         from receipt_core import render
 
-        f = tmp_path / 'receipt.cleanroom-receipt'
+        f = tmp_path / 'receipt.finalzero-receipt'
         f.write_text(
             render.format_receipt(
                 [{'src': 'C:\\x.txt', 'dest': 'C:\\x2.txt',
@@ -190,7 +165,7 @@ class TestCustodySummary:
         from brand import APP_MOTTO
         from receipt_core import render
 
-        f = tmp_path / 'prune_receipt.cleanroom-receipt'
+        f = tmp_path / 'prune_receipt.finalzero-receipt'
         f.write_text(
             render.format_prune_receipt(
                 [{'dest': r'C:\arch\x.zip', 'size': 1024}],
@@ -221,7 +196,7 @@ class TestCustodySummary:
         _safe_destroy(app)
 
     def test_summary_for_partial_receipt(self, tmp_path, monkeypatch):
-        f = tmp_path / 'unknown.cleanroom-receipt'
+        f = tmp_path / 'unknown.finalzero-receipt'
         f.write_text('Random content, not a receipt.', encoding='utf-8')
 
         app = _make_viewer_app(monkeypatch, receipt_path=f)
@@ -236,7 +211,6 @@ class TestCustodySummary:
         _safe_destroy(app)
 
 
-@_needs_display
 class TestViewerNoTk:
     """Tests that require importing ReceiptViewerApp (needs tk)."""
 
@@ -250,7 +224,7 @@ class TestViewerNoTk:
         from brand import APP_MOTTO
         from receipt_core import render
 
-        receipt_file = tmp_path / 'receipt_20260101_120000.cleanroom-receipt'
+        receipt_file = tmp_path / 'receipt_20260101_120000.finalzero-receipt'
         text = render.format_receipt(
             [{'src': 'C:\\x.txt', 'dest': 'C:\\x2.txt',
               'reason': 'large-file', 'size': 100, 'when': '2026-01-01T00:00:00'}],
@@ -261,11 +235,11 @@ class TestViewerNoTk:
         app = _make_viewer_app(monkeypatch, receipt_path=receipt_file)
         assert app._state.loaded is True
         assert app._state.receipt is not None
-        assert 'receipt_20260101' in app.title()
+        assert 'receipt_20260101' in app.windowTitle()
         _safe_destroy(app)
 
     def test_viewer_load_nonexistent_sets_error(self, tmp_path, monkeypatch):
-        app = _make_viewer_app(monkeypatch, receipt_path=tmp_path / 'missing.cleanroom-receipt')
+        app = _make_viewer_app(monkeypatch, receipt_path=tmp_path / 'missing.finalzero-receipt')
         assert app._state.has_errors is True
         assert 'File not found' in app._state.error
         _safe_destroy(app)
@@ -298,14 +272,14 @@ class TestViewerNoTk:
         app = _make_viewer_app(monkeypatch, receipt_path=random_txt)
         assert app._state.loaded is False
         assert app._state.has_errors is True
-        assert 'not a cleanroom receipt' in app._state.error.lower()
+        assert 'not a final zero receipt' in app._state.error.lower()
         _safe_destroy(app)
 
     def test_viewer_reverify_custody(self, tmp_path, monkeypatch):
         from brand import APP_MOTTO
         from receipt_core import render
 
-        receipt_file = tmp_path / 'receipt_20260101_120000.cleanroom-receipt'
+        receipt_file = tmp_path / 'receipt_20260101_120000.finalzero-receipt'
         receipt_file.write_text(
             render.format_receipt(
                 [{'src': 'C:\\x.txt', 'dest': 'C:\\x2.txt',
@@ -319,6 +293,7 @@ class TestViewerNoTk:
         app = _make_viewer_app(monkeypatch, receipt_path=receipt_file)
         before = app._state.result
         app._reverify_custody()
+        wait_for(_app, lambda: not app.runner.task)
         assert app._state.result is not None
         assert app._state.result is not before
         _safe_destroy(app)

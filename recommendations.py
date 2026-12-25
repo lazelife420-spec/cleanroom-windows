@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pure, headless recommendation and health-score engine for Cleanroom.
+"""Pure, headless recommendation and health-score engine for Final Zero.
 
 Kept free of any GUI imports so it can be unit-tested without a display.
 """

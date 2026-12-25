@@ -5,7 +5,7 @@ from ui.receipt_identity import receipt_context, receipt_window_title
 def test_preview_receipt_title():
     body = '*** PREVIEW ONLY ***\nItems moved: 0'
     ctx = receipt_context(body, action_key='cleaner_preview')
-    assert ctx['title'] == 'Cleanroom Receipt — Cleaner Preview'
+    assert ctx['title'] == 'Final Zero Receipt — Cleaner Preview'
     assert ctx['preview'] is True
     assert ctx['badge'] == 'PREVIEW ONLY'
 
@@ -19,5 +19,5 @@ def test_archive_receipt_title():
 
 def test_window_title_format():
     assert receipt_window_title('Force Remove', 'Intent') == (
-        'Cleanroom Receipt — Force Remove Intent'
+        'Final Zero Receipt — Force Remove Intent'
     )

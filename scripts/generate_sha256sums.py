@@ -26,19 +26,19 @@ def main() -> int:
     dist = ROOT / 'dist'
     artifacts: list[tuple[Path, str]] = []
 
-    installer = dist / f'Cleanroom-Setup-{args.version}.exe'
+    installer = dist / f'FinalZero-Setup-{args.version}.exe'
     if installer.is_file():
         artifacts.append((installer, installer.name))
 
-    portable = dist / 'Cleanroom' / 'Cleanroom.exe'
+    portable = dist / 'Final Zero' / 'FinalZero.exe'
     if portable.is_file():
-        artifacts.append((portable, 'Cleanroom/Cleanroom.exe'))
+        artifacts.append((portable, 'Final Zero/FinalZero.exe'))
 
     if not artifacts:
         print('No release artifacts found in dist/', file=sys.stderr)
         return 1
 
-    lines = [f'# Cleanroom v{args.version} release checksums (SHA256)']
+    lines = [f'# Final Zero v{args.version} release checksums (SHA256)']
     for path, name in artifacts:
         lines.append(f'{_sha256(path)}  {name}')
 

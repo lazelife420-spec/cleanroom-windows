@@ -1,1 +1,1 @@
-# Cleanroom UI helpers (local-only desktop polish).
+# Final Zero UI helpers (local-only desktop polish).

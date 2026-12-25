@@ -1,4 +1,4 @@
-"""RECEIPT Core parser — reads .cleanroom-receipt and legacy .txt receipts
+"""RECEIPT Core parser — reads .finalzero-receipt and legacy .txt receipts
 into the typed Receipt schema.  Partial receipts are valid; missing fields
 become warnings, not errors.
 """
@@ -21,12 +21,12 @@ from receipt_core.schema import (
 # ---------------------------------------------------------------------------
 
 _RE_TITLE = re.compile(
-    r'CLEANROOM\s*[-—–]\s*(RECEIPT|PRUNE\s*RECEIPT|CUSTODY\s*CHECK)'
+    r'FINALZERO\s*[-—–]\s*(RECEIPT|PRUNE\s*RECEIPT|CUSTODY\s*CHECK|PREVIEW)'
 )
 _RE_DATE = re.compile(
     r'^\s*Date:\s+(?P<date>\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})'
 )
-_RE_ITEMS_MOVED = re.compile(r'^\s*Items\s+moved:\s+(?P<n>\d+)')
+_RE_ITEMS_MOVED = re.compile(r'^\s*Items\s+(?:moved|processed|planned):\s+(?P<n>\d+)')
 _RE_SPACE_MOVED = re.compile(
     r'^\s*Space\s+moved:\s+(?P<size>[\d.]+)\s*(?P<unit>B|KB|MB|GB|TB)'
 )
@@ -64,6 +64,10 @@ _RE_LEGACY_EXT = re.compile(r'\.txt$', re.IGNORECASE)
 
 _HEADER_BOUNDARY = re.compile(r'^-{10,}$')
 _PROOF_HEADER = 'PROOF (measured by the OS, not estimated):'
+_RE_ITEM_HEADER = re.compile(
+    r'^\s+\d+\.\s+(?P<size>[\d.]+)\s*(?P<unit>B|KB|MB|GB|TB)\s+·\s+(?P<description>.*)$'
+)
+_ITEM_ACTIONS = {'archived', 'moved', 'copied', 'deleted', 'trashed', 'duplicate', 'restore', 'restored'}
 
 
 # ---------------------------------------------------------------------------
@@ -116,6 +120,8 @@ def parse_text(text: str, *, legacy: bool = False) -> Receipt:
                 receipt.receipt_type = ReceiptType.PRUNE
             elif 'CUSTODY' in kind:
                 receipt.receipt_type = ReceiptType.CUSTODY_CHECK
+            elif kind == 'PREVIEW':
+                receipt.receipt_type = ReceiptType.PREVIEW
             else:
                 receipt.receipt_type = ReceiptType.CLEANUP
             break
@@ -144,12 +150,57 @@ def parse_text(text: str, *, legacy: bool = False) -> Receipt:
         if in_proof and receipt.proof is not None:
             _parse_proof_line(line, receipt.proof)
 
+    if receipt.receipt_type in (ReceiptType.CLEANUP, ReceiptType.PREVIEW):
+        items = _parse_itemized_actions(lines, preview=receipt.receipt_type == ReceiptType.PREVIEW)
+        if items:
+            # A summary-size row is a fallback for historical receipts, not an
+            # additional artifact to count alongside the actual recorded items.
+            receipt.artifacts = items
+
     if not receipt.created_at:
         receipt.warnings.append('created_at missing — receipt may be incomplete')
     if receipt.artifact_count == 0:
         receipt.warnings.append('no structured artifact rows found')
 
     return receipt
+
+
+def _parse_itemized_actions(lines: list[str], *, preview: bool = False) -> list[Artifact]:
+    """Read the native receipt's explicit item section, including older drafts."""
+    items: list[Artifact] = []
+    current: Artifact | None = None
+    in_items = False
+    for line in lines:
+        if line.strip() in ('Itemized actions:', 'Itemized moves:', 'Planned file moves:'):
+            in_items = True
+            continue
+        if not in_items:
+            continue
+        if _HEADER_BOUNDARY.match(line.strip()):
+            break
+        match = _RE_ITEM_HEADER.match(line)
+        if match:
+            description = match.group('description')
+            parts = description.split(' · ', 1)
+            if len(parts) == 2 and parts[0].lower() in _ITEM_ACTIONS:
+                action, reason = parts[0].lower(), parts[1]
+            else:
+                action, reason = 'archived', description
+            current = Artifact(source_path='', size_bytes=_to_bytes(match.group('size'), match.group('unit')),
+                               reason=reason, action='planned' if preview else action)
+            items.append(current)
+        elif current is not None:
+            text = line.lstrip()
+            if text.startswith('From: '):
+                current.source_path = text.removeprefix('From: ')
+            elif text.startswith('To:'):
+                current.archive_path = text.removeprefix('To:').removeprefix('   ').removeprefix(' ')
+            elif text.startswith('Bytes: '):
+                try:
+                    current.size_bytes = max(0, int(text.removeprefix('Bytes: ')))
+                except ValueError:
+                    pass
+    return items
 
 
 # ---------------------------------------------------------------------------

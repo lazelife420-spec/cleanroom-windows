@@ -1,0 +1,12 @@
+{
+  "name": "Final Zero CI Pipeline",
+  "steps": [
+    {
+      "name": "Verify Node version",
+      "command": "node",
+      "args": [
+        "-v"
+      ]
+    }
+  ]
+}

@@ -14,10 +14,11 @@ import os
 import sqlite3
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
+from queue import Empty, Full, Queue
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 import psutil
@@ -38,6 +39,8 @@ class ScanOptions:
     incremental: bool = True
     force_rescan: bool = False
     progress_every: int = 1000
+    skip_paths: tuple = ()
+    scan_bounds: Optional[scan_traversal.ScanBounds] = None
 
     def __post_init__(self):
         if self.max_workers <= 0:
@@ -114,10 +117,11 @@ class ScanState:
             'INSERT OR IGNORE INTO current_paths (path) VALUES (?)', data)
         self._conn().commit()
 
-    def end_scan(self):
+    def end_scan(self, complete=True):
         """Remove state entries for paths not seen this scan and drop temp table."""
-        self._conn().execute(
-            'DELETE FROM scan_state WHERE path NOT IN (SELECT path FROM current_paths)')
+        if complete:
+            self._conn().execute(
+                'DELETE FROM scan_state WHERE path NOT IN (SELECT path FROM current_paths)')
         self._conn().execute('DROP TABLE IF EXISTS current_paths')
         self._conn().commit()
 
@@ -133,6 +137,12 @@ class ScanState:
 
     def vacuum(self):
         self._conn().execute('VACUUM')
+
+    def close(self):
+        connection = getattr(self._local, 'conn', None)
+        if connection is not None:
+            connection.close()
+            self._local.conn = None
 
 
 class MemoryGovernor:
@@ -179,6 +189,22 @@ class PerformanceEngine:
         self.governor = MemoryGovernor(self.options.memory_limit_mb * 1024 * 1024)
         self._cancelled = False
         self._dir_tracker = scan_traversal.DirVisitTracker()
+        self.walk_stats = scan_traversal.WalkStats()
+        self._bounds_lock = threading.Lock()
+        self._scan_started = time.monotonic()
+        self._skip_prefixes = tuple(os.path.normcase(os.path.abspath(p)) for p in
+                                    (self.cache_dir, *self.options.skip_paths))
+
+    def _skip_directory(self, path):
+        path = os.path.normcase(os.path.abspath(path))
+        return any(path == prefix or path.startswith(prefix + os.sep) for prefix in self._skip_prefixes)
+
+    def _set_limit(self, reason, *, cancel=False):
+        with self._bounds_lock:
+            self.walk_stats.limit_reached = True
+            self.walk_stats.limit_reason = reason
+        if cancel:
+            self.cancel()
 
     def cancel(self):
         self._cancelled = True
@@ -215,17 +241,33 @@ class PerformanceEngine:
 
     def _walk_directory(self, directory: str,
                         file_filter: Optional[Callable[[Dict], bool]],
-                        records: List[Dict]):
+                        records: List[Dict], depth=0):
         """Recursively walk a directory using os.scandir and append records."""
+        bounds = self.options.scan_bounds or scan_traversal.ScanBounds()
+        if self._skip_directory(directory) or scan_traversal.is_unsafe_to_descend(directory):
+            return
+        if depth > bounds.max_depth:
+            self._set_limit(f'Maximum folder depth ({bounds.max_depth}) reached')
+            return
         try:
             with os.scandir(directory) as entries:
                 for entry in entries:
                     if self._check_cancel():
                         return
+                    if time.monotonic() - self._scan_started > bounds.time_budget_s:
+                        self._set_limit('Scan time budget reached', cancel=True)
+                        return
                     try:
                         if entry.is_symlink():
                             continue
                         if entry.is_file(follow_symlinks=False):
+                            with self._bounds_lock:
+                                at_limit = self.walk_stats.files_examined >= bounds.max_files
+                                if not at_limit:
+                                    self.walk_stats.files_examined += 1
+                            if at_limit:
+                                self._set_limit('Maximum file count reached', cancel=True)
+                                return
                             info = self._entry_to_info(entry)
                             if info is not None and (file_filter is None or file_filter(info)):
                                 records.append(info)
@@ -236,7 +278,7 @@ class PerformanceEngine:
                                 continue
                             if not self._dir_tracker.visit(entry.path):
                                 continue
-                            self._walk_directory(entry.path, file_filter, records)
+                            self._walk_directory(entry.path, file_filter, records, depth + 1)
                     except (OSError, PermissionError):
                         continue
         except (OSError, PermissionError):
@@ -263,19 +305,19 @@ class PerformanceEngine:
             return None
 
     def _is_under_cache(self, path: str) -> bool:
-        try:
-            return Path(path).resolve().is_relative_to(self.cache_dir.resolve())
-        except Exception:
-            return False
+        return self._skip_directory(path)
 
     def parallel_scan_directories(self, directories: List[str],
                                   file_filter: Optional[Callable[[Dict], bool]] = None,
                                   progress_callback: Optional[Callable[[int, float], None]] = None
                                   ) -> Iterator[Dict]:
         """Yield file records from directories in parallel, streaming results."""
-        directories = [d for d in directories if os.path.exists(d)]
+        directories = [d for d in directories if os.path.exists(d) and not self._skip_directory(d)]
         if not directories:
             return
+        self._dir_tracker = scan_traversal.DirVisitTracker()
+        self.walk_stats = scan_traversal.WalkStats()
+        self._scan_started = time.monotonic()
 
         logger.info(f"Starting parallel scan of {len(directories)} directories with "
                     f"{self.options.max_workers} workers")
@@ -291,33 +333,64 @@ class PerformanceEngine:
         total_files = 0
         start_time = time.time()
 
-        with ThreadPoolExecutor(max_workers=self.options.max_workers) as executor:
-            future_to_chunk = {
-                executor.submit(self._scan_directory_chunk, chunk, combined_filter): chunk
-                for chunk in chunks
-            }
+        # A bounded queue applies back-pressure without retaining whole folder
+        # inventories. Producers check cancellation even when the queue is full.
+        records = Queue(maxsize=max(64, min(self.options.batch_size, 4096)))
+        owner = self
 
-            for future in as_completed(future_to_chunk):
-                if self._check_cancel():
-                    break
-                try:
-                    for file_info in future.result():
-                        yield file_info
-                        total_files += 1
-                        if (progress_callback and
-                                total_files % self.options.progress_every == 0):
-                            progress_callback(total_files, time.time() - start_time)
-                        if self.governor.check():
-                            time.sleep(0.1)
-                except Exception as e:
-                    logger.error(f"Error scanning chunk {future_to_chunk[future]}: {e}")
+        class Sink:
+            def append(self, info):
+                while not owner._check_cancel():
+                    try:
+                        records.put(info, timeout=0.05)
+                        return
+                    except Full:
+                        continue
+
+        def walk(chunk):
+            try:
+                for directory in chunk:
+                    if owner._check_cancel():
+                        break
+                    if owner._dir_tracker.visit(directory):
+                        owner._walk_directory(directory, combined_filter, Sink())
+            except Exception:
+                logger.exception('Directory worker failed')
+            finally:
+                Sink().append(None)
+
+        with ThreadPoolExecutor(max_workers=self.options.max_workers) as executor:
+            for chunk in chunks:
+                executor.submit(walk, chunk)
+            remaining = len(chunks)
+            try:
+                while remaining:
+                    try:
+                        info = records.get_nowait() if self._check_cancel() else records.get(timeout=0.05)
+                    except Empty:
+                        if self._check_cancel():
+                            break
+                        continue
+                    if info is None:
+                        remaining -= 1
+                        continue
+                    yield info
+                    total_files += 1
+                    if progress_callback and total_files % self.options.progress_every == 0:
+                        progress_callback(total_files, time.time() - start_time)
+                    if self.governor.check():
+                        self.governor.throttle()
+            finally:
+                if remaining:
+                    self.cancel()
 
         logger.info(f"Parallel scan completed: {total_files} files in "
                     f"{time.time() - start_time:.2f}s")
 
     def incremental_scan(self, directories: List[str],
                          file_filter: Optional[Callable[[Dict], bool]] = None,
-                         progress_callback: Optional[Callable[[int, float], None]] = None
+                         progress_callback: Optional[Callable[[int, float], None]] = None,
+                         *, include_unchanged: bool = False
                          ) -> Iterator[Dict]:
         """Yield only files that are new or changed since the last scan.
 
@@ -348,6 +421,8 @@ class PerformanceEngine:
                 yield info
             else:
                 unchanged_count += 1
+                if include_unchanged:
+                    yield info
 
             if len(changed) >= self.options.batch_size:
                 self.state_db.update(changed)
@@ -363,7 +438,7 @@ class PerformanceEngine:
         if current_batch:
             self.state_db.record_current_paths(current_batch)
 
-        self.state_db.end_scan()
+        self.state_db.end_scan(complete=not self._check_cancel())
         logger.info(f"Incremental scan: {unchanged_count} unchanged, "
                     f"{total_count - unchanged_count} changed")
 

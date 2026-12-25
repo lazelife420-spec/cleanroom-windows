@@ -1,0 +1,1619 @@
+{
+  "ok": false,
+  "started_utc": "2026-11-04T02:02:49.666417+00:00",
+  "windows": "Windows-10-10.0.19045-SP0",
+  "qt_platform": "windows",
+  "device_pixel_ratio": 1.25,
+  "logical_cpus": 16,
+  "profile": "C:\\Users\\KickA\\AppData\\Local\\Temp\\foundry-monitor-performance-4wt277dt",
+  "phases": {
+    "warmup": {
+      "seconds": 4.999,
+      "cpu_one_core_percent": 76.264,
+      "cpu_host_normalized_percent": 4.7665,
+      "rss_start_mib": 109.734,
+      "rss_end_mib": 150.52,
+      "rss_peak_mib": 149.867,
+      "rss_growth_mib": 40.785,
+      "handles_start": 532,
+      "handles_end": 590,
+      "handles_peak": 590,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 114.624,
+      "heartbeat_p99_gap_ms": 50.101,
+      "samples": 6,
+      "valid_samples": 6,
+      "gpu_samples": 6,
+      "history_length": 6,
+      "gpu_memory_samples": 6,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 5,
+      "native_window_visible": true,
+      "process_count": 277,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "process_view": {
+      "seconds": 15.001,
+      "cpu_one_core_percent": 75.514,
+      "cpu_host_normalized_percent": 4.7196,
+      "rss_start_mib": 150.52,
+      "rss_end_mib": 152.691,
+      "rss_peak_mib": 153.707,
+      "rss_growth_mib": 2.172,
+      "handles_start": 590,
+      "handles_end": 590,
+      "handles_peak": 590,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 93.742,
+      "heartbeat_p99_gap_ms": 30.728,
+      "samples": 14,
+      "valid_samples": 14,
+      "gpu_samples": 14,
+      "history_length": 20,
+      "gpu_memory_samples": 14,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 14,
+      "native_window_visible": true,
+      "process_count": 283,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "hidden_from_processes": {
+      "seconds": 9.99,
+      "cpu_one_core_percent": 1.251,
+      "cpu_host_normalized_percent": 0.0782,
+      "rss_start_mib": 152.703,
+      "rss_end_mib": 153.051,
+      "rss_peak_mib": 153.051,
+      "rss_growth_mib": 0.348,
+      "handles_start": 590,
+      "handles_end": 589,
+      "handles_peak": 590,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 352.429,
+      "heartbeat_p99_gap_ms": 155.835,
+      "samples": 9,
+      "valid_samples": 9,
+      "gpu_samples": 9,
+      "history_length": 29,
+      "gpu_memory_samples": 9,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 1,
+      "native_window_visible": false,
+      "process_count": 283,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "six_icons_performance": {
+      "seconds": 119.995,
+      "cpu_one_core_percent": 52.15,
+      "cpu_host_normalized_percent": 3.2594,
+      "rss_start_mib": 154.285,
+      "rss_end_mib": 182.246,
+      "rss_peak_mib": 182.855,
+      "rss_growth_mib": 27.961,
+      "handles_start": 588,
+      "handles_end": 597,
+      "handles_peak": 602,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 428.517,
+      "heartbeat_p99_gap_ms": 52.237,
+      "samples": 233,
+      "valid_samples": 233,
+      "gpu_samples": 233,
+      "history_length": 233,
+      "gpu_memory_samples": 233,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 90,
+      "native_window_visible": true,
+      "process_count": 276,
+      "tray_icons": 6,
+      "sampler_active": true
+    },
+    "hidden_monitoring": {
+      "seconds": 9.994,
+      "cpu_one_core_percent": 5.316,
+      "cpu_host_normalized_percent": 0.3322,
+      "rss_start_mib": 182.438,
+      "rss_end_mib": 182.934,
+      "rss_peak_mib": 182.934,
+      "rss_growth_mib": 0.496,
+      "handles_start": 609,
+      "handles_end": 609,
+      "handles_peak": 609,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 78.019,
+      "heartbeat_p99_gap_ms": 49.921,
+      "samples": 20,
+      "valid_samples": 20,
+      "gpu_samples": 20,
+      "history_length": 234,
+      "gpu_memory_samples": 20,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 276,
+      "tray_icons": 6,
+      "sampler_active": true
+    },
+    "paused": {
+      "seconds": 4.994,
+      "cpu_one_core_percent": 0.626,
+      "cpu_host_normalized_percent": 0.0391,
+      "rss_start_mib": 182.91,
+      "rss_end_mib": 182.91,
+      "rss_peak_mib": 182.91,
+      "rss_growth_mib": 0.0,
+      "handles_start": 599,
+      "handles_end": 599,
+      "handles_peak": 599,
+      "counter_workers": 0,
+      "heartbeat_max_gap_ms": 16.83,
+      "heartbeat_p99_gap_ms": 16.596,
+      "samples": 0,
+      "valid_samples": 0,
+      "gpu_samples": 0,
+      "history_length": 234,
+      "gpu_memory_samples": 0,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 276,
+      "tray_icons": 6,
+      "sampler_active": false
+    }
+  },
+  "checks": [
+    {
+      "name": "native_windows_platform",
+      "passed": true
+    },
+    {
+      "name": "live_process_inventory",
+      "passed": true
+    },
+    {
+      "name": "process_ui_heartbeat_under_250ms",
+      "passed": true
+    },
+    {
+      "name": "process_cpu_under_30_percent_one_core",
+      "passed": false
+    },
+    {
+      "name": "six_real_notification_icons",
+      "passed": true
+    },
+    {
+      "name": "live_cpu_memory_counters",
+      "passed": true
+    },
+    {
+      "name": "single_system_sampler",
+      "passed": true
+    },
+    {
+      "name": "bounded_history",
+      "passed": true
+    },
+    {
+      "name": "native_counter_types_do_not_accumulate",
+      "passed": true
+    },
+    {
+      "name": "memory_growth_under_32_mib",
+      "passed": true
+    },
+    {
+      "name": "peak_memory_under_350_mib",
+      "passed": true
+    },
+    {
+      "name": "cpu_under_30_percent_one_core",
+      "passed": false
+    },
+    {
+      "name": "ui_heartbeat_under_250ms",
+      "passed": false
+    },
+    {
+      "name": "handles_bounded",
+      "passed": true
+    },
+    {
+      "name": "hidden_monitoring_continues",
+      "passed": true
+    },
+    {
+      "name": "hidden_process_inventory_does_not_poll",
+      "passed": true
+    },
+    {
+      "name": "hidden_process_tray_stays_live",
+      "passed": true
+    },
+    {
+      "name": "pause_stops_system_sampler",
+      "passed": true
+    },
+    {
+      "name": "tray_pause_synchronizes_whole_app",
+      "passed": true
+    },
+    {
+      "name": "no_extra_system_workers_when_paused",
+      "passed": true
+    },
+    {
+      "name": "native_capture_saved",
+      "passed": true
+    },
+    {
+      "name": "session_listener_remains_live_when_counters_paused",
+      "passed": true
+    },
+    {
+      "name": "session_records_have_no_drops",
+      "passed": true
+    },
+    {
+      "name": "initial_session_snapshot_is_present",
+      "passed": true
+    },
+    {
+      "name": "sensor_capability_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "npu_unavailable_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "session_writer_flushed_before_exit",
+      "passed": true
+    }
+  ],
+  "slow_callbacks": [
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 43.833,
+      "phase": "construction",
+      "monotonic": 36112.293,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 54.897,
+      "phase": "warmup",
+      "monotonic": 36112.404,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 56.402,
+      "phase": "warmup",
+      "monotonic": 36113.289,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 62.634,
+      "phase": "process_view",
+      "monotonic": 36131.077,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 145.909,
+      "phase": "process_view",
+      "monotonic": 36132.139,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 219.181,
+      "phase": "hidden_from_processes",
+      "monotonic": 36133.297,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 323.119,
+      "phase": "hidden_from_processes",
+      "monotonic": 36134.541,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 43.632,
+      "phase": "hidden_from_processes",
+      "monotonic": 36135.866,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 220.272,
+      "phase": "hidden_from_processes",
+      "monotonic": 36136.914,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 181.035,
+      "phase": "hidden_from_processes",
+      "monotonic": 36139.184,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 200.269,
+      "phase": "hidden_from_processes",
+      "monotonic": 36140.369,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 356.715,
+      "phase": "hidden_from_processes",
+      "monotonic": 36141.583,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 52.813,
+      "phase": "six_icons_performance",
+      "monotonic": 36142.767,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 65.034,
+      "phase": "six_icons_performance",
+      "monotonic": 36142.82,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 44.831,
+      "phase": "six_icons_performance",
+      "monotonic": 36142.9,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.321,
+      "phase": "six_icons_performance",
+      "monotonic": 36144.521,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.133,
+      "phase": "six_icons_performance",
+      "monotonic": 36147.153,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.436,
+      "phase": "six_icons_performance",
+      "monotonic": 36147.153,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.911,
+      "phase": "six_icons_performance",
+      "monotonic": 36148.679,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.272,
+      "phase": "six_icons_performance",
+      "monotonic": 36148.679,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.946,
+      "phase": "six_icons_performance",
+      "monotonic": 36149.771,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.24,
+      "phase": "six_icons_performance",
+      "monotonic": 36149.771,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.293,
+      "phase": "six_icons_performance",
+      "monotonic": 36150.319,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.61,
+      "phase": "six_icons_performance",
+      "monotonic": 36150.319,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.386,
+      "phase": "six_icons_performance",
+      "monotonic": 36150.865,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.735,
+      "phase": "six_icons_performance",
+      "monotonic": 36150.865,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 57.255,
+      "phase": "six_icons_performance",
+      "monotonic": 36151.784,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.177,
+      "phase": "six_icons_performance",
+      "monotonic": 36151.849,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.472,
+      "phase": "six_icons_performance",
+      "monotonic": 36151.849,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 44.128,
+      "phase": "six_icons_performance",
+      "monotonic": 36152.396,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.421,
+      "phase": "six_icons_performance",
+      "monotonic": 36152.396,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 123.172,
+      "phase": "six_icons_performance",
+      "monotonic": 36152.879,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.48,
+      "phase": "six_icons_performance",
+      "monotonic": 36153.054,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 45.79,
+      "phase": "six_icons_performance",
+      "monotonic": 36153.054,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 69.252,
+      "phase": "six_icons_performance",
+      "monotonic": 36153.503,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.245,
+      "phase": "six_icons_performance",
+      "monotonic": 36153.619,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.56,
+      "phase": "six_icons_performance",
+      "monotonic": 36153.619,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.5,
+      "phase": "six_icons_performance",
+      "monotonic": 36154.147,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.822,
+      "phase": "six_icons_performance",
+      "monotonic": 36154.147,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.262,
+      "phase": "six_icons_performance",
+      "monotonic": 36154.696,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.58,
+      "phase": "six_icons_performance",
+      "monotonic": 36154.696,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.92,
+      "phase": "six_icons_performance",
+      "monotonic": 36155.133,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.23,
+      "phase": "six_icons_performance",
+      "monotonic": 36155.133,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.729,
+      "phase": "six_icons_performance",
+      "monotonic": 36155.678,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.029,
+      "phase": "six_icons_performance",
+      "monotonic": 36155.678,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.194,
+      "phase": "six_icons_performance",
+      "monotonic": 36156.225,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.488,
+      "phase": "six_icons_performance",
+      "monotonic": 36156.225,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.872,
+      "phase": "six_icons_performance",
+      "monotonic": 36156.771,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.175,
+      "phase": "six_icons_performance",
+      "monotonic": 36156.771,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.331,
+      "phase": "six_icons_performance",
+      "monotonic": 36157.209,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.628,
+      "phase": "six_icons_performance",
+      "monotonic": 36157.209,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 44.362,
+      "phase": "six_icons_performance",
+      "monotonic": 36157.761,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.679,
+      "phase": "six_icons_performance",
+      "monotonic": 36157.761,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 48.458,
+      "phase": "six_icons_performance",
+      "monotonic": 36158.303,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 48.78,
+      "phase": "six_icons_performance",
+      "monotonic": 36158.303,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.564,
+      "phase": "six_icons_performance",
+      "monotonic": 36158.743,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 45.887,
+      "phase": "six_icons_performance",
+      "monotonic": 36158.743,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.173,
+      "phase": "six_icons_performance",
+      "monotonic": 36159.288,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.465,
+      "phase": "six_icons_performance",
+      "monotonic": 36159.288,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.559,
+      "phase": "six_icons_performance",
+      "monotonic": 36159.834,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.882,
+      "phase": "six_icons_performance",
+      "monotonic": 36159.833,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.716,
+      "phase": "six_icons_performance",
+      "monotonic": 36160.381,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.145,
+      "phase": "six_icons_performance",
+      "monotonic": 36160.38,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.622,
+      "phase": "six_icons_performance",
+      "monotonic": 36160.929,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.933,
+      "phase": "six_icons_performance",
+      "monotonic": 36160.929,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.849,
+      "phase": "six_icons_performance",
+      "monotonic": 36161.369,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.135,
+      "phase": "six_icons_performance",
+      "monotonic": 36161.369,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.199,
+      "phase": "six_icons_performance",
+      "monotonic": 36161.914,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.497,
+      "phase": "six_icons_performance",
+      "monotonic": 36161.914,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 46.114,
+      "phase": "six_icons_performance",
+      "monotonic": 36162.465,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 46.408,
+      "phase": "six_icons_performance",
+      "monotonic": 36162.465,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.776,
+      "phase": "six_icons_performance",
+      "monotonic": 36163.009,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.088,
+      "phase": "six_icons_performance",
+      "monotonic": 36163.009,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.139,
+      "phase": "six_icons_performance",
+      "monotonic": 36163.45,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.458,
+      "phase": "six_icons_performance",
+      "monotonic": 36163.449,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 47.113,
+      "phase": "six_icons_performance",
+      "monotonic": 36163.99,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 47.455,
+      "phase": "six_icons_performance",
+      "monotonic": 36163.99,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 46.279,
+      "phase": "six_icons_performance",
+      "monotonic": 36164.557,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 46.582,
+      "phase": "six_icons_performance",
+      "monotonic": 36164.557,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.835,
+      "phase": "six_icons_performance",
+      "monotonic": 36165.089,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.153,
+      "phase": "six_icons_performance",
+      "monotonic": 36165.089,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 51.223,
+      "phase": "six_icons_performance",
+      "monotonic": 36165.489,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 64.534,
+      "phase": "six_icons_performance",
+      "monotonic": 36165.633,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 64.912,
+      "phase": "six_icons_performance",
+      "monotonic": 36165.633,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 62.291,
+      "phase": "six_icons_performance",
+      "monotonic": 36166.068,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 62.63,
+      "phase": "six_icons_performance",
+      "monotonic": 36166.068,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 46.928,
+      "phase": "six_icons_performance",
+      "monotonic": 36166.618,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 47.257,
+      "phase": "six_icons_performance",
+      "monotonic": 36166.617,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.885,
+      "phase": "six_icons_performance",
+      "monotonic": 36167.164,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.169,
+      "phase": "six_icons_performance",
+      "monotonic": 36167.164,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.734,
+      "phase": "six_icons_performance",
+      "monotonic": 36167.712,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.044,
+      "phase": "six_icons_performance",
+      "monotonic": 36167.711,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 51.191,
+      "phase": "six_icons_performance",
+      "monotonic": 36168.148,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 51.523,
+      "phase": "six_icons_performance",
+      "monotonic": 36168.148,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 46.677,
+      "phase": "six_icons_performance",
+      "monotonic": 36168.698,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 47.025,
+      "phase": "six_icons_performance",
+      "monotonic": 36168.697,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 47.959,
+      "phase": "six_icons_performance",
+      "monotonic": 36169.24,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 48.287,
+      "phase": "six_icons_performance",
+      "monotonic": 36169.24,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 48.825,
+      "phase": "six_icons_performance",
+      "monotonic": 36169.787,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 49.13,
+      "phase": "six_icons_performance",
+      "monotonic": 36169.787,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 44.391,
+      "phase": "six_icons_performance",
+      "monotonic": 36170.225,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.714,
+      "phase": "six_icons_performance",
+      "monotonic": 36170.225,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 44.633,
+      "phase": "six_icons_performance",
+      "monotonic": 36170.771,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.928,
+      "phase": "six_icons_performance",
+      "monotonic": 36170.771,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 49.358,
+      "phase": "six_icons_performance",
+      "monotonic": 36171.321,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 49.721,
+      "phase": "six_icons_performance",
+      "monotonic": 36171.321,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.545,
+      "phase": "six_icons_performance",
+      "monotonic": 36171.865,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.883,
+      "phase": "six_icons_performance",
+      "monotonic": 36171.865,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 55.235,
+      "phase": "six_icons_performance",
+      "monotonic": 36172.303,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 55.724,
+      "phase": "six_icons_performance",
+      "monotonic": 36172.302,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.185,
+      "phase": "six_icons_performance",
+      "monotonic": 36172.849,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 45.548,
+      "phase": "six_icons_performance",
+      "monotonic": 36172.848,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 62.352,
+      "phase": "six_icons_performance",
+      "monotonic": 36173.327,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 50.295,
+      "phase": "six_icons_performance",
+      "monotonic": 36173.401,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 50.624,
+      "phase": "six_icons_performance",
+      "monotonic": 36173.401,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.542,
+      "phase": "six_icons_performance",
+      "monotonic": 36197.806,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.775,
+      "phase": "six_icons_performance",
+      "monotonic": 36197.806,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 48.743,
+      "phase": "six_icons_performance",
+      "monotonic": 36225.869,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.352,
+      "phase": "six_icons_performance",
+      "monotonic": 36227.088,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.487,
+      "phase": "six_icons_performance",
+      "monotonic": 36227.088,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.124,
+      "phase": "six_icons_performance",
+      "monotonic": 36231.137,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 45.253,
+      "phase": "six_icons_performance",
+      "monotonic": 36231.137,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.595,
+      "phase": "six_icons_performance",
+      "monotonic": 36232.226,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 45.724,
+      "phase": "six_icons_performance",
+      "monotonic": 36232.226,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 51.289,
+      "phase": "six_icons_performance",
+      "monotonic": 36234.193,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 51.415,
+      "phase": "six_icons_performance",
+      "monotonic": 36234.193,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 48.683,
+      "phase": "six_icons_performance",
+      "monotonic": 36235.838,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 48.821,
+      "phase": "six_icons_performance",
+      "monotonic": 36235.838,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 68.426,
+      "phase": "six_icons_performance",
+      "monotonic": 36236.28,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 68.613,
+      "phase": "six_icons_performance",
+      "monotonic": 36236.28,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 148.309,
+      "phase": "six_icons_performance",
+      "monotonic": 36236.82,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 148.481,
+      "phase": "six_icons_performance",
+      "monotonic": 36236.82,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 44.573,
+      "phase": "six_icons_performance",
+      "monotonic": 36238.353,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.707,
+      "phase": "six_icons_performance",
+      "monotonic": 36238.353,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 64.412,
+      "phase": "six_icons_performance",
+      "monotonic": 36240.976,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 64.555,
+      "phase": "six_icons_performance",
+      "monotonic": 36240.976,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.83,
+      "phase": "six_icons_performance",
+      "monotonic": 36244.037,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.969,
+      "phase": "six_icons_performance",
+      "monotonic": 36244.037,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 136.373,
+      "phase": "six_icons_performance",
+      "monotonic": 36249.617,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 136.538,
+      "phase": "six_icons_performance",
+      "monotonic": 36249.617,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.638,
+      "phase": "six_icons_performance",
+      "monotonic": 36250.166,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.778,
+      "phase": "six_icons_performance",
+      "monotonic": 36250.166,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.525,
+      "phase": "six_icons_performance",
+      "monotonic": 36250.599,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.657,
+      "phase": "six_icons_performance",
+      "monotonic": 36250.599,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 195.738,
+      "phase": "six_icons_performance",
+      "monotonic": 36252.677,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 195.91,
+      "phase": "six_icons_performance",
+      "monotonic": 36252.677,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.022,
+      "phase": "six_icons_performance",
+      "monotonic": 36253.225,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.154,
+      "phase": "six_icons_performance",
+      "monotonic": 36253.225,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 44.845,
+      "phase": "six_icons_performance",
+      "monotonic": 36255.742,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 44.999,
+      "phase": "six_icons_performance",
+      "monotonic": 36255.742,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.926,
+      "phase": "six_icons_performance",
+      "monotonic": 36256.288,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.048,
+      "phase": "six_icons_performance",
+      "monotonic": 36256.288,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.211,
+      "phase": "six_icons_performance",
+      "monotonic": 36256.834,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.35,
+      "phase": "six_icons_performance",
+      "monotonic": 36256.833,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 79.126,
+      "phase": "six_icons_performance",
+      "monotonic": 36258.803,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 79.263,
+      "phase": "six_icons_performance",
+      "monotonic": 36258.803,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.76,
+      "phase": "six_icons_performance",
+      "monotonic": 36259.352,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.899,
+      "phase": "six_icons_performance",
+      "monotonic": 36259.352,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.769,
+      "phase": "hidden_monitoring",
+      "monotonic": 36267.009,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.927,
+      "phase": "hidden_monitoring",
+      "monotonic": 36267.008,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.522,
+      "phase": "hidden_monitoring",
+      "monotonic": 36268.099,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.67,
+      "phase": "hidden_monitoring",
+      "monotonic": 36268.099,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.015,
+      "phase": "hidden_monitoring",
+      "monotonic": 36269.084,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 67.103,
+      "phase": "hidden_monitoring",
+      "monotonic": 36271.163,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 67.238,
+      "phase": "hidden_monitoring",
+      "monotonic": 36271.163,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 60.484,
+      "phase": "hidden_monitoring",
+      "monotonic": 36272.693,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 60.64,
+      "phase": "hidden_monitoring",
+      "monotonic": 36272.693,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 265.85,
+      "phase": "paused",
+      "monotonic": 36273.089,
+      "thread": "MainThread"
+    }
+  ],
+  "slow_heartbeats": [
+    {
+      "milliseconds": 114.624,
+      "phase": "warmup",
+      "monotonic": 36112.467
+    },
+    {
+      "milliseconds": 155.835,
+      "phase": "hidden_from_processes",
+      "monotonic": 36133.437
+    },
+    {
+      "milliseconds": 319.034,
+      "phase": "hidden_from_processes",
+      "monotonic": 36134.848
+    },
+    {
+      "milliseconds": 216.356,
+      "phase": "hidden_from_processes",
+      "monotonic": 36137.129
+    },
+    {
+      "milliseconds": 180.474,
+      "phase": "hidden_from_processes",
+      "monotonic": 36139.349
+    },
+    {
+      "milliseconds": 176.799,
+      "phase": "hidden_from_processes",
+      "monotonic": 36140.545
+    },
+    {
+      "milliseconds": 352.429,
+      "phase": "hidden_from_processes",
+      "monotonic": 36141.921
+    },
+    {
+      "milliseconds": 142.306,
+      "phase": "six_icons_performance",
+      "monotonic": 36143.139
+    },
+    {
+      "milliseconds": 103.336,
+      "phase": "six_icons_performance",
+      "monotonic": 36143.624
+    },
+    {
+      "milliseconds": 428.517,
+      "phase": "six_icons_performance",
+      "monotonic": 36225.997
+    },
+    {
+      "milliseconds": 151.582,
+      "phase": "six_icons_performance",
+      "monotonic": 36236.968
+    },
+    {
+      "milliseconds": 152.957,
+      "phase": "six_icons_performance",
+      "monotonic": 36249.754
+    },
+    {
+      "milliseconds": 200.801,
+      "phase": "six_icons_performance",
+      "monotonic": 36252.874
+    },
+    {
+      "milliseconds": 147.599,
+      "phase": "paused",
+      "monotonic": 36278.484
+    }
+  ],
+  "close_events": [
+    {
+      "at_utc": "2026-11-04T02:05:35.839377+00:00",
+      "phase": "paused",
+      "spontaneous": false,
+      "explicit_quit": true,
+      "already_closing": false,
+      "callsite": [
+        "monitor_runtime_gate.py:300:<module>",
+        "monitor_runtime_gate.py:294:main",
+        "monitor_runtime_gate.py:187:next_phase",
+        "monitor_runtime_gate.py:272:complete",
+        "monitor_runtime_gate.py:59:observed_close"
+      ]
+    },
+    {
+      "at_utc": "2026-11-04T02:05:35.940529+00:00",
+      "phase": "paused",
+      "spontaneous": false,
+      "explicit_quit": true,
+      "already_closing": true,
+      "callsite": [
+        "monitor_runtime_gate.py:300:<module>",
+        "monitor_runtime_gate.py:294:main",
+        "monitor_runtime_gate.py:59:observed_close"
+      ]
+    }
+  ],
+  "device_channels": true,
+  "scope": "Source whole-app native Qt plus real counters/tray; bounded read-only workload, not a 24-hour or reboot test.",
+  "stage": "complete",
+  "selected_instruments": [
+    {
+      "mode": "cpu",
+      "target": "0"
+    },
+    {
+      "mode": "ram"
+    },
+    {
+      "mode": "disk",
+      "target": "PhysicalDrive0"
+    },
+    {
+      "mode": "network",
+      "target": "Local Area Connection* 9"
+    },
+    {
+      "mode": "gpu",
+      "target": "luid_0x00000000_0x0000F271_phys_0"
+    },
+    {
+      "mode": "gpu_memory",
+      "target": ""
+    }
+  ],
+  "sensor_capabilities": {
+    "sensor_error": "NVIDIA sensors unavailable; an installed compatible management library is required.",
+    "gpu_memory_error": "",
+    "npu_error": "NPU monitoring is unavailable in this build."
+  },
+  "completed_utc": "2026-11-04T02:05:35.706715+00:00"
+}

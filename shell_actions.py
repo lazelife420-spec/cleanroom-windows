@@ -2,11 +2,11 @@
 """Shell-invoked archive actions (Explorer context menus, CLI flags)."""
 from __future__ import annotations
 
-import shutil
 from datetime import datetime
 from pathlib import Path
 
 import cleanup_log_io
+import file_transactions
 
 
 def _load_config(config_path=None):
@@ -58,26 +58,24 @@ def archive_path(path, config_path=None, reason='shell-archive'):
         return False, f'Path not found: {src}'
     cfg = _load_config(config_path)
     archive_dir = _archive_dir(cfg)
-    archive_dir.mkdir(parents=True, exist_ok=True)
-    dest = archive_dir / src.name
-    if dest.exists():
-        dest = archive_dir / f'{datetime.now().strftime("%Y%m%d%H%M%S_")}{src.name}'
+    if _is_under_archive(src, archive_dir):
+        return False, 'This path is already inside the archive.'
     try:
-        if src.is_dir():
-            size = _dir_size(src)
-        else:
-            size = src.stat().st_size
-        shutil.move(str(src), str(dest))
-    except OSError as e:
+        is_dir = src.is_dir()
+        entry = {'src': str(src), 'reason': reason, 'action': 'archived',
+                 'size': _dir_size(src) if is_dir else src.stat().st_size,
+                 'when': datetime.now().isoformat(timespec='seconds')}
+        if is_dir:
+            entry['kind'] = 'directory'
+        with cleanup_log_io.ActionJournal(_log_path(cfg)) as journal:
+            def before_move(dest):
+                entry['dest'] = str(dest)
+                journal.stage(entry)
+            move = file_transactions.move_directory if is_dir else file_transactions.move_file
+            dest = move(src, archive_dir, before_move=before_move)
+            journal.commit([entry])
+    except (OSError, ValueError) as e:
         return False, str(e)
-    entry = {
-        'src': str(src),
-        'dest': str(dest),
-        'reason': reason,
-        'size': size,
-        'when': datetime.now().isoformat(timespec='seconds'),
-    }
-    cleanup_log_io.append_entries(_log_path(cfg), [entry])
     return True, f'Archived to {dest}'
 
 
@@ -90,7 +88,7 @@ def delete_archive_path(path, config_path=None):
     cfg = _load_config(config_path)
     archive_dir = _archive_dir(cfg)
     if not _is_under_archive(p, archive_dir):
-        return False, 'Refusing delete: path is not under the Cleanroom archive folder.'
+        return False, 'Refusing delete: path is not under the Final Zero archive folder.'
     log_path = _log_path(cfg)
     try:
         import archive_custody as ac
@@ -106,7 +104,7 @@ def delete_archive_path(path, config_path=None):
     records = ac.build_archive_records(actions, config=cfg)
     matches = [r for r in records if str(r.get('dest') or '') == target]
     if not matches:
-        return False, 'No Cleanroom custody record for this path.'
+        return False, 'No Final Zero custody record for this path.'
     result = ac.apply_prune(matches, log_path, dry_run=False)
     n = len(result.get('pruned') or [])
     if n == 0:

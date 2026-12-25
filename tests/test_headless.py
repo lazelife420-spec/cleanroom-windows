@@ -44,7 +44,7 @@ def test_frozen_default_config_prefers_user_profile(tmp_path, monkeypatch):
     monkeypatch.setenv('USERPROFILE', str(profile))
     monkeypatch.setenv('LOCALAPPDATA', str(profile / 'AppData' / 'Local'))
     monkeypatch.setenv('TEMP', str(profile / 'AppData' / 'Local' / 'Temp'))
-    fake_local = profile / 'AppData' / 'Local' / 'Cleanroom'
+    fake_local = profile / 'AppData' / 'Local' / 'Final Zero'
     monkeypatch.setattr(brand, 'user_data_dir', lambda: fake_local)
     monkeypatch.setattr(cleanup_main, 'user_config_dir', lambda: fake_local)
     monkeypatch.setattr(cleanup_main.sys, 'frozen', True, raising=False)
@@ -62,7 +62,7 @@ def test_frozen_default_config_prefers_user_profile(tmp_path, monkeypatch):
 
 
 def test_generate_default_config(tmp_path):
-    dest = tmp_path / 'Cleanroom' / 'cleanup_config.yaml'
+    dest = tmp_path / 'Final Zero' / 'cleanup_config.yaml'
     written = cleanup_main.generate_default_config(dest)
     assert dest.exists()
     parsed = yaml.safe_load(dest.read_text(encoding='utf-8'))

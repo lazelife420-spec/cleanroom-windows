@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Windows Explorer context menu registration for Cleanroom (HKCU, per-user)."""
+"""Windows Explorer context menu registration for Final Zero (HKCU, per-user)."""
 from __future__ import annotations
 
 import json
@@ -21,38 +21,38 @@ TARGETS = {
 }
 
 ACTION_TEMPLATES = {
-    'archive': ('Archive with Cleanroom', '--shell-archive "%1"'),
-    'delete_archive': ('Delete from Cleanroom Archive', '--shell-delete-archive "%1"'),
-    'open_archive_tab': ('Open Cleanroom Archive tab', '--open-tab archive'),
-    'open_restore_tab': ('Open Cleanroom Restore tab', '--open-tab restore'),
-    'open_receipt': ('Open Cleanroom Receipt', '--open-receipt "%1"'),
+    'archive': ('Archive with Final Zero', '--shell-archive "%1"'),
+    'delete_archive': ('Delete from Final Zero Archive', '--shell-delete-archive "%1"'),
+    'open_archive_tab': ('Open Final Zero Archive tab', '--open-tab archive'),
+    'open_restore_tab': ('Open Final Zero Restore tab', '--open-tab restore'),
+    'open_receipt': ('Open Final Zero Receipt', '--open-receipt "%1"'),
 }
 
 PRESETS = (
     {
         'id': 'archive_file',
-        'label': 'Archive with Cleanroom',
+        'label': 'Archive with Final Zero',
         'target': 'all_files',
         'action': 'archive',
         'enabled_default': True,
     },
     {
         'id': 'delete_archive_file',
-        'label': 'Delete from Cleanroom Archive',
+        'label': 'Delete from Final Zero Archive',
         'target': 'all_files',
         'action': 'delete_archive',
         'enabled_default': False,
     },
     {
         'id': 'open_archive_folder_bg',
-        'label': 'Open Cleanroom Archive',
+        'label': 'Open Final Zero Archive',
         'target': 'folder_background',
         'action': 'open_archive_tab',
         'enabled_default': True,
     },
     {
         'id': 'archive_folder',
-        'label': 'Archive folder with Cleanroom',
+        'label': 'Archive folder with Final Zero',
         'target': 'folders',
         'action': 'archive',
         'enabled_default': False,
@@ -63,7 +63,7 @@ PRESETS = (
 def menus_config_path():
     if brand:
         return brand.user_data_dir() / 'shell_context_menus.json'
-    base = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'Cleanroom'
+    base = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'Final Zero'
     return base / 'shell_context_menus.json'
 
 
@@ -97,7 +97,7 @@ def save_config(cfg):
 
 def _registry_key_name(menu_id):
     safe = ''.join(c if c.isalnum() or c in '._-' else '_' for c in menu_id)
-    return f'Cleanroom.{safe}'
+    return f'Final Zero.{safe}'
 
 
 def _param_placeholder(target):
@@ -148,7 +148,7 @@ def iter_enabled_menu_items(cfg=None):
             continue
         yield {
             'id': custom.get('id') or str(uuid.uuid4()),
-            'label': custom.get('label') or 'Cleanroom',
+            'label': custom.get('label') or 'Final Zero',
             'target': target,
             'args': args,
         }
@@ -169,8 +169,8 @@ def _shell_parent_roots():
         yield rel.rsplit('\\shell', 1)[0]
 
 
-def list_installed_cleanroom_keys():
-    """Return HKCU shell keys named Cleanroom.* that are currently registered."""
+def list_installed_finalzero_keys():
+    """Return HKCU shell keys named Final Zero.* that are currently registered."""
     winreg = _open_registry()
     found = []
     for root in _shell_parent_roots():
@@ -183,7 +183,7 @@ def list_installed_cleanroom_keys():
                         name = winreg.EnumKey(shell_key, idx)
                     except OSError:
                         break
-                    if name.startswith('Cleanroom.'):
+                    if name.startswith('Final Zero.'):
                         found.append((root, name))
                     idx += 1
         except OSError:
@@ -191,10 +191,10 @@ def list_installed_cleanroom_keys():
     return found
 
 
-def uninstall_cleanroom_shell_keys():
-    """Remove every HKCU Cleanroom.* shell key under known Explorer targets."""
+def uninstall_finalzero_shell_keys():
+    """Remove every HKCU Final Zero.* shell key under known Explorer targets."""
     winreg = _open_registry()
-    for root, name in list(list_installed_cleanroom_keys()):
+    for root, name in list(list_installed_finalzero_keys()):
         shell_key = f'{root}\\shell\\{name}'
         try:
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, f'{shell_key}\\command')
@@ -204,7 +204,7 @@ def uninstall_cleanroom_shell_keys():
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, shell_key)
         except OSError:
             pass
-    return list_installed_cleanroom_keys()
+    return list_installed_finalzero_keys()
 
 
 def install_menu_item(exe_path, menu_id, label, target, args, icon=None):
@@ -254,7 +254,7 @@ def uninstall_all(cfg=None):
         uninstall_menu_item(preset['id'], preset['target'])
     for custom in cfg.get('custom') or []:
         uninstall_menu_item(custom.get('id', ''), custom.get('target', 'all_files'))
-    uninstall_cleanroom_shell_keys()
+    uninstall_finalzero_shell_keys()
 
 
 def add_custom_menu(label, target, action=None, custom_args=None, enabled=True):

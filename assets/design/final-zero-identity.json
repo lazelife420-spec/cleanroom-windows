@@ -1,0 +1,32 @@
+{
+  "source": "Blender 5.2.3 LTS",
+  "renderer": "Cycles",
+  "scenes": [
+    "Final Zero \u2014 machined emblem",
+    "Final Zero \u2014 notification icon",
+    "Final Zero \u2014 horizontal lockup"
+  ],
+  "model": "Machined titanium C, vitreous mint archive drawer, anodized graphite chassis",
+  "packaging": "scripts/generate_icons.py resamples Blender renders and writes native ICO frames",
+  "frames": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    96,
+    128,
+    256
+  ],
+  "files": {
+    "scripts/blender_final_zero_brand.py": "e7c1723f4536bb95c295ec6918fe0b9e6096e97876b20edb2967e9ebc47a1fe5",
+    "assets/design/final-zero-identity.blend": "0cb17c1369c1322546e60b365f641496064f7592d6188eb57281b5b14ae3ce41",
+    "assets/brand/final-zero-render.png": "826baac9032e381f2fe8291c5782998864de35a0226fc8fdd0d1f573eedfcc67",
+    "assets/brand/final-zero-tray-render.png": "ab831be1b2a0041e835b830bcb5ff9d4b162e22a518e24a5c5797fbd9ecb95a5",
+    "assets/brand/final-zero-logo-horizontal.png": "0bf717940859e0d9aeaa8bd749e88f869d34310d10f66c581b73afee5617dd7b",
+    "assets/brand/final-zero-icon.ico": "44d7d48a803e4943cf1fe9f5fb5362ce2d546dcdee549f55492238cc4f1fa0a6",
+    "assets/brand/final-zero-tray.ico": "b5feda74b888a978fb3bad23d91f074d063966ca870e4d1bb91eb9b4d62b96b5"
+  }
+}

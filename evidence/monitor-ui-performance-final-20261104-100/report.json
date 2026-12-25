@@ -1,0 +1,78 @@
+{
+  "platform": "windows",
+  "captures": [
+    {
+      "name": "overview-normal",
+      "size": [
+        1280,
+        820
+      ],
+      "dpr": 1.0,
+      "page_minimum": [
+        482,
+        431
+      ]
+    },
+    {
+      "name": "overview-narrow",
+      "size": [
+        920,
+        650
+      ],
+      "dpr": 1.0,
+      "page_minimum": [
+        482,
+        431
+      ]
+    },
+    {
+      "name": "cores-narrow",
+      "size": [
+        920,
+        650
+      ],
+      "dpr": 1.0,
+      "page_minimum": [
+        482,
+        431
+      ]
+    },
+    {
+      "name": "disks-narrow",
+      "size": [
+        920,
+        650
+      ],
+      "dpr": 1.0,
+      "page_minimum": [
+        482,
+        431
+      ]
+    },
+    {
+      "name": "network-narrow",
+      "size": [
+        920,
+        650
+      ],
+      "dpr": 1.0,
+      "page_minimum": [
+        482,
+        431
+      ]
+    },
+    {
+      "name": "sensors-narrow",
+      "size": [
+        920,
+        650
+      ],
+      "dpr": 1.0,
+      "page_minimum": [
+        482,
+        431
+      ]
+    }
+  ],
+  "sample_count": 6
+}

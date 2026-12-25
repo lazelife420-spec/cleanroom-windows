@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail CI when public release surfaces drift from Cleanroom proof-loop doctrine."""
+"""Fail CI when public release surfaces drift from Final Zero proof-loop doctrine."""
 from __future__ import annotations
 
 import argparse
@@ -18,6 +18,7 @@ FORBIDDEN_PUBLIC = (
     'Smart Clean',
     'SmartClean',
     'smart_clean',
+    'smart_cleaner',
     'Optimizer',
     'Dashboard',
     'Registry Health',
@@ -27,7 +28,7 @@ FORBIDDEN_PUBLIC = (
     'Programs:',
 )
 
-# Standalone UI label — not CLI/internal names (apply_actions, --apply, apply_cleanup).
+# Standalone UI label â€” not CLI/internal names (apply_actions, --apply, apply_cleanup).
 FORBIDDEN_UI_APPLY = re.compile(r"""text\s*=\s*['"][^'"]*\bApply\b[^'"]*['"]""")
 
 FORBIDDEN_UI_TERMS = FORBIDDEN_PUBLIC + ('Apply',)
@@ -44,9 +45,9 @@ ALLOWLIST_FILES = {
 }
 
 SCREENSHOTS = (
-    'cleanroom-review.png',
-    'cleanroom-activity-ledger.png',
-    'cleanroom-proof-pack-demo.png',
+    'final-zero-review.png',
+    'final-zero-activity-ledger.png',
+    'final-zero-proof-pack-demo.png',
 )
 
 RELEASE_URL = re.compile(
@@ -57,7 +58,10 @@ RAW_GH_URL = re.compile(
 )
 
 UI_FILES = (
-    ROOT / 'startup_manager_gui.py',
+    ROOT / 'final_zero/window.py',
+    ROOT / 'final_zero/advanced.py',
+    ROOT / 'final_zero/delete_dialog.py',
+    ROOT / 'receipt_desktop/viewer.py',
     ROOT / 'recommendations.py',
     ROOT / 'receipts.py',
     ROOT / 'archive_custody.py',
@@ -86,10 +90,10 @@ def _public_doc_paths() -> list[Path]:
 
 
 def _migration_context_allowed(path: Path, line: str, term: str) -> bool:
-    """README upgrade note may mention legacy Smart Clean paths."""
+    """README upgrade note may mention legacy Final Zero paths."""
     if path.name != 'README.md':
         return False
-    if term not in ('Smart Clean', 'SmartClean'):
+    if term not in ('Cleanroom', 'Smart Clean', 'SmartClean'):
         return False
     low = line.lower()
     return 'upgrading' in low or 'migration' in low
@@ -137,7 +141,7 @@ def scan_release_docs() -> bool:
         if 'proof-loop' not in text.lower() and 'archive-first' not in text.lower():
             _fail(f'{rel} missing proof-loop positioning (archive-first / proof-loop)')
             ok = False
-        if not RELEASE_URL.search(text):
+        if not RELEASE_URL.search(text) and 'PENDING_FINAL_BUILD' not in text:
             _fail(f'{rel} must embed releases/download/vX.Y.Z/ screenshot URLs')
             ok = False
     if ok:
@@ -153,9 +157,9 @@ def scan_screenshot_assets() -> bool:
         if not path.is_file() or path.stat().st_size < 1024:
             _fail(f'Missing or empty screenshot: assets/screenshots/{name}')
             ok = False
-    demo = ROOT / 'docs' / 'demo' / 'cleanroom-proof-pack-demo.html'
+    demo = ROOT / 'docs' / 'demo' / 'final-zero-proof-pack-demo.html'
     if not demo.is_file():
-        _fail('Missing docs/demo/cleanroom-proof-pack-demo.html')
+        _fail('Missing docs/demo/final-zero-proof-pack-demo.html')
         ok = False
     elif 'CUSTODY VERIFIED' not in demo.read_text(encoding='utf-8'):
         _fail('Demo Proof Pack HTML missing CUSTODY VERIFIED banner')
@@ -201,7 +205,7 @@ def scan_brand_surface() -> bool:
         _fail('README.md missing')
         return False
     text = readme.read_text(encoding='utf-8')
-    for needle in ('Cleanroom', 'archive-first', 'proof', REPO):
+    for needle in ('Final Zero', 'archive-first', 'proof', REPO):
         if needle not in text:
             _fail(f'README.md missing brand marker {needle!r}')
             ok = False
@@ -242,14 +246,14 @@ def verify_checksums(version: str | None = None) -> bool:
     dist = ROOT / 'dist'
     expected: list[tuple[Path, str]] = []
     if version:
-        installer = dist / f'Cleanroom-Setup-{version}.exe'
+        installer = dist / f'FinalZero-Setup-{version}.exe'
         if installer.is_file():
             expected.append((installer, installer.name))
     else:
-        expected.extend((p, p.name) for p in sorted(dist.glob('Cleanroom-Setup-*.exe')))
-    portable = dist / 'Cleanroom' / 'Cleanroom.exe'
+        expected.extend((p, p.name) for p in sorted(dist.glob('FinalZero-Setup-*.exe')))
+    portable = dist / 'FinalZero' / 'FinalZero.exe'
     if portable.is_file():
-        expected.append((portable, 'Cleanroom/Cleanroom.exe'))
+        expected.append((portable, 'FinalZero/FinalZero.exe'))
 
     if not expected:
         _fail('No built artifacts in dist/ to verify')
@@ -280,11 +284,11 @@ def verify_no_invented_checksums(version: str) -> bool:
     if f'v{version}' in text.splitlines()[0]:
         _fail(f'SHA256SUMS.txt header must not claim v{version} before final build')
         ok = False
-    installer = f'Cleanroom-Setup-{version}.exe'
+    installer = f'FinalZero-Setup-{version}.exe'
     if installer in text:
         _fail(f'SHA256SUMS.txt must not list final {installer} before final build')
         ok = False
-    if f'Cleanroom/Cleanroom.exe' in text and f'v{version}' in text:
+    if 'FinalZero/FinalZero.exe' in text and f'v{version}' in text:
         _fail(f'SHA256SUMS.txt must not claim final v{version} artifacts before final build')
         ok = False
     if ok:
@@ -300,7 +304,7 @@ def verify_tag_alignment(tag: str, *, verify_artifacts: bool = False, release_pr
     ok = True
     url_needle = f'releases/download/v{version}/'
     tag_needle = f'releases/tag/v{version}'
-    installer_name = f'Cleanroom-Setup-{version}.exe'
+    installer_name = f'FinalZero-Setup-{version}.exe'
 
     if brand.APP_VERSION != version:
         _fail(f'Tag {tag!r} ({version}) does not match brand.APP_VERSION={brand.APP_VERSION!r}')
@@ -312,7 +316,7 @@ def verify_tag_alignment(tag: str, *, verify_artifacts: bool = False, release_pr
         ok = False
     else:
         notes_text = notes.read_text(encoding='utf-8')
-        if url_needle not in notes_text:
+        if not release_prep and url_needle not in notes_text:
             _fail(f'{notes.name} must use {url_needle} screenshot URLs')
             ok = False
         if installer_name not in notes_text:
@@ -320,6 +324,9 @@ def verify_tag_alignment(tag: str, *, verify_artifacts: bool = False, release_pr
             ok = False
         if release_prep and 'PENDING_FINAL_BUILD' not in notes_text:
             _fail(f'{notes.name} must contain PENDING_FINAL_BUILD placeholder')
+            ok = False
+        if not release_prep and 'PENDING_FINAL_BUILD' in notes_text:
+            _fail(f'{notes.name} still contains PENDING_FINAL_BUILD; final release evidence is not recorded')
             ok = False
 
     readme = ROOT / 'README.md'

@@ -1,22 +1,29 @@
 param(
-    [string]$PythonExe = "python",
-    [string]$ToolDir = (Split-Path -Parent $MyInvocation.MyCommand.Definition),
+    [string]$PythonExe = 'python',
+    [string]$ToolDir = $PSScriptRoot,
+    [string]$ExePath = '',
+    [string]$Config = '',
     [int]$PruneDays = 90,
     [switch]$Dedupe
 )
-
-Push-Location $ToolDir
-Write-Host "Running prune_archive.py (dry-run by default unless PRUNE_APPLY env is set)"
-$pruneApply = $env:CLEANROOM_PRUNE_APPLY
-if ($pruneApply -and $pruneApply -eq '1') {
-    & $PythonExe prune_archive.py --archive .\..\Downloads\cleanup_archive --days $PruneDays --apply
-} else {
-    & $PythonExe prune_archive.py --archive .\..\Downloads\cleanup_archive --days $PruneDays
+$ErrorActionPreference = 'Stop'
+# Historical tasks may still call this wrapper. It now uses the same native
+# entry point as the Windows schedule and never invokes archive pruning.
+if ($PSBoundParameters.ContainsKey('PruneDays')) {
+    Write-Warning 'PruneDays is ignored. Scheduled cleanup only archives; delete archived copies explicitly in the app.'
 }
-
-Write-Host "Running main cleaner"
-$cleanerArgs = @('main.py', '--config', '.\cleanup_config.yaml', '--apply', '--no-prompt')
-if ($Dedupe) { $cleanerArgs += '--dedupe' }
-& $PythonExe @cleanerArgs
-
-Pop-Location
+$finalzeroArguments = @('--headless-clean')
+if ($Config) { $finalzeroArguments += @('--config', $Config) }
+if ($Dedupe) { $finalzeroArguments += '--dedupe' }
+if (-not $ExePath) {
+    foreach ($schedulerCandidate in @((Join-Path $ToolDir 'FinalZero.exe'), (Join-Path $ToolDir 'dist\FinalZero\FinalZero.exe'))) {
+        if (Test-Path -LiteralPath $schedulerCandidate -PathType Leaf) { $ExePath = $schedulerCandidate; break }
+    }
+}
+if ($ExePath) {
+    if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) { throw 'Final Zero executable was not found.' }
+    & $ExePath @finalzeroArguments
+} else {
+    & $PythonExe (Join-Path $ToolDir 'finalzero.py') @finalzeroArguments
+}
+exit $LASTEXITCODE

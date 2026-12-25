@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Cleanup receipts: a human-readable record written after every clean —
 what moved, space freed, and how many days of disk life it bought
-(via Disk Foresight). Stored in %LOCALAPPDATA%\\Cleanroom\\receipts.
+(via Disk Foresight). Stored in %LOCALAPPDATA%\\Final Zero\\receipts.
 
 Path helpers and render logic live in receipt_core; this module re-exports
 for backward compatibility and owns file I/O (write, read, prune).
 """
 from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 import brand
 from receipt_core import paths, render
@@ -19,6 +20,17 @@ RECEIPT_EXT = paths.RECEIPT_EXT
 RECEIPT_EXTENSIONS = paths.RECEIPT_EXTENSIONS
 
 
+def _write_unique(directory, stem, text):
+    path = directory / f'{stem}{RECEIPT_EXT}'
+    while True:
+        try:
+            with path.open('x', encoding='utf-8') as handle:
+                handle.write(text)
+            return path
+        except FileExistsError:
+            path = directory / f'{stem}_{uuid4().hex}{RECEIPT_EXT}'
+
+
 def list_receipt_files(receipt_dir=None, prefix='receipt'):
     return paths.list_receipt_files(receipt_dir or RECEIPT_DIR, prefix=prefix)
 
@@ -27,7 +39,7 @@ def is_receipt_path(path):
     return paths.is_receipt_path(path)
 
 
-def format_receipt(moved_entries, days_bought=None, now=None, proof=None, motto=None):
+def format_receipt(moved_entries, days_bought=None, now=None, proof=None, motto=None, *, itemized=False, preview=False):
     return render.format_receipt(
         moved_entries,
         days_bought=days_bought,
@@ -35,6 +47,8 @@ def format_receipt(moved_entries, days_bought=None, now=None, proof=None, motto=
         proof=proof,
         motto=motto or brand.APP_MOTTO,
         product_line=brand.PROOF_FOUNDRY_BYLINE,
+        itemized=itemized,
+        preview=preview,
     )
 
 
@@ -46,9 +60,8 @@ def write_receipt(moved_entries, days_bought=None, receipt_dir=None, now=None, p
     now = now or datetime.now()
     rdir = Path(receipt_dir or RECEIPT_DIR)
     rdir.mkdir(parents=True, exist_ok=True)
-    path = rdir / f'receipt_{now.strftime("%Y%m%d_%H%M%S")}{RECEIPT_EXT}'
-    path.write_text(format_receipt(moved_entries, days_bought, now, proof=proof),
-                    encoding='utf-8')
+    path = _write_unique(rdir, f'receipt_{now.strftime("%Y%m%d_%H%M%S")}',
+                         format_receipt(moved_entries, days_bought, now, proof=proof, itemized=True))
 
     receipts = list_receipt_files(rdir, prefix='receipt')
     for old in receipts[:-MAX_RECEIPTS]:
@@ -85,11 +98,8 @@ def write_prune_receipt(pruned_entries, bytes_pruned=None, receipt_dir=None, now
     now = now or datetime.now()
     rdir = Path(receipt_dir or RECEIPT_DIR)
     rdir.mkdir(parents=True, exist_ok=True)
-    path = rdir / f'prune_receipt_{now.strftime("%Y%m%d_%H%M%S")}{RECEIPT_EXT}'
-    path.write_text(
-        format_prune_receipt(pruned_entries, bytes_pruned=bytes_pruned, now=now),
-        encoding='utf-8',
-    )
+    path = _write_unique(rdir, f'prune_receipt_{now.strftime("%Y%m%d_%H%M%S")}',
+                         format_prune_receipt(pruned_entries, bytes_pruned=bytes_pruned, now=now))
     return path
 
 
@@ -110,9 +120,6 @@ def write_delete_receipt(deleted_entries, bytes_deleted=None, receipt_dir=None, 
     now = now or datetime.now()
     rdir = Path(receipt_dir or RECEIPT_DIR)
     rdir.mkdir(parents=True, exist_ok=True)
-    path = rdir / f'pc_delete_receipt_{now.strftime("%Y%m%d_%H%M%S")}{RECEIPT_EXT}'
-    path.write_text(
-        format_delete_receipt(deleted_entries, bytes_deleted=bytes_deleted, now=now),
-        encoding='utf-8',
-    )
+    path = _write_unique(rdir, f'pc_delete_receipt_{now.strftime("%Y%m%d_%H%M%S")}',
+                         format_delete_receipt(deleted_entries, bytes_deleted=bytes_deleted, now=now))
     return path

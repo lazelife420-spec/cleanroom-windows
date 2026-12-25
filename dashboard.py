@@ -175,7 +175,7 @@ class Dashboard:
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Cleanroom Dashboard</title>
+    <title>Final Zero Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -206,7 +206,7 @@ class Dashboard:
 </head>
 <body>
     <div class="header">
-        <h1>🧹 Cleanroom Dashboard</h1>
+        <h1>🧹 Final Zero Dashboard</h1>
         <p>Archive-first cleanup, receipts, and archive controls</p>
     </div>
 
@@ -238,7 +238,7 @@ class Dashboard:
 
             <!-- Quick Actions -->
             <div class="card">
-                <h3>⚡ Cleanroom Actions</h3>
+                <h3>⚡ Final Zero Actions</h3>
                 <button class="btn" onclick="runCleanup('conservative', true)">🔍 Quick Scan</button>
                 <button class="btn" onclick="runCleanup('conservative', false)">🧹 Archive &amp; Clean</button>
                 <button class="btn" onclick="runCleanup('gaming', false)">🎮 Gaming Sweep</button>
@@ -687,7 +687,7 @@ def main():
     """CLI for dashboard management."""
     import argparse
 
-    parser = argparse.ArgumentParser(description='Cleanroom dashboard')
+    parser = argparse.ArgumentParser(description='Final Zero dashboard')
     parser.add_argument('--start', action='store_true', help='Start dashboard')
     parser.add_argument('--port', type=int, default=8080, help='Port to run on')
     parser.add_argument('--host', default='localhost', help='Host to bind to')

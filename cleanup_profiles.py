@@ -57,7 +57,7 @@ class LearningData:
 class SmartConfig:
     """Advanced configuration manager with profiles and rules engine."""
 
-    def __init__(self, config_path: str = "smart_config.yaml"):
+    def __init__(self, config_path: str = "finalzero.yaml"):
         self.config_path = Path(config_path)
         self.data = {
             'version': '2.0',
@@ -383,7 +383,7 @@ def main():
     parser.add_argument('--list-rules', action='store_true', help='List all rules')
     parser.add_argument('--stats', action='store_true', help='Show statistics')
     parser.add_argument('--suggestions', action='store_true', help='Show smart suggestions')
-    parser.add_argument('--config', default='smart_config.yaml', help='Configuration file path')
+    parser.add_argument('--config', default='finalzero.yaml', help='Configuration file path')
 
     args = parser.parse_args()
 

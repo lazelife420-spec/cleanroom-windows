@@ -8,5 +8,5 @@ python -m ruff check .
 ```
 
 CI runs the same checks on pull requests. The active supported product path is
-the Cleanroom desktop GUI + CLI/headless flow; legacy smart-clean modules remain
+the Final Zero desktop GUI + CLI/headless flow; legacy smart-clean modules remain
 in the repo for reference, but they are not the primary supported surface.

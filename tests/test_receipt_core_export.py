@@ -109,12 +109,12 @@ class TestBuildProofPackHtml:
         r = Receipt(
             receipt_type=ReceiptType.CLEANUP,
             created_at='2026-01-01 10:00:00',
-            producer_app='Cleanroom',
+            producer_app='Final Zero',
             producer_version='1.0.4',
             artifacts=[Artifact(source_path='C:\\a.bin', size_bytes=500)],
         )
         html = build_proof_pack_html(r, result=_result(total_count=1))
         assert '2026-01-01' in html
-        assert 'Cleanroom' in html
+        assert 'Final Zero' in html
         assert '1.0.4' in html
         assert '500.0B' in html

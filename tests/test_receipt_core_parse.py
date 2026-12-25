@@ -16,7 +16,7 @@ from receipt_core.schema import (
 MOTTO = brand.APP_MOTTO
 
 # ---------------------------------------------------------------------------
-# helpers — build realistic receipt text exactly as Cleanroom writes it
+# helpers — build realistic receipt text exactly as Final Zero writes it
 # ---------------------------------------------------------------------------
 
 
@@ -85,7 +85,7 @@ class TestParseTextCleanup:
 
     def test_partial_receipt_does_not_throw(self):
         # just the title — nothing else
-        r = parse_text('CLEANROOM — RECEIPT')
+        r = parse_text('FINALZERO — RECEIPT')
         assert r.receipt_type == ReceiptType.CLEANUP
 
 
@@ -166,7 +166,7 @@ class TestParseTextUnknown:
 
 
 class TestParseTextRoundtrip:
-    """Parse what Cleanroom writes — verify fidelity."""
+    """Parse what Final Zero writes — verify fidelity."""
 
     def test_cleanup_roundtrip(self):
         entries = [_entry(Path('a.bin'), 100), _entry(Path('b.bin'), 200)]
@@ -199,7 +199,7 @@ class TestParseTextRoundtrip:
 
 class TestParseFile:
     def test_parses_real_receipt_file(self, tmp_path):
-        receipt_file = tmp_path / 'receipt_20260101_120000.cleanroom-receipt'
+        receipt_file = tmp_path / 'receipt_20260101_120000.finalzero-receipt'
         receipt_file.write_text(_cleanup_text(), encoding='utf-8')
         r = parse_file(receipt_file)
         assert r.receipt_type == ReceiptType.CLEANUP
@@ -213,12 +213,68 @@ class TestParseFile:
         assert r.receipt_type == ReceiptType.CLEANUP
 
     def test_raises_on_missing_file(self, tmp_path):
-        missing = tmp_path / 'gone.cleanroom-receipt'
+        missing = tmp_path / 'gone.finalzero-receipt'
         with pytest.raises(FileNotFoundError):
             parse_file(missing)
 
     def test_sets_source_path(self, tmp_path):
-        f = tmp_path / 'receipt_20260101_120000.cleanroom-receipt'
+        f = tmp_path / 'receipt_20260101_120000.finalzero-receipt'
         f.write_text(_cleanup_text(), encoding='utf-8')
         r = parse_file(f)
         assert r.source_path == str(f.resolve())
+
+
+def test_itemized_native_receipt_preserves_paths_actions_and_avoids_summary_double_count():
+    entries = [
+        dict(_entry(Path(r'C:\Archive\one.zip'), 123, src=r'C:\Downloads\one.zip'), action='archived'),
+        dict(_entry(Path('permanently deleted'), 57, src=r'C:\Downloads\two.tmp'), action='deleted'),
+        dict(_entry(Path('Recycle Bin'), 91, src=r'C:\Downloads\three.tmp'), action='trashed'),
+    ]
+    receipt = parse_text(render.format_receipt(entries, itemized=True))
+    assert len(receipt.artifacts) == 3
+    for artifact, entry in zip(receipt.artifacts, entries):
+        assert artifact.source_path == entry['src']
+        assert artifact.archive_path == entry['dest']
+        assert artifact.action == entry['action']
+        assert artifact.reason == entry['reason']
+        assert artifact.size_bytes == entry['size']
+
+
+def test_itemized_exact_bytes_override_pretty_rounded_size():
+    text = '''FINALZERO — RECEIPT
+  Date: 2026-11-03 12:00:00
+  Space moved: 97.7KB
+  Itemized moves:
+  1. 97.7KB · archived · installer/archive
+    From: C:\\Downloads\\file name.zip
+    To:   D:\\Archive\\file name.zip
+    Bytes: 100000
+----------------------------------------------
+'''
+    receipt = parse_text(text)
+    assert receipt.artifact_count == 1
+    assert receipt.artifacts[0].size_bytes == 100000
+    assert receipt.total_bytes_claimed == 100000
+
+
+def test_previous_itemized_format_without_action_remains_readable():
+    text = '''FINALZERO — RECEIPT
+  Itemized moves:
+  1. 512B · manual-review
+    From: C:\\Downloads\\a.txt
+    To:   D:\\Archive\\a.txt
+----------------------------------------------
+'''
+    receipt = parse_text(text, legacy=True)
+    assert receipt.artifact_count == 1
+    assert receipt.artifacts[0].action == 'archived'
+    assert receipt.artifacts[0].reason == 'manual-review'
+    assert receipt.artifacts[0].size_bytes == 512
+
+
+def test_preview_is_structured_as_plan_and_never_as_archived_action():
+    text = render.format_receipt([_entry(Path(r'D:\Archive\draft.zip'), 42)], itemized=True, preview=True)
+    receipt = parse_text(text)
+    assert receipt.receipt_type == ReceiptType.PREVIEW
+    assert receipt.artifact_count == 1
+    assert receipt.artifacts[0].action == 'planned'

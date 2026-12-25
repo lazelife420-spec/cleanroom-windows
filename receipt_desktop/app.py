@@ -3,7 +3,7 @@
 Usage::
 
     python -m receipt_desktop.app
-    python -m receipt_desktop.app --open C:\\path\\receipt.cleanroom-receipt
+    python -m receipt_desktop.app --open C:\\path\\receipt.finalzero-receipt
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument(
         '--open', dest='receipt_path',
-        help='Path to a .cleanroom-receipt or legacy .txt receipt file',
+        help='Path to a .finalzero-receipt or legacy .txt receipt file',
     )
     p.add_argument(
         'positional_path', nargs='?', default=None,
@@ -36,18 +36,23 @@ def open_receipt_standalone(path: str) -> int:
     if not p.is_file():
         print(f'RECEIPT: file not found — {path}')
         return 1
-
-    app = ReceiptViewerApp(receipt_path=path)
-    app.mainloop()
-    return 0
+    import receipts
+    if not receipts.is_receipt_path(p):
+        return 2
+    return main(['--open', path])
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     receipt_path = args.receipt_path or args.positional_path
-    app = ReceiptViewerApp(receipt_path=receipt_path)
-    app.mainloop()
-    return 0
+    from PySide6.QtWidgets import QApplication
+    from final_zero.widgets import apply_theme
+    import sys
+    app = QApplication.instance() or QApplication([sys.argv[0]])
+    apply_theme(app)
+    window = ReceiptViewerApp(receipt_path=receipt_path)
+    window.show()
+    return app.exec()
 
 
 if __name__ == '__main__':

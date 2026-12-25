@@ -48,11 +48,11 @@ VSVersionInfo(
             StringTable(
                 '040904B0',
                 [StringStruct('CompanyName', 'The Proof Foundry'),
-                StringStruct('FileDescription', 'Cleanroom'),
+                StringStruct('FileDescription', 'Final Zero'),
                 StringStruct('FileVersion', '{full_version}'),
-                StringStruct('InternalName', 'Cleanroom'),
-                StringStruct('OriginalFilename', 'Cleanroom.exe'),
-                StringStruct('ProductName', 'Cleanroom'),
+                StringStruct('InternalName', 'Final Zero'),
+                StringStruct('OriginalFilename', 'FinalZero.exe'),
+                StringStruct('ProductName', 'Final Zero'),
                 StringStruct('ProductVersion', '{full_version}')])]),
         VarFileInfo([VarStruct('Translation', [0x409, 1200])])
     ]

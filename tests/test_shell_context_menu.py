@@ -29,11 +29,11 @@ def test_iter_enabled_menu_items_respects_presets():
 
 
 def test_build_command_quotes_exe():
-    cmd = scm.build_command(r'C:\Apps\Cleanroom.exe', '--open-tab archive')
-    assert cmd.startswith('"C:\\Apps\\Cleanroom.exe"')
+    cmd = scm.build_command(r'C:\Apps\FinalZero.exe', '--open-tab archive')
+    assert cmd.startswith('"C:\\Apps\\FinalZero.exe"')
 
 
-def test_uninstall_all_sweeps_cleanroom_keys(monkeypatch):
+def test_uninstall_all_sweeps_finalzero_keys(monkeypatch):
     if sys.platform != 'win32':
         return
     seen = []
@@ -54,7 +54,7 @@ def test_uninstall_all_sweeps_cleanroom_keys(monkeypatch):
         'OpenKey': lambda *a, **k: (_ for _ in ()).throw(OSError()),
     })
     monkeypatch.setattr(scm, '_open_registry', lambda: fake_winreg)
-    monkeypatch.setattr(scm, 'list_installed_cleanroom_keys',
-                        lambda: [('Software\\Classes\\*', 'Cleanroom.test')])
-    scm.uninstall_cleanroom_shell_keys()
-    assert any('Cleanroom.test' in k for k in seen)
+    monkeypatch.setattr(scm, 'list_installed_finalzero_keys',
+                        lambda: [('Software\\Classes\\*', 'Final Zero.test')])
+    scm.uninstall_finalzero_shell_keys()
+    assert any('Final Zero.test' in k for k in seen)

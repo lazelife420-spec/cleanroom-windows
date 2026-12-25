@@ -109,7 +109,7 @@ def test_receipt_contains_summary_and_days_bought(tmp_path):
     path = receipts.write_receipt(moved, days_bought=12.4, receipt_dir=tmp_path)
     assert path.suffix == receipts.RECEIPT_EXT
     text = path.read_text(encoding='utf-8')
-    assert 'CLEANROOM — RECEIPT' in text
+    assert 'FINALZERO — RECEIPT' in text
     assert 'Items moved: 2' in text
     assert '1.0GB' in text
     assert '~12 extra days' in text

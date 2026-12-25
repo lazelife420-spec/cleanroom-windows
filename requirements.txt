@@ -3,8 +3,9 @@ flask-socketio>=5.6.1
 schedule>=1.2.2
 psutil>=7.2.2
 pyyaml>=6.0.3
+filelock>=3.19,<4
 send2trash>=2.1.0
 pytest
 pillow
-pystray
-customtkinter>=6.0.0
+PySide6>=6.8,<7
+pywin32>=311; sys_platform == "win32"

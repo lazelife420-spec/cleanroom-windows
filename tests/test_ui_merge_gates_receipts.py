@@ -1,7 +1,7 @@
 """Focused regression tests for ui_merge_gates.py receipt handling.
 
 These load the gate script as a module and monkeypatch ``subprocess.run`` so
-no real Cleanroom executable is required.
+no real Final Zero executable is required.
 """
 import importlib.util
 import os
@@ -50,12 +50,12 @@ def profile_local(tmp_path):
 
 @pytest.fixture
 def fake_exe(tmp_path):
-    return tmp_path / 'Cleanroom.exe'
+    return tmp_path / 'FinalZero.exe'
 
 
 def test_receipt_paths_collects_both_formats(profile_local):
-    receipts_dir = profile_local / 'Cleanroom' / 'receipts'
-    current = _make_receipt(receipts_dir / 'a.cleanroom-receipt')
+    receipts_dir = profile_local / 'Final Zero' / 'receipts'
+    current = _make_receipt(receipts_dir / 'a.finalzero-receipt')
     legacy = _make_receipt(receipts_dir / 'b.txt')
     other = _make_receipt(receipts_dir / 'c.log')
 
@@ -65,12 +65,12 @@ def test_receipt_paths_collects_both_formats(profile_local):
     assert other not in paths
 
 
-def test_current_cleanroom_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
-    receipts_dir = profile_local / 'Cleanroom' / 'receipts'
-    stale = _make_receipt(receipts_dir / 'stale.cleanroom-receipt', mtime=time.time() - 100)
+def test_current_finalzero_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
+    receipts_dir = profile_local / 'Final Zero' / 'receipts'
+    stale = _make_receipt(receipts_dir / 'stale.finalzero-receipt', mtime=time.time() - 100)
 
     def fake_run(cmd, **kwargs):
-        new_receipt = _make_receipt(receipts_dir / 'receipt_20260801_143300.cleanroom-receipt')
+        new_receipt = _make_receipt(receipts_dir / 'receipt_20260801_143300.finalzero-receipt')
         _write_log(profile_local)
         return _fake_success(cmd, **kwargs)
 
@@ -80,7 +80,7 @@ def test_current_cleanroom_receipt_satisfies_run(monkeypatch, profile_local, fak
 
 
 def test_legacy_txt_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
-    receipts_dir = profile_local / 'Cleanroom' / 'receipts'
+    receipts_dir = profile_local / 'Final Zero' / 'receipts'
     stale = _make_receipt(receipts_dir / 'stale.txt', mtime=time.time() - 100)
 
     def fake_run(cmd, **kwargs):
@@ -94,8 +94,8 @@ def test_legacy_txt_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
 
 
 def test_stale_pre_existing_receipt_does_not_satisfy(monkeypatch, profile_local, fake_exe):
-    receipts_dir = profile_local / 'Cleanroom' / 'receipts'
-    stale = _make_receipt(receipts_dir / 'receipt_20260801_000000.cleanroom-receipt', mtime=time.time() - 100)
+    receipts_dir = profile_local / 'Final Zero' / 'receipts'
+    stale = _make_receipt(receipts_dir / 'receipt_20260801_000000.finalzero-receipt', mtime=time.time() - 100)
 
     def fake_run_no_receipt(cmd, **kwargs):
         _write_log(profile_local)
@@ -119,8 +119,8 @@ def test_missing_receipt_fails_with_named_error(monkeypatch, profile_local, fake
 
 def test_new_receipt_rejected_if_not_new(monkeypatch, profile_local, fake_exe):
     """A pre-existing receipt with a recent mtime must still be rejected."""
-    receipts_dir = profile_local / 'Cleanroom' / 'receipts'
-    existing = _make_receipt(receipts_dir / 'receipt_20260801_000000.cleanroom-receipt', mtime=time.time() + 10)
+    receipts_dir = profile_local / 'Final Zero' / 'receipts'
+    existing = _make_receipt(receipts_dir / 'receipt_20260801_000000.finalzero-receipt', mtime=time.time() + 10)
 
     def fake_run_no_receipt(cmd, **kwargs):
         _write_log(profile_local)
@@ -139,8 +139,8 @@ def test_headless_proof_cleans_its_temp_profile(monkeypatch, fake_exe):
         nonlocal created_profile
         local = Path(kwargs['env']['LOCALAPPDATA'])
         created_profile = local.parent
-        receipts_dir = local / 'Cleanroom' / 'receipts'
-        _make_receipt(receipts_dir / 'receipt_20260801_143300.cleanroom-receipt')
+        receipts_dir = local / 'Final Zero' / 'receipts'
+        _make_receipt(receipts_dir / 'receipt_20260801_143300.finalzero-receipt')
         log = local / 'sandbox_run' / 'cleanup_log.json'
         log.parent.mkdir(parents=True, exist_ok=True)
         log.write_text('{"archived": 1}', encoding='utf-8')

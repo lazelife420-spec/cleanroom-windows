@@ -1,0 +1,113 @@
+name: Build Shadow State Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'foundry_monitor/**'
+      - 'foundry_monitor.py'
+      - 'ShadowState.*'
+      - 'build_shadow_state*.ps1'
+      - 'scripts/verify_monitor*'
+      - 'scripts/monitor*'
+      - 'tests/test_monitor*'
+      - 'final_zero/**'
+      - 'brand.py'
+      - 'assets/brand/**'
+      - 'assets/materials/**'
+      - 'requirements.txt'
+      - '.github/workflows/build-monitor.yml'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install build and test dependencies
+        run: python -m pip install -r requirements.txt 'pyinstaller==6.16.0' 'pyinstaller-hooks-contrib==2025.8' ruff
+
+      - name: Test Monitor identity, counters and native controls
+        shell: pwsh
+        run: |
+          $tests = Get-ChildItem -LiteralPath tests -Filter 'test_monitor*.py' | ForEach-Object { $_.FullName }
+          python -m pytest @tests -q
+          if ($LASTEXITCODE -ne 0) { throw 'Monitor tests failed.' }
+
+      - name: Lint Monitor
+        shell: pwsh
+        run: |
+          $tests = Get-ChildItem -LiteralPath tests -Filter 'test_monitor*.py' | ForEach-Object { $_.FullName }
+          python -m ruff check foundry_monitor foundry_monitor.py scripts/verify_monitor_package.py scripts/monitor_runtime_gate.py @tests
+          if ($LASTEXITCODE -ne 0) { throw 'Monitor lint failed.' }
+
+      - name: Resolve independent Monitor version
+        id: version
+        shell: pwsh
+        run: |
+          $version = python -c "from foundry_monitor import VERSION; print(VERSION)"
+          if ($LASTEXITCODE -ne 0) { throw 'Monitor version resolution failed.' }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Build portable Monitor
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build_shadow_state.ps1
+
+      - name: Verify executable contents, shared artwork and version
+        run: python scripts/verify_monitor_package.py --executable dist/ShadowState/ShadowState.exe --product-name "Shadow State" --company-name "The Proof Foundry"
+
+      - name: Verify real packaged Windows workflows
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify_monitor_smoke.ps1 -Report build/monitor/ci-packaged-smoke.json
+
+      - name: Install Inno Setup on the build runner
+        run: choco install innosetup --yes --no-progress --limit-output
+
+      - name: Build independent Monitor installer
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build_shadow_state_installer.ps1
+
+      - name: Record artifact checksums
+        shell: pwsh
+        run: |
+          $paths = @('dist/ShadowState/ShadowState.exe', 'dist/ShadowState-Setup-${{ steps.version.outputs.version }}.exe')
+          $lines = foreach ($path in $paths) { '{0}  {1}' -f (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant(), $path }
+          $lines | Set-Content -LiteralPath build/monitor/SHA256SUMS.txt -Encoding ascii
+
+      - name: Upload portable Monitor and installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: shadow-state-windows-${{ steps.version.outputs.version }}-unsigned
+          path: |
+            dist/ShadowState/**
+            dist/ShadowState-Setup-*.exe
+            build/monitor/package-integrity.json
+            build/monitor/ci-packaged-smoke.json
+            build/monitor/ci-packaged-smoke.png
+            build/monitor/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Preserve qualification reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shadow-state-failed-qualification
+          path: |
+            build/monitor/package-integrity.json
+            build/monitor/ci-packaged-smoke.json
+            build/monitor/ci-packaged-smoke.png
+          if-no-files-found: ignore

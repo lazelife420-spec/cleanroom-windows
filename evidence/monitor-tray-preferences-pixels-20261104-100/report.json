@@ -1,0 +1,135 @@
+{
+  "scope": "Native Qt layout fixture, illustrative counters; no sampler or persisted preferences.",
+  "platform": "windows",
+  "dpr": 1.0,
+  "measurements": [
+    {
+      "theme": "dark",
+      "pixels": 16,
+      "source": [
+        16,
+        16
+      ],
+      "target_physical": [
+        16.0,
+        16.0
+      ],
+      "origin_physical": [
+        52.0,
+        11.0
+      ]
+    },
+    {
+      "theme": "dark",
+      "pixels": 20,
+      "source": [
+        20,
+        20
+      ],
+      "target_physical": [
+        20.0,
+        20.0
+      ],
+      "origin_physical": [
+        50.0,
+        9.0
+      ]
+    },
+    {
+      "theme": "dark",
+      "pixels": 24,
+      "source": [
+        24,
+        24
+      ],
+      "target_physical": [
+        24.0,
+        24.0
+      ],
+      "origin_physical": [
+        48.0,
+        7.0
+      ]
+    },
+    {
+      "theme": "dark",
+      "pixels": 32,
+      "source": [
+        32,
+        32
+      ],
+      "target_physical": [
+        32.0,
+        32.0
+      ],
+      "origin_physical": [
+        44.0,
+        3.0
+      ]
+    },
+    {
+      "theme": "light",
+      "pixels": 16,
+      "source": [
+        16,
+        16
+      ],
+      "target_physical": [
+        16.0,
+        16.0
+      ],
+      "origin_physical": [
+        52.0,
+        11.0
+      ]
+    },
+    {
+      "theme": "light",
+      "pixels": 20,
+      "source": [
+        20,
+        20
+      ],
+      "target_physical": [
+        20.0,
+        20.0
+      ],
+      "origin_physical": [
+        50.0,
+        9.0
+      ]
+    },
+    {
+      "theme": "light",
+      "pixels": 24,
+      "source": [
+        24,
+        24
+      ],
+      "target_physical": [
+        24.0,
+        24.0
+      ],
+      "origin_physical": [
+        48.0,
+        7.0
+      ]
+    },
+    {
+      "theme": "light",
+      "pixels": 32,
+      "source": [
+        32,
+        32
+      ],
+      "target_physical": [
+        32.0,
+        32.0
+      ],
+      "origin_physical": [
+        44.0,
+        3.0
+      ]
+    }
+  ]
+}

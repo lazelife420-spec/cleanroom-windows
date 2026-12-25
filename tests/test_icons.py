@@ -1,4 +1,4 @@
-"""Product icon pipeline — multi-size ICO and tray asset sanity."""
+"""Product icon pipeline — Blender-derived app and tray assets."""
 from __future__ import annotations
 
 import struct
@@ -29,6 +29,7 @@ def test_icon_assets_exist_and_sizes():
     assert brand.ICON_SVG_PATH.is_file(), 'SVG source missing'
     assert brand.ICON_PNG_PATH.is_file()
     assert brand.ICON_TRAY_PNG_PATH.is_file()
+    assert brand.ICON_TRAY_ICO_PATH.is_file()
     assert brand.ICON_ICO_PATH.is_file()
 
     png = Image.open(brand.ICON_PNG_PATH)
@@ -39,26 +40,41 @@ def test_icon_assets_exist_and_sizes():
     assert tray.size == (32, 32)
     assert tray.mode == 'RGBA'
 
-    from ui.tray import _load_tray_image
-    loaded, _path, _fb = _load_tray_image()
-    assert loaded.mode == 'RGBA'
-    # Windows tray must not have transparent margins (renders as white box).
-    assert loaded.getpixel((0, 0))[3] == 255
-    assert loaded.getpixel((loaded.size[0] - 1, loaded.size[1] - 1))[3] == 255
-
     sizes = _ico_sizes(brand.ICON_ICO_PATH)
     assert (16, 16) in sizes
     assert (32, 32) in sizes
     assert (256, 256) in sizes
     assert len(sizes) >= 5
+    tray_sizes = _ico_sizes(brand.ICON_TRAY_ICO_PATH)
+    assert (16, 16) in tray_sizes and (32, 32) in tray_sizes
+    assert brand.ICON_TRAY_ICO_PATH != brand.ICON_ICO_PATH
+    # Inspect the embedded frames themselves, not just ICO directory headers.
+    for icon in (brand.ICON_ICO_PATH, brand.ICON_TRAY_ICO_PATH):
+        with Image.open(icon) as container:
+            for dimensions in container.ico.sizes():
+                frame = container.ico.getimage(dimensions).convert('RGBA')
+                assert frame.size == dimensions
+                assert frame.getchannel('A').getbbox() is not None
 
 
-def test_generate_icons_script_is_idempotent():
+def test_generate_icons_script_is_idempotent(tmp_path):
+    import hashlib
     import subprocess
     import sys
 
     r = subprocess.run(
-        [sys.executable, str(ROOT / 'scripts' / 'generate_icons.py')],
+        [sys.executable, str(ROOT / 'scripts' / 'generate_icons.py'), '--output', str(tmp_path)],
         capture_output=True, text=True, cwd=str(ROOT),
     )
     assert r.returncode == 0, r.stderr or r.stdout
+    checked_in = (brand.ICON_PNG_PATH, brand.ICON_TRAY_PNG_PATH,
+                  brand.ICON_ICO_PATH, brand.ICON_TRAY_ICO_PATH, brand.LOGO_PATH)
+    outputs = tuple(tmp_path / path.name for path in checked_in)
+    first = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in outputs}
+    again = subprocess.run(
+        [sys.executable, str(ROOT / 'scripts' / 'generate_icons.py'), '--output', str(tmp_path)],
+        capture_output=True, text=True, cwd=str(ROOT),
+    )
+    assert again.returncode == 0, again.stderr or again.stdout
+    assert first == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in outputs}
+    assert first == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in checked_in}

@@ -83,14 +83,14 @@ def build_artifacts():
     if build.exists():
         shutil.rmtree(build)
 
-    spec_before = hashlib.sha256((REPO / 'Cleanroom.spec').read_bytes()).hexdigest()
+    spec_before = hashlib.sha256((REPO / 'FinalZero.spec').read_bytes()).hexdigest()
     sha256sums_before = hashlib.sha256((REPO / 'SHA256SUMS.txt').read_bytes()).hexdigest()
 
     _run_pwsh('build_exe.ps1', '-PythonExe', r'C:\Python313\python.exe', timeout=240)
     _run_pwsh('build_installer.ps1', timeout=240)
 
-    portable = REPO / 'dist' / 'Cleanroom' / 'Cleanroom.exe'
-    installer = REPO / 'dist' / 'Cleanroom-Setup-1.0.10.exe'
+    portable = REPO / 'dist' / 'Final Zero' / 'FinalZero.exe'
+    installer = REPO / 'dist' / 'FinalZero-Setup-1.0.10.exe'
     assert portable.is_file(), f'portable not found: {portable}'
     assert installer.is_file(), f'installer not found: {installer}'
 
@@ -130,10 +130,10 @@ class TestVersionFileGenerator:
         assert rc == 0
         text = out.read_text(encoding='utf-8')
         assert "'CompanyName', 'The Proof Foundry'" in text
-        assert "'FileDescription', 'Cleanroom'" in text
-        assert "'InternalName', 'Cleanroom'" in text
-        assert "'OriginalFilename', 'Cleanroom.exe'" in text
-        assert "'ProductName', 'Cleanroom'" in text
+        assert "'FileDescription', 'Final Zero'" in text
+        assert "'InternalName', 'Final Zero'" in text
+        assert "'OriginalFilename', 'FinalZero.exe'" in text
+        assert "'ProductName', 'Final Zero'" in text
 
     def test_malformed_version_fails_with_named_error(self, tmp_path, capsys):
         """A malformed version causes a named generation failure."""
@@ -156,10 +156,10 @@ class TestBuildExeMetadata:
         """The portable EXE version metadata contains the expected product identity."""
         portable = build_artifacts['portable']
         info = _version_dict(portable)
-        assert info['ProductName'] == 'Cleanroom'
-        assert info['FileDescription'] == 'Cleanroom'
-        assert info['InternalName'] == 'Cleanroom'
-        assert info['OriginalFilename'] == 'Cleanroom.exe'
+        assert info['ProductName'] == 'Final Zero'
+        assert info['FileDescription'] == 'Final Zero'
+        assert info['InternalName'] == 'Final Zero'
+        assert info['OriginalFilename'] == 'FinalZero.exe'
         assert info['CompanyName'] == 'The Proof Foundry'
 
     def test_portable_icon_resource_remains_present(self, build_artifacts):
@@ -190,9 +190,9 @@ class TestBuildExeMetadata:
         assert rc != 0, 'expected build to fail with missing script'
         assert not version_file.exists(), 'version file leaked after failed build'
 
-    def test_cleanroom_spec_unchanged_after_build(self, build_artifacts):
-        """The tracked Cleanroom.spec is not modified by the build."""
-        spec_after = hashlib.sha256((REPO / 'Cleanroom.spec').read_bytes()).hexdigest()
+    def test_finalzero_spec_unchanged_after_build(self, build_artifacts):
+        """The tracked FinalZero.spec is not modified by the build."""
+        spec_after = hashlib.sha256((REPO / 'FinalZero.spec').read_bytes()).hexdigest()
         assert spec_after == build_artifacts['spec_before']
 
 
@@ -210,14 +210,14 @@ class TestInstallerMetadata:
         """The installer version metadata contains the expected product identity."""
         installer = build_artifacts['installer']
         info = _version_dict(installer)
-        assert info['ProductName'] == 'Cleanroom'
+        assert info['ProductName'] == 'Final Zero'
         assert info['ProductVersion'] == '1.0.10.0'
         assert info['FileVersion'] == '1.0.10.0'
 
     def test_installer_output_filename(self, build_artifacts):
-        """The installer output filename remains Cleanroom-Setup-1.0.10.exe."""
+        """The installer output filename remains FinalZero-Setup-1.0.10.exe."""
         installer = build_artifacts['installer']
-        assert installer.name == 'Cleanroom-Setup-1.0.10.exe'
+        assert installer.name == 'FinalZero-Setup-1.0.10.exe'
 
     def test_installer_iss_derives_versions_from_appversion(self):
         """installer.iss derives the four-part Windows version from AppVersion."""
@@ -233,9 +233,9 @@ class TestSourceSafety:
         sha256sums_after = hashlib.sha256((REPO / 'SHA256SUMS.txt').read_bytes()).hexdigest()
         assert sha256sums_after == build_artifacts['sha256sums_before']
 
-    def test_cleanroom_spec_unchanged_after_build(self, build_artifacts):
-        """The tracked Cleanroom.spec is not modified by the build."""
-        spec_after = hashlib.sha256((REPO / 'Cleanroom.spec').read_bytes()).hexdigest()
+    def test_finalzero_spec_unchanged_after_build(self, build_artifacts):
+        """The tracked FinalZero.spec is not modified by the build."""
+        spec_after = hashlib.sha256((REPO / 'FinalZero.spec').read_bytes()).hexdigest()
         assert spec_after == build_artifacts['spec_before']
 
     def test_git_worktree_changes_limited_to_scope(self, build_artifacts):
@@ -249,7 +249,7 @@ class TestSourceSafety:
             'scripts/generate_version_file.py',
             'tests/test_build_metadata.py',
         )
-        forbidden_globs = ('SHA256SUMS.txt', 'README.md', 'docs/', 'proof/', '.github/', 'Cleanroom.spec')
+        forbidden_globs = ('SHA256SUMS.txt', 'README.md', 'docs/', 'proof/', '.github/', 'FinalZero.spec')
         for line in lines:
             status = line[:2].strip()
             if not status:

@@ -47,7 +47,7 @@ jobs:
             VERSION=$(python -c "import brand; print(brand.APP_VERSION)")
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Dry-run release for Cleanroom v$VERSION"
+          echo "Dry-run release for Final Zero v$VERSION"
 
       - name: Verify release surface and tag alignment
         run: python scripts/verify_release_surface.py --tag "v${{ steps.ver.outputs.version }}"
@@ -94,24 +94,24 @@ jobs:
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
-            dist/Cleanroom-Setup-${{ steps.ver.outputs.version }}.exe
+            dist/FinalZero-Setup-${{ steps.ver.outputs.version }}.exe
             SHA256SUMS.txt
-            assets/screenshots/cleanroom-review.png
-            assets/screenshots/cleanroom-activity-ledger.png
-            assets/screenshots/cleanroom-proof-pack-demo.png
+            assets/screenshots/final-zero-review.png
+            assets/screenshots/final-zero-activity-ledger.png
+            assets/screenshots/final-zero-proof-pack-demo.png
 
       - name: Upload dry-run artifacts
         uses: actions/upload-artifact@v7
         with:
           name: release-dry-run-v${{ steps.ver.outputs.version }}
           path: |
-            dist/Cleanroom/**
-            dist/Cleanroom-Setup-*.exe
+            dist/FinalZero/**
+            dist/FinalZero-Setup-*.exe
             SHA256SUMS.txt
-            assets/screenshots/cleanroom-review.png
-            assets/screenshots/cleanroom-activity-ledger.png
-            assets/screenshots/cleanroom-proof-pack-demo.png
-            docs/demo/cleanroom-proof-pack-demo.html
+            assets/screenshots/final-zero-review.png
+            assets/screenshots/final-zero-activity-ledger.png
+            assets/screenshots/final-zero-proof-pack-demo.png
+            docs/demo/final-zero-proof-pack-demo.html
           if-no-files-found: error
 
       - name: Dry-run summary
@@ -121,9 +121,9 @@ jobs:
           echo "## Release dry-run passed for v${VERSION}" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "Attestable artifacts:" >> "$GITHUB_STEP_SUMMARY"
-          echo "- dist/Cleanroom-Setup-${VERSION}.exe" >> "$GITHUB_STEP_SUMMARY"
+          echo "- dist/FinalZero-Setup-${VERSION}.exe" >> "$GITHUB_STEP_SUMMARY"
           echo "- SHA256SUMS.txt" >> "$GITHUB_STEP_SUMMARY"
           echo "- assets/screenshots/*.png" >> "$GITHUB_STEP_SUMMARY"
-          echo "- docs/demo/cleanroom-proof-pack-demo.html" >> "$GITHUB_STEP_SUMMARY"
+          echo "- docs/demo/final-zero-proof-pack-demo.html" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "No GitHub Release was created. Tag v${VERSION} when ready." >> "$GITHUB_STEP_SUMMARY"

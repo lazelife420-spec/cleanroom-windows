@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proof of work: measured evidence that Cleanroom actually did something.
+"""Proof of work: measured evidence that Final Zero actually did something.
 
 Most optimizers print a made-up number and call it a day. This module
 produces evidence that can be independently checked:

@@ -1,4 +1,4 @@
-"""RECEIPT Core — reusable local proof engine beneath Cleanroom."""
+"""RECEIPT Core — reusable local proof engine beneath Final Zero."""
 from receipt_core.custody import (
     build_proof,
     disk_free,

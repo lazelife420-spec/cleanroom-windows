@@ -34,7 +34,7 @@ _DESCRIPTIVE_DEST_ACTIONS = {'deleted', 'trashed'}
 # path, but it is expected to be gone now — that is the point of a prune, not
 # a gap. Cross-referenced below so the original 'archived' entry for the same
 # destination doesn't independently register as missing.
-_CUSTODY_REMOVING_ACTIONS = {'prune'}
+_CUSTODY_REMOVING_ACTIONS = {'prune', 'restore'}
 
 # Legacy/unknown-action entries (including entries with no 'action' key at
 # all, which predate this field) are treated exactly as before: their dest is
@@ -79,20 +79,33 @@ def verify_entries(entries):
 
     Returns {'total', 'verified', 'missing', 'missing_items', 'bytes_in_custody'}.
     """
-    pruned_dests = set()
-    for e in entries:
+    retired_after = {}
+    for position, e in enumerate(entries):
         if not isinstance(e, dict):
             continue
         if _normalize_action(e.get('action')) not in _CUSTODY_REMOVING_ACTIONS:
             continue
+        if not e.get('ok', True):
+            continue
         dest = e.get('dest')
         if dest:
-            pruned_dests.add(_normalize_dest(dest))
+            retired_after[_normalize_dest(dest)] = position
 
+    sources_by_dest = {}
+    for position, e in enumerate(entries):
+        if not isinstance(e, dict) or not e.get('dest'):
+            continue
+        if _normalize_action(e.get('action')) in _DESCRIPTIVE_DEST_ACTIONS | _CUSTODY_REMOVING_ACTIONS:
+            continue
+        key = _normalize_dest(e['dest'])
+        if position < retired_after.get(key, -1):
+            continue
+        sources_by_dest.setdefault(key, set()).add(_normalize_dest(e.get('src', '')))
     total = verified = 0
     missing_items = []
     bytes_in_custody = 0
-    for e in entries:
+    counted_dests = set()
+    for position, e in enumerate(entries):
         if not isinstance(e, dict):
             continue
         dest = e.get('dest')
@@ -101,17 +114,30 @@ def verify_entries(entries):
         action = _normalize_action(e.get('action'))
         if action in _DESCRIPTIVE_DEST_ACTIONS or action in _CUSTODY_REMOVING_ACTIONS:
             continue
-        if _normalize_dest(dest) in pruned_dests:
+        if position < retired_after.get(_normalize_dest(dest), -1):
             continue
         total += 1
+        dest_key = _normalize_dest(dest)
+        if len(sources_by_dest.get(dest_key, ())) > 1:
+            missing_items.append(f"Ambiguous archive destination: {e.get('src') or dest}")
+            continue
         try:
             p = Path(dest)
         except Exception:
             missing_items.append(str(e.get('src') or dest))
             continue
-        if p.exists():
+        present = p.exists()
+        if present and p.is_file() and e.get('event_id'):
+            try:
+                present = p.stat().st_size == int(e['size'])
+            except (OSError, ValueError, TypeError, KeyError):
+                present = False
+        if present:
             verified += 1
             try:
+                if dest_key in counted_dests:
+                    continue
+                counted_dests.add(dest_key)
                 if p.is_file():
                     bytes_in_custody += p.stat().st_size
                 else:

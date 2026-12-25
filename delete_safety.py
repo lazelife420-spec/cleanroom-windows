@@ -1,4 +1,4 @@
-"""Safety helpers for live-file delete actions in Cleanroom.
+"""Safety helpers for live-file delete actions in Final Zero.
 
 Permanent deletion from the PC is destructive. These helpers enforce the
 minimum guards the UI must pass before calling any backend delete.
@@ -20,7 +20,7 @@ def _normalize(path: str | Path) -> str:
 def protected_prefixes() -> list[str]:
     """Return the list of protected path prefixes for this system."""
     raw = []
-    for var in ('SystemRoot', 'windir', 'SystemDrive',
+    for var in ('SystemRoot', 'windir',
                 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramData',
                 'ALLUSERSPROFILE', 'APPDATA'):
         val = os.environ.get(var)
@@ -46,7 +46,7 @@ _PROTECTED_PREFIXES = protected_prefixes()
 
 
 def is_protected_path(path: str | Path) -> bool:
-    """Return True if `path` must not be deleted by Cleanroom.
+    """Return True if `path` must not be deleted by Final Zero.
 
     Protected paths include Windows system directories, program files,
     drive roots, and the current user's profile root. The check resolves
@@ -57,6 +57,8 @@ def is_protected_path(path: str | Path) -> bool:
     try:
         p = Path(path)
     except (TypeError, ValueError):
+        return True
+    if p.drive and str(p).rstrip('\\/') == p.drive:
         return True
 
     # Refuse drive roots and anything without a parent.
@@ -72,6 +74,11 @@ def is_protected_path(path: str | Path) -> bool:
 
     norm = _normalize(p)
     norm_resolved = _normalize(resolved) if 'resolved' in locals() else norm
+    # Credential and agent state is never a live-file cleanup target.
+    for name in ('.proof-foundry', '.factory', '.codex', '.agents', '.wrangler', '.claude'):
+        root = _normalize(Path.home() / name)
+        if norm == root or norm.startswith(root + '/'):
+            return True
 
     for prefix in _PROTECTED_PREFIXES:
         if norm.startswith(prefix + '/') or norm == prefix:

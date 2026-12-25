@@ -2,7 +2,7 @@
 from datetime import datetime
 from pathlib import Path
 
-RECEIPT_EXT = '.cleanroom-receipt'
+RECEIPT_EXT = '.finalzero-receipt'
 LEGACY_RECEIPT_EXT = '.txt'
 RECEIPT_EXTENSIONS = (RECEIPT_EXT, LEGACY_RECEIPT_EXT)
 
@@ -13,10 +13,10 @@ def _receipt_sort_key(path):
         if stem.startswith(prefix):
             ts = stem[len(prefix):]
             try:
-                return datetime.strptime(ts, '%Y%m%d_%H%M%S')
+                return datetime.strptime(ts[:15], '%Y%m%d_%H%M%S'), path.stat().st_mtime_ns, path.name
             except ValueError:
                 break
-    return datetime.fromtimestamp(path.stat().st_mtime)
+    return datetime.fromtimestamp(path.stat().st_mtime), path.stat().st_mtime_ns, path.name
 
 
 def list_receipt_files(receipt_dir, prefix='receipt'):
@@ -31,7 +31,7 @@ def list_receipt_files(receipt_dir, prefix='receipt'):
 
 
 def is_receipt_path(path):
-    """True when path looks like a Cleanroom receipt file."""
+    """True when path looks like a Final Zero receipt file."""
     p = Path(path)
     if not p.is_file():
         return False

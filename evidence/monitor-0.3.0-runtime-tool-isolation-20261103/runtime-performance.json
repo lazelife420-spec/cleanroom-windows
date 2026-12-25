@@ -1,0 +1,1388 @@
+{
+  "ok": false,
+  "started_utc": "2026-11-04T01:33:27.765308+00:00",
+  "windows": "Windows-10-10.0.19045-SP0",
+  "qt_platform": "windows",
+  "logical_cpus": 16,
+  "profile": "C:\\Users\\KickA\\AppData\\Local\\Temp\\foundry-monitor-performance-wq0pkx9t",
+  "phases": {
+    "warmup": {
+      "seconds": 5.058,
+      "cpu_one_core_percent": 91.749,
+      "cpu_host_normalized_percent": 5.7343,
+      "rss_start_mib": 111.949,
+      "rss_end_mib": 134.934,
+      "rss_peak_mib": 134.602,
+      "rss_growth_mib": 22.984,
+      "handles_start": 538,
+      "handles_end": 590,
+      "handles_peak": 592,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 183.114,
+      "heartbeat_p99_gap_ms": 183.114,
+      "samples": 5,
+      "valid_samples": 5,
+      "gpu_samples": 5,
+      "history_length": 5,
+      "gpu_memory_samples": 5,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 6,
+      "native_window_visible": true,
+      "process_count": 274,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "process_view": {
+      "seconds": 15.003,
+      "cpu_one_core_percent": 89.565,
+      "cpu_host_normalized_percent": 5.5978,
+      "rss_start_mib": 134.934,
+      "rss_end_mib": 140.457,
+      "rss_peak_mib": 141.477,
+      "rss_growth_mib": 5.523,
+      "handles_start": 590,
+      "handles_end": 590,
+      "handles_peak": 592,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 161.809,
+      "heartbeat_p99_gap_ms": 136.4,
+      "samples": 15,
+      "valid_samples": 15,
+      "gpu_samples": 15,
+      "history_length": 20,
+      "gpu_memory_samples": 15,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 15,
+      "native_window_visible": true,
+      "process_count": 274,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "hidden_from_processes": {
+      "seconds": 10.008,
+      "cpu_one_core_percent": 1.874,
+      "cpu_host_normalized_percent": 0.1171,
+      "rss_start_mib": 140.469,
+      "rss_end_mib": 140.531,
+      "rss_peak_mib": 140.531,
+      "rss_growth_mib": 0.062,
+      "handles_start": 590,
+      "handles_end": 589,
+      "handles_peak": 590,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 200.54,
+      "heartbeat_p99_gap_ms": 138.842,
+      "samples": 8,
+      "valid_samples": 8,
+      "gpu_samples": 8,
+      "history_length": 28,
+      "gpu_memory_samples": 8,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 274,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "six_icons_performance": {
+      "seconds": 15.032,
+      "cpu_one_core_percent": 50.518,
+      "cpu_host_normalized_percent": 3.1574,
+      "rss_start_mib": 140.895,
+      "rss_end_mib": 146.219,
+      "rss_peak_mib": 146.219,
+      "rss_growth_mib": 5.324,
+      "handles_start": 588,
+      "handles_end": 589,
+      "handles_peak": 589,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 178.068,
+      "heartbeat_p99_gap_ms": 60.717,
+      "samples": 28,
+      "valid_samples": 28,
+      "gpu_samples": 28,
+      "history_length": 56,
+      "gpu_memory_samples": 28,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 1,
+      "native_window_visible": true,
+      "process_count": 274,
+      "tray_icons": 6,
+      "sampler_active": true
+    },
+    "hidden_monitoring": {
+      "seconds": 10.013,
+      "cpu_one_core_percent": 7.022,
+      "cpu_host_normalized_percent": 0.4389,
+      "rss_start_mib": 146.496,
+      "rss_end_mib": 147.488,
+      "rss_peak_mib": 147.488,
+      "rss_growth_mib": 0.992,
+      "handles_start": 597,
+      "handles_end": 597,
+      "handles_peak": 597,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 250.59,
+      "heartbeat_p99_gap_ms": 157.947,
+      "samples": 15,
+      "valid_samples": 15,
+      "gpu_samples": 15,
+      "history_length": 71,
+      "gpu_memory_samples": 15,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 274,
+      "tray_icons": 6,
+      "sampler_active": true
+    },
+    "paused": {
+      "seconds": 4.995,
+      "cpu_one_core_percent": 0.0,
+      "cpu_host_normalized_percent": 0.0,
+      "rss_start_mib": 147.465,
+      "rss_end_mib": 147.438,
+      "rss_peak_mib": 147.465,
+      "rss_growth_mib": -0.027,
+      "handles_start": 587,
+      "handles_end": 587,
+      "handles_peak": 587,
+      "counter_workers": 0,
+      "heartbeat_max_gap_ms": 50.892,
+      "heartbeat_p99_gap_ms": 33.642,
+      "samples": 0,
+      "valid_samples": 0,
+      "gpu_samples": 0,
+      "history_length": 71,
+      "gpu_memory_samples": 0,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 274,
+      "tray_icons": 6,
+      "sampler_active": false
+    }
+  },
+  "checks": [
+    {
+      "name": "native_windows_platform",
+      "passed": true
+    },
+    {
+      "name": "live_process_inventory",
+      "passed": true
+    },
+    {
+      "name": "process_ui_heartbeat_under_250ms",
+      "passed": true
+    },
+    {
+      "name": "process_cpu_under_30_percent_one_core",
+      "passed": false
+    },
+    {
+      "name": "six_real_notification_icons",
+      "passed": true
+    },
+    {
+      "name": "live_cpu_memory_counters",
+      "passed": true
+    },
+    {
+      "name": "single_system_sampler",
+      "passed": true
+    },
+    {
+      "name": "bounded_history",
+      "passed": true
+    },
+    {
+      "name": "native_counter_types_do_not_accumulate",
+      "passed": true
+    },
+    {
+      "name": "memory_growth_under_32_mib",
+      "passed": true
+    },
+    {
+      "name": "peak_memory_under_350_mib",
+      "passed": true
+    },
+    {
+      "name": "cpu_under_30_percent_one_core",
+      "passed": false
+    },
+    {
+      "name": "ui_heartbeat_under_250ms",
+      "passed": true
+    },
+    {
+      "name": "handles_bounded",
+      "passed": true
+    },
+    {
+      "name": "hidden_monitoring_continues",
+      "passed": true
+    },
+    {
+      "name": "hidden_process_inventory_does_not_poll",
+      "passed": true
+    },
+    {
+      "name": "hidden_process_tray_stays_live",
+      "passed": true
+    },
+    {
+      "name": "pause_stops_system_sampler",
+      "passed": true
+    },
+    {
+      "name": "tray_pause_synchronizes_whole_app",
+      "passed": true
+    },
+    {
+      "name": "no_extra_system_workers_when_paused",
+      "passed": true
+    },
+    {
+      "name": "native_capture_saved",
+      "passed": true
+    },
+    {
+      "name": "session_listener_remains_live_when_counters_paused",
+      "passed": true
+    },
+    {
+      "name": "session_records_have_no_drops",
+      "passed": true
+    },
+    {
+      "name": "initial_session_snapshot_is_present",
+      "passed": true
+    },
+    {
+      "name": "sensor_capability_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "npu_unavailable_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "session_writer_flushed_before_exit",
+      "passed": true
+    }
+  ],
+  "slow_callbacks": [
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 202.99,
+      "phase": "construction",
+      "monotonic": 34349.182,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 105.867,
+      "phase": "construction",
+      "monotonic": 34350.392,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 82.796,
+      "phase": "warmup",
+      "monotonic": 34350.434,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 45.767,
+      "phase": "warmup",
+      "monotonic": 34350.634,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 43.126,
+      "phase": "warmup",
+      "monotonic": 34351.281,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 73.289,
+      "phase": "warmup",
+      "monotonic": 34351.375,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 54.075,
+      "phase": "warmup",
+      "monotonic": 34351.517,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 44.964,
+      "phase": "warmup",
+      "monotonic": 34352.254,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 68.214,
+      "phase": "warmup",
+      "monotonic": 34352.333,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 64.477,
+      "phase": "warmup",
+      "monotonic": 34352.571,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 47.033,
+      "phase": "warmup",
+      "monotonic": 34353.258,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 69.952,
+      "phase": "warmup",
+      "monotonic": 34353.349,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 78.452,
+      "phase": "warmup",
+      "monotonic": 34353.635,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 63.094,
+      "phase": "warmup",
+      "monotonic": 34354.344,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 71.764,
+      "phase": "warmup",
+      "monotonic": 34354.455,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 59.729,
+      "phase": "warmup",
+      "monotonic": 34354.713,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 59.439,
+      "phase": "warmup",
+      "monotonic": 34355.312,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 60.708,
+      "phase": "warmup",
+      "monotonic": 34355.401,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 61.63,
+      "phase": "process_view",
+      "monotonic": 34355.773,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 43.028,
+      "phase": "process_view",
+      "monotonic": 34356.28,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 57.722,
+      "phase": "process_view",
+      "monotonic": 34356.376,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 42.054,
+      "phase": "process_view",
+      "monotonic": 34357.303,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 62.83,
+      "phase": "process_view",
+      "monotonic": 34357.387,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 41.432,
+      "phase": "process_view",
+      "monotonic": 34358.272,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 59.12,
+      "phase": "process_view",
+      "monotonic": 34358.323,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 48.682,
+      "phase": "process_view",
+      "monotonic": 34358.9,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 57.505,
+      "phase": "process_view",
+      "monotonic": 34359.265,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 50.467,
+      "phase": "process_view",
+      "monotonic": 34359.348,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 79.276,
+      "phase": "process_view",
+      "monotonic": 34359.948,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 56.157,
+      "phase": "process_view",
+      "monotonic": 34360.249,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 48.106,
+      "phase": "process_view",
+      "monotonic": 34360.32,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 42.267,
+      "phase": "process_view",
+      "monotonic": 34361.287,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 61.687,
+      "phase": "process_view",
+      "monotonic": 34361.33,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 54.213,
+      "phase": "process_view",
+      "monotonic": 34362.249,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 45.105,
+      "phase": "process_view",
+      "monotonic": 34362.359,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 59.626,
+      "phase": "process_view",
+      "monotonic": 34363.092,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 42.11,
+      "phase": "process_view",
+      "monotonic": 34363.267,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 45.395,
+      "phase": "process_view",
+      "monotonic": 34363.358,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 45.102,
+      "phase": "process_view",
+      "monotonic": 34364.28,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 42.128,
+      "phase": "process_view",
+      "monotonic": 34364.412,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 73.482,
+      "phase": "process_view",
+      "monotonic": 34365.19,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 42.0,
+      "phase": "process_view",
+      "monotonic": 34365.292,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 44.197,
+      "phase": "process_view",
+      "monotonic": 34365.35,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 41.257,
+      "phase": "process_view",
+      "monotonic": 34366.263,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 42.469,
+      "phase": "process_view",
+      "monotonic": 34366.299,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 41.603,
+      "phase": "process_view",
+      "monotonic": 34366.357,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 51.18,
+      "phase": "process_view",
+      "monotonic": 34367.253,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 45.976,
+      "phase": "process_view",
+      "monotonic": 34367.305,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 42.124,
+      "phase": "process_view",
+      "monotonic": 34367.343,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 45.193,
+      "phase": "process_view",
+      "monotonic": 34368.249,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 60.089,
+      "phase": "process_view",
+      "monotonic": 34368.35,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 79.366,
+      "phase": "process_view",
+      "monotonic": 34368.361,
+      "thread": "MainThread"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 60.769,
+      "phase": "process_view",
+      "monotonic": 34369.258,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 53.336,
+      "phase": "process_view",
+      "monotonic": 34369.411,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 42.182,
+      "phase": "process_view",
+      "monotonic": 34370.269,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 86.724,
+      "phase": "process_view",
+      "monotonic": 34370.464,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 192.113,
+      "phase": "hidden_from_processes",
+      "monotonic": 34371.554,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 226.004,
+      "phase": "hidden_from_processes",
+      "monotonic": 34372.747,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 196.911,
+      "phase": "hidden_from_processes",
+      "monotonic": 34373.981,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 206.796,
+      "phase": "hidden_from_processes",
+      "monotonic": 34375.206,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 148.337,
+      "phase": "hidden_from_processes",
+      "monotonic": 34376.419,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 166.055,
+      "phase": "hidden_from_processes",
+      "monotonic": 34377.571,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 159.261,
+      "phase": "hidden_from_processes",
+      "monotonic": 34378.74,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 262.74,
+      "phase": "hidden_from_processes",
+      "monotonic": 34379.907,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 102.168,
+      "phase": "six_icons_performance",
+      "monotonic": 34380.938,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "WindowsProcessSampler.sample",
+      "milliseconds": 48.843,
+      "phase": "six_icons_performance",
+      "monotonic": 34381.015,
+      "thread": "Foundry Monitor query"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 75.756,
+      "phase": "six_icons_performance",
+      "monotonic": 34381.041,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 70.34,
+      "phase": "six_icons_performance",
+      "monotonic": 34382.151,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 52.122,
+      "phase": "six_icons_performance",
+      "monotonic": 34383.257,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 43.19,
+      "phase": "six_icons_performance",
+      "monotonic": 34384.343,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 63.144,
+      "phase": "six_icons_performance",
+      "monotonic": 34384.887,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 57.105,
+      "phase": "six_icons_performance",
+      "monotonic": 34385.45,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 59.065,
+      "phase": "six_icons_performance",
+      "monotonic": 34386.533,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 52.097,
+      "phase": "six_icons_performance",
+      "monotonic": 34387.624,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 51.074,
+      "phase": "six_icons_performance",
+      "monotonic": 34388.177,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 45.064,
+      "phase": "six_icons_performance",
+      "monotonic": 34388.729,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 52.124,
+      "phase": "six_icons_performance",
+      "monotonic": 34389.274,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 42.114,
+      "phase": "six_icons_performance",
+      "monotonic": 34390.347,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 115.274,
+      "phase": "six_icons_performance",
+      "monotonic": 34391.414,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 72.449,
+      "phase": "six_icons_performance",
+      "monotonic": 34392.029,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 47.004,
+      "phase": "six_icons_performance",
+      "monotonic": 34392.601,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 57.082,
+      "phase": "six_icons_performance",
+      "monotonic": 34393.148,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 41.281,
+      "phase": "six_icons_performance",
+      "monotonic": 34394.234,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 49.867,
+      "phase": "six_icons_performance",
+      "monotonic": 34394.775,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 68.07,
+      "phase": "six_icons_performance",
+      "monotonic": 34395.858,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 80.209,
+      "phase": "hidden_monitoring",
+      "monotonic": 34396.436,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 42.232,
+      "phase": "hidden_monitoring",
+      "monotonic": 34396.539,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 42.396,
+      "phase": "hidden_monitoring",
+      "monotonic": 34396.538,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 270.88,
+      "phase": "hidden_monitoring",
+      "monotonic": 34397.029,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 47.886,
+      "phase": "hidden_monitoring",
+      "monotonic": 34397.307,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 48.033,
+      "phase": "hidden_monitoring",
+      "monotonic": 34397.307,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 239.705,
+      "phase": "hidden_monitoring",
+      "monotonic": 34397.802,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.099,
+      "phase": "hidden_monitoring",
+      "monotonic": 34398.076,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 197.955,
+      "phase": "hidden_monitoring",
+      "monotonic": 34398.552,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 177.966,
+      "phase": "hidden_monitoring",
+      "monotonic": 34399.254,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 174.205,
+      "phase": "hidden_monitoring",
+      "monotonic": 34399.942,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 54.206,
+      "phase": "hidden_monitoring",
+      "monotonic": 34400.163,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 54.363,
+      "phase": "hidden_monitoring",
+      "monotonic": 34400.163,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 165.83,
+      "phase": "hidden_monitoring",
+      "monotonic": 34400.627,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 76.07,
+      "phase": "hidden_monitoring",
+      "monotonic": 34401.295,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 167.183,
+      "phase": "hidden_monitoring",
+      "monotonic": 34401.879,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.585,
+      "phase": "hidden_monitoring",
+      "monotonic": 34402.131,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.751,
+      "phase": "hidden_monitoring",
+      "monotonic": 34402.131,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 142.299,
+      "phase": "hidden_monitoring",
+      "monotonic": 34402.547,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 174.372,
+      "phase": "hidden_monitoring",
+      "monotonic": 34403.192,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.34,
+      "phase": "hidden_monitoring",
+      "monotonic": 34403.443,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 40.493,
+      "phase": "hidden_monitoring",
+      "monotonic": 34403.443,
+      "thread": "MainThread"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 160.48,
+      "phase": "hidden_monitoring",
+      "monotonic": 34403.87,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 228.08,
+      "phase": "hidden_monitoring",
+      "monotonic": 34404.532,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 166.067,
+      "phase": "hidden_monitoring",
+      "monotonic": 34405.262,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "SystemCollector.sample",
+      "milliseconds": 139.346,
+      "phase": "hidden_monitoring",
+      "monotonic": 34405.939,
+      "thread": "Foundry system counters"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 47.269,
+      "phase": "paused",
+      "monotonic": 34406.449,
+      "thread": "MainThread"
+    }
+  ],
+  "slow_heartbeats": [
+    {
+      "milliseconds": 172.432,
+      "phase": "warmup",
+      "monotonic": 34350.688
+    },
+    {
+      "milliseconds": 114.997,
+      "phase": "warmup",
+      "monotonic": 34350.919
+    },
+    {
+      "milliseconds": 165.086,
+      "phase": "warmup",
+      "monotonic": 34351.449
+    },
+    {
+      "milliseconds": 151.187,
+      "phase": "warmup",
+      "monotonic": 34351.643
+    },
+    {
+      "milliseconds": 171.534,
+      "phase": "warmup",
+      "monotonic": 34352.255
+    },
+    {
+      "milliseconds": 162.406,
+      "phase": "warmup",
+      "monotonic": 34352.417
+    },
+    {
+      "milliseconds": 183.114,
+      "phase": "warmup",
+      "monotonic": 34352.746
+    },
+    {
+      "milliseconds": 161.311,
+      "phase": "warmup",
+      "monotonic": 34353.419
+    },
+    {
+      "milliseconds": 153.475,
+      "phase": "warmup",
+      "monotonic": 34353.737
+    },
+    {
+      "milliseconds": 157.369,
+      "phase": "warmup",
+      "monotonic": 34354.08
+    },
+    {
+      "milliseconds": 117.686,
+      "phase": "warmup",
+      "monotonic": 34354.344
+    },
+    {
+      "milliseconds": 155.989,
+      "phase": "warmup",
+      "monotonic": 34354.527
+    },
+    {
+      "milliseconds": 136.948,
+      "phase": "warmup",
+      "monotonic": 34354.812
+    },
+    {
+      "milliseconds": 135.064,
+      "phase": "warmup",
+      "monotonic": 34355.462
+    },
+    {
+      "milliseconds": 135.682,
+      "phase": "process_view",
+      "monotonic": 34355.899
+    },
+    {
+      "milliseconds": 106.896,
+      "phase": "process_view",
+      "monotonic": 34356.093
+    },
+    {
+      "milliseconds": 138.589,
+      "phase": "process_view",
+      "monotonic": 34356.434
+    },
+    {
+      "milliseconds": 102.593,
+      "phase": "process_view",
+      "monotonic": 34356.921
+    },
+    {
+      "milliseconds": 148.762,
+      "phase": "process_view",
+      "monotonic": 34357.304
+    },
+    {
+      "milliseconds": 146.863,
+      "phase": "process_view",
+      "monotonic": 34357.451
+    },
+    {
+      "milliseconds": 106.411,
+      "phase": "process_view",
+      "monotonic": 34357.693
+    },
+    {
+      "milliseconds": 115.872,
+      "phase": "process_view",
+      "monotonic": 34357.914
+    },
+    {
+      "milliseconds": 124.059,
+      "phase": "process_view",
+      "monotonic": 34358.815
+    },
+    {
+      "milliseconds": 116.123,
+      "phase": "process_view",
+      "monotonic": 34359.399
+    },
+    {
+      "milliseconds": 133.772,
+      "phase": "process_view",
+      "monotonic": 34360.041
+    },
+    {
+      "milliseconds": 104.807,
+      "phase": "process_view",
+      "monotonic": 34360.54
+    },
+    {
+      "milliseconds": 107.292,
+      "phase": "process_view",
+      "monotonic": 34363.166
+    },
+    {
+      "milliseconds": 120.872,
+      "phase": "process_view",
+      "monotonic": 34365.292
+    },
+    {
+      "milliseconds": 102.448,
+      "phase": "process_view",
+      "monotonic": 34365.395
+    },
+    {
+      "milliseconds": 136.4,
+      "phase": "process_view",
+      "monotonic": 34368.448
+    },
+    {
+      "milliseconds": 161.809,
+      "phase": "process_view",
+      "monotonic": 34370.577
+    },
+    {
+      "milliseconds": 171.325,
+      "phase": "hidden_from_processes",
+      "monotonic": 34371.711
+    },
+    {
+      "milliseconds": 138.842,
+      "phase": "hidden_from_processes",
+      "monotonic": 34372.878
+    },
+    {
+      "milliseconds": 160.749,
+      "phase": "hidden_from_processes",
+      "monotonic": 34374.132
+    },
+    {
+      "milliseconds": 195.456,
+      "phase": "hidden_from_processes",
+      "monotonic": 34375.398
+    },
+    {
+      "milliseconds": 141.365,
+      "phase": "hidden_from_processes",
+      "monotonic": 34377.696
+    },
+    {
+      "milliseconds": 135.0,
+      "phase": "hidden_from_processes",
+      "monotonic": 34378.874
+    },
+    {
+      "milliseconds": 200.54,
+      "phase": "hidden_from_processes",
+      "monotonic": 34380.091
+    },
+    {
+      "milliseconds": 178.068,
+      "phase": "six_icons_performance",
+      "monotonic": 34381.216
+    },
+    {
+      "milliseconds": 250.59,
+      "phase": "hidden_monitoring",
+      "monotonic": 34397.277
+    },
+    {
+      "milliseconds": 164.092,
+      "phase": "hidden_monitoring",
+      "monotonic": 34397.959
+    },
+    {
+      "milliseconds": 139.485,
+      "phase": "hidden_monitoring",
+      "monotonic": 34398.687
+    },
+    {
+      "milliseconds": 134.05,
+      "phase": "hidden_monitoring",
+      "monotonic": 34399.385
+    },
+    {
+      "milliseconds": 158.21,
+      "phase": "hidden_monitoring",
+      "monotonic": 34400.097
+    },
+    {
+      "milliseconds": 132.984,
+      "phase": "hidden_monitoring",
+      "monotonic": 34400.76
+    },
+    {
+      "milliseconds": 101.384,
+      "phase": "hidden_monitoring",
+      "monotonic": 34402.669
+    },
+    {
+      "milliseconds": 146.076,
+      "phase": "hidden_monitoring",
+      "monotonic": 34403.333
+    },
+    {
+      "milliseconds": 157.947,
+      "phase": "hidden_monitoring",
+      "monotonic": 34404.017
+    },
+    {
+      "milliseconds": 158.054,
+      "phase": "hidden_monitoring",
+      "monotonic": 34404.689
+    },
+    {
+      "milliseconds": 139.933,
+      "phase": "hidden_monitoring",
+      "monotonic": 34405.391
+    },
+    {
+      "milliseconds": 121.945,
+      "phase": "hidden_monitoring",
+      "monotonic": 34406.045
+    },
+    {
+      "milliseconds": 156.682,
+      "phase": "paused",
+      "monotonic": 34411.648
+    }
+  ],
+  "device_channels": true,
+  "scope": "Source whole-app native Qt plus real counters/tray; bounded read-only workload, not a 24-hour or reboot test.",
+  "stage": "complete",
+  "selected_instruments": [
+    {
+      "mode": "cpu",
+      "target": "0"
+    },
+    {
+      "mode": "ram"
+    },
+    {
+      "mode": "disk",
+      "target": "PhysicalDrive0"
+    },
+    {
+      "mode": "network",
+      "target": "Local Area Connection* 9"
+    },
+    {
+      "mode": "gpu",
+      "target": "luid_0x00000000_0x0000F271_phys_0"
+    },
+    {
+      "mode": "gpu_memory",
+      "target": ""
+    }
+  ],
+  "sensor_capabilities": {
+    "sensor_error": "NVIDIA sensors unavailable; an installed compatible management library is required.",
+    "gpu_memory_error": "",
+    "npu_error": "NPU monitoring is unavailable in this build."
+  },
+  "completed_utc": "2026-11-04T01:34:28.849612+00:00"
+}

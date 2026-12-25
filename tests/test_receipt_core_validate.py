@@ -191,3 +191,39 @@ class TestEdgeCases:
         r = _cleanup_receipt(artifacts=[a])
         result = validate(r)
         assert any('gone.txt' in e for e in result.errors)
+
+
+def test_deleted_and_recycled_records_are_not_missing_archive_copies(tmp_path):
+    present = tmp_path / 'available.zip'
+    present.write_bytes(b'kept')
+    receipt = _cleanup_receipt(artifacts=[
+        Artifact(source_path='removed.tmp', archive_path='permanently deleted', action='deleted'),
+        Artifact(source_path='recycled.tmp', archive_path='Recycle Bin', action='trashed'),
+        Artifact(source_path='original.zip', archive_path=str(present), action='archived'),
+    ])
+    result = validate(receipt)
+    assert result.total_count == 1
+    assert result.verified_count == 1
+    assert result.missing_count == 0
+    assert result.custody_status == CustodyStatus.VERIFIED
+
+
+def test_preview_does_not_check_planned_archive_paths(monkeypatch):
+    receipt = Receipt(receipt_type=ReceiptType.PREVIEW, artifacts=[
+        Artifact(source_path='draft.tmp', archive_path='not-created-yet.tmp', action='planned')])
+    def forbid_stat(path):
+        raise AssertionError('A preview does not promise archive copies.')
+    monkeypatch.setattr(Path, 'exists', forbid_stat)
+    result = validate(receipt)
+    assert result.total_count == 0
+    assert result.missing_count == 0
+    assert result.custody_status == CustodyStatus.NO_ARTIFACT_PATHS
+
+
+def test_live_missing_copy_caps_saved_perfect_trust(tmp_path):
+    receipt = _cleanup_receipt(artifacts=[
+        Artifact(source_path='original.zip', archive_path=str(tmp_path / 'gone.zip'), action='archived')],
+        proof=_proof(1, 1, 0))
+    result = validate(receipt)
+    assert result.trust_display == '0/100'
+    assert result.custody_status == CustodyStatus.GAPS_DETECTED

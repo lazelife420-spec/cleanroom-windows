@@ -67,7 +67,7 @@ def receipt_gate(profile_local: str, installed_exe: str):
     import receipts
 
     os.environ['LOCALAPPDATA'] = profile_local
-    rdir = Path(profile_local) / 'Cleanroom' / 'receipts'
+    rdir = Path(profile_local) / 'Final Zero' / 'receipts'
     rdir.mkdir(parents=True, exist_ok=True)
 
     moved = [{'src': 'a', 'dest': 'b', 'size': 100, 'reason': 'temp'}]
@@ -91,7 +91,7 @@ def receipt_gate(profile_local: str, installed_exe: str):
         return 1
 
     body = cleanup_path.read_text(encoding='utf-8')
-    if 'CLEANROOM' not in body:
+    if 'FINALZERO' not in body:
         print('plain text fail', file=sys.stderr)
         return 1
 

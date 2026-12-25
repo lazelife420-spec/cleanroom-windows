@@ -7,10 +7,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import brand
 
 
-def test_user_data_dir_always_cleanroom(tmp_path, monkeypatch):
+def test_user_data_dir_always_finalzero(tmp_path, monkeypatch):
     monkeypatch.setenv('LOCALAPPDATA', str(tmp_path))
-    assert brand.user_data_dir() == tmp_path / 'Cleanroom'
-    assert (tmp_path / 'Cleanroom').is_dir()
+    assert brand.user_data_dir() == tmp_path / 'Final Zero'
+    assert (tmp_path / 'Final Zero').is_dir()
 
 
 def test_migration_copies_legacy_and_leaves_backup(tmp_path, monkeypatch):
@@ -27,7 +27,7 @@ def test_migration_copies_legacy_and_leaves_backup(tmp_path, monkeypatch):
     assert receipt is not None
     assert receipt.exists()
     assert 'MIGRATION RECEIPT' in receipt.read_text(encoding='utf-8')
-    assert (tmp_path / 'Cleanroom' / 'receipts' / 'old.txt').read_text() == 'legacy data'
+    assert (tmp_path / 'Final Zero' / 'receipts' / 'old.txt').read_text() == 'legacy data'
     assert (legacy / 'receipts' / 'old.txt').exists()  # backup untouched
 
     # Second run is idempotent
@@ -43,18 +43,18 @@ def test_user_data_dir_migrates_on_first_access(tmp_path, monkeypatch):
     (legacy / 'disk_history.json').write_text('[]', encoding='utf-8')
 
     dest = brand.user_data_dir()
-    assert dest == tmp_path / 'Cleanroom'
+    assert dest == tmp_path / 'Final Zero'
     assert (dest / 'migration_receipt.txt').exists()
     assert (dest / 'disk_history.json').exists()
     assert (legacy / 'disk_history.json').exists()
 
 
-def test_cleanroom_wins_when_both_exist_without_receipt(tmp_path, monkeypatch):
+def test_finalzero_wins_when_both_exist_without_receipt(tmp_path, monkeypatch):
     """If both dirs exist but no migration ran, migrate merges missing files."""
     monkeypatch.setenv('LOCALAPPDATA', str(tmp_path))
     brand._migrated = False
     legacy = tmp_path / 'SmartClean'
-    clean = tmp_path / 'Cleanroom'
+    clean = tmp_path / 'Final Zero'
     legacy.mkdir()
     clean.mkdir()
     (legacy / 'only_in_legacy.txt').write_text('x', encoding='utf-8')

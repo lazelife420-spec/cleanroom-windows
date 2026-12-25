@@ -1,0 +1,198 @@
+{
+  "generator": "scripts/blender_final_zero_materials.py",
+  "blender": "5.2.3 LTS",
+  "source_sha256": "6cd9071acfc5938007a13113d6d36ce07ae8cad9c1a343f612b239044545f589",
+  "blend_sha256": "9a0e1444f85d475336a89564992b916949f0f3634bb622f6f66d1fd93505c39e",
+  "samples": 24,
+  "render_engine": "Cycles",
+  "assets": {
+    "graphite.png": {
+      "scene": "Graphite powder coat",
+      "width": 512,
+      "height": 512,
+      "sha256": "2f2c25571410037d224917b20bc28b6c788dea5c5318a007cf8aa11ae6cd96fc",
+      "tileable": true,
+      "material": "Graphite powder coat"
+    },
+    "titanium.png": {
+      "scene": "Brushed titanium service panel",
+      "width": 512,
+      "height": 512,
+      "sha256": "b05462dec41e433848f567cbc7857a92d7e5e068ce987e93aa511a32887a8340",
+      "tileable": true,
+      "material": "Brushed titanium service panel"
+    },
+    "cast.png": {
+      "scene": "Warm fine cast aluminum",
+      "width": 512,
+      "height": 512,
+      "sha256": "4bfe65715f285578b531501de4ec0ef5f2a47e6bcefc7756d0066781098307fe",
+      "tileable": true,
+      "material": "Warm fine cast aluminum"
+    },
+    "switchboard.png": {
+      "scene": "Blue anodized switchboard aluminum",
+      "width": 512,
+      "height": 512,
+      "sha256": "c622aaacba6374989b56cd9e827ee77b592e91e2149001e82189cf2f02b06ee2",
+      "tileable": true,
+      "material": "Blue anodized switchboard aluminum"
+    },
+    "vault.png": {
+      "scene": "Dark hard-anodized vault metal",
+      "width": 512,
+      "height": 512,
+      "sha256": "25a96ad116c26d69ab767c8eee231dfb6d9983b5a62334ceaa32476ad589c36c",
+      "tileable": true,
+      "material": "Dark hard-anodized vault metal"
+    },
+    "precision.png": {
+      "scene": "Satin precision instrument alloy",
+      "width": 512,
+      "height": 512,
+      "sha256": "28036600eab75d575c04ae95666f2f44d3cb0a2a6bbb5898f4314de6abed35a1",
+      "tileable": true,
+      "material": "Satin precision instrument alloy"
+    },
+    "glass.png": {
+      "scene": "Smoked glass over a graphite instrument",
+      "width": 512,
+      "height": 512,
+      "sha256": "2caef91bdf73c2dd3235675c84c9b19e9f7dc5c69a45106f7b5ab981650f909c",
+      "tileable": true,
+      "material": "Smoked glass over a graphite instrument"
+    },
+    "paper.png": {
+      "scene": "Warm uncoated ledger stock",
+      "width": 512,
+      "height": 512,
+      "sha256": "805cc8ba14e0401b04ccbb59ff6550304b34f3d695b7c51fad6e5364cacdd90c",
+      "tileable": true,
+      "material": "Warm uncoated ledger stock"
+    },
+    "panel-rim.png": {
+      "scene": "panel-rim",
+      "width": 256,
+      "height": 256,
+      "sha256": "6cf2cb6aa65c82c2785fb81837a448e9537be9882ac1435bb1cbdfc436bd1410",
+      "slice_insets": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "center": "transparent"
+    },
+    "well-rim.png": {
+      "scene": "well-rim",
+      "width": 256,
+      "height": 256,
+      "sha256": "64691756c2c86f1a7f1faab96516947d23347eeda87a2fed24ba32bc8927799e",
+      "slice_insets": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "center": "transparent"
+    },
+    "button-graphite-normal.png": {
+      "scene": "graphite actuator \u2014 normal",
+      "width": 192,
+      "height": 64,
+      "sha256": "ba19ee3bce4de71a64ce0066651abe621091957e49d8c3877d630edc29b428d5",
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pressed": false,
+      "travel_px": 0
+    },
+    "button-graphite-pressed.png": {
+      "scene": "graphite actuator \u2014 pressed",
+      "width": 192,
+      "height": 64,
+      "sha256": "cb107ab159b2ecc6c6239b93817542c76ce34b4c2768696ad95d5b2dff1d7d64",
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pressed": true,
+      "travel_px": 2
+    },
+    "button-mint-normal.png": {
+      "scene": "mint actuator \u2014 normal",
+      "width": 192,
+      "height": 64,
+      "sha256": "82d94cea5a093fb1d0ab85df8fa4fd9d4417d375a26320f9ba0d0241d83459b0",
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pressed": false,
+      "travel_px": 0
+    },
+    "button-mint-pressed.png": {
+      "scene": "mint actuator \u2014 pressed",
+      "width": 192,
+      "height": 64,
+      "sha256": "bfa33cfa4c25856a1286a30a49b673b863512c0cd18058274d21b8077915a5c7",
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pressed": true,
+      "travel_px": 2
+    },
+    "button-oxide-normal.png": {
+      "scene": "oxide actuator \u2014 normal",
+      "width": 192,
+      "height": 64,
+      "sha256": "7e5b63b2ddfc4c4e88ce89462ad6d2afc30b075ef2ad3010493b40e593c33bcd",
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pressed": false,
+      "travel_px": 0
+    },
+    "button-oxide-pressed.png": {
+      "scene": "oxide actuator \u2014 pressed",
+      "width": 192,
+      "height": 64,
+      "sha256": "ad67a7b484bb938526920518401258911e4d1225a6f4ce6aa7a83f4efcfbabc8",
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pressed": true,
+      "travel_px": 2
+    },
+    "fastener.png": {
+      "scene": "Captive hex fastener",
+      "width": 64,
+      "height": 64,
+      "sha256": "eb82e9a2b919a6db3da27862e0e1a615b99e16168064cc3f86493adf360844fb",
+      "transparent": true
+    },
+    "grip.png": {
+      "scene": "Knurled service grip",
+      "width": 64,
+      "height": 32,
+      "sha256": "afc948cd2542207cfa36ea6afac7eb6a6ac44acbb4bf498caf4adae3af468e46",
+      "transparent": true
+    }
+  }
+}

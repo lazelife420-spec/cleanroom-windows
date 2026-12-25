@@ -1,4 +1,4 @@
-"""Cleanroom receipt identity — titles, badges, and R.E.C.E.I.P.T. proof language."""
+"""Final Zero receipt identity — titles, badges, and R.E.C.E.I.P.T. proof language."""
 from __future__ import annotations
 
 RECEIPT_ACRONYM = 'R.E.C.E.I.P.T.'
@@ -16,15 +16,15 @@ RECEIPT_ACTIONS = {
     'startup_change': ('Startup', 'Change'),
     'explorer_menu': ('Explorer Menu', 'Change'),
     'registry_snapshot': ('Registry', 'Snapshot'),
-    'latest': ('Cleanroom', 'Stored Receipt'),
+    'latest': ('Final Zero', 'Stored Receipt'),
     'proof_pack': ('Proof Pack', 'Export'),
 }
 
 
 def receipt_window_title(module: str, action: str) -> str:
-    module = (module or 'Cleanroom').strip()
+    module = (module or 'Final Zero').strip()
     action = (action or 'Receipt').strip()
-    return f'Cleanroom Receipt — {module} {action}'
+    return f'Final Zero Receipt — {module} {action}'
 
 
 def receipt_badge(*, preview: bool = False, archived: bool = False, pruned: bool = False) -> str:
@@ -56,7 +56,7 @@ def classify_receipt_body(text: str) -> dict:
         return {'module': 'Explorer Menu', 'action': 'Change'}
     if 'ITEMS MOVED' in upper or 'SPACE MOVED' in upper:
         return {'module': 'Cleaner', 'action': 'Archive Action', 'archived': True}
-    return {'module': 'Cleanroom', 'action': 'Receipt'}
+    return {'module': 'Final Zero', 'action': 'Receipt'}
 
 
 def receipt_context(
@@ -72,7 +72,7 @@ def receipt_context(
         module = module or mod
         action = action or act
     inferred = classify_receipt_body(text)
-    module = module or inferred.get('module', 'Cleanroom')
+    module = module or inferred.get('module', 'Final Zero')
     action = action or inferred.get('action', 'Receipt')
     is_preview = preview or bool(inferred.get('preview'))
     is_archived = bool(inferred.get('archived'))

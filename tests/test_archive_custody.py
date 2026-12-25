@@ -112,5 +112,5 @@ def test_summarize_prune_events():
 def test_format_prune_receipt():
     text = receipts.format_prune_receipt(
         [{'dest': r'C:\arch\a.zip', 'size': 1024}], bytes_pruned=1024)
-    assert 'CLEANROOM — PRUNE RECEIPT' in text
+    assert 'FINALZERO — PRUNE RECEIPT' in text
     assert 'Clean safely. Prove everything. Undo anytime.' in text

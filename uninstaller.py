@@ -8,13 +8,13 @@ bring them back.
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import cleanup_log_io
+import file_transactions
 
 UNINSTALL_KEY_PATHS = [
     ('HKEY_LOCAL_MACHINE', r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'),
@@ -109,13 +109,46 @@ def list_installed_programs():
                 entry = normalize_entry(raw, hive_name, key_path, sub)
                 if entry is None:
                     continue
-                dedup = (entry['name'].lower(), entry['version'])
+                # Separate user/machine and architecture registrations may
+                # share their name/version but have different uninstallers.
+                dedup = (hive_name.casefold(), key_path.casefold(), sub.casefold())
                 if dedup in seen:
                     continue
                 seen.add(dedup)
                 programs.append(entry)
     programs.sort(key=lambda e: e['name'].lower())
     return programs
+
+
+def read_program_registration(entry):
+    """Read one exact supported registration; only absence returns None.
+
+    An unreadable registry value is not evidence that uninstall completed.
+    """
+    import winreg
+    hive_name, key_path, subkey = (str(entry.get(name) or '') for name in ('hive', 'key', 'subkey'))
+    permitted = {(hive.casefold(), key.casefold()) for hive, key in UNINSTALL_KEY_PATHS}
+    if (hive_name.casefold(), key_path.casefold()) not in permitted or not subkey or '\\' in subkey:
+        raise ValueError('The program registration is outside the supported installed-program keys.')
+    hive = getattr(winreg, hive_name.upper())
+    try:
+        key = winreg.OpenKey(hive, key_path + '\\' + subkey, access=winreg.KEY_READ)
+    except FileNotFoundError:
+        return None
+    raw = {}
+    with key:
+        index = 0
+        while True:
+            try:
+                name, value, _ = winreg.EnumValue(key, index)
+            except OSError as error:
+                if getattr(error, 'winerror', None) == 259:
+                    break
+                raise
+            raw[name] = value
+            index += 1
+    # An altered/hidden entry is still present; do not mistake it for removal.
+    return normalize_entry(raw, hive_name, key_path, subkey) or dict(entry, _unreadable_registration=True)
 
 
 FILTER_MODES = ('all', 'large', 'recent', 'old')
@@ -168,10 +201,9 @@ _SHELL_META = re.compile(r'[&|;<>`$]')
 def run_uninstall(entry, quiet=False, timeout=1800):
     """Run the uninstaller and wait. Returns (exit_code, message).
 
-    The command comes from the Windows registry UninstallString which is a
-    full command line (may include quoted paths and arguments), so shell=True
-    is required.  We reject strings containing shell meta-characters to
-    guard against command chaining.
+    Compatibility entry point. The native Programs queue uses a durable
+    Windows job to monitor bootstrap children. This wrapper also avoids the
+    command shell and never kills a vendor uninstaller when its wait expires.
     """
     cmd = build_uninstall_command(entry, quiet)
     if not cmd:
@@ -180,10 +212,11 @@ def run_uninstall(entry, quiet=False, timeout=1800):
         return 1, 'Uninstall string contains suspicious characters.'
     try:
         flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0) if quiet else 0
-        result = subprocess.run(cmd, shell=True, timeout=timeout, creationflags=flags)
-        return result.returncode, f'Uninstaller exited with code {result.returncode}.'
+        process = subprocess.Popen(cmd, shell=False, creationflags=flags)
+        code = process.wait(timeout=timeout)
+        return code, f'Uninstaller exited with code {code}. Review Programs and leftovers to confirm the result.'
     except subprocess.TimeoutExpired:
-        return 1, 'Uninstaller timed out.'
+        return 1, 'Stopped waiting. The vendor uninstaller was left running; inspect it before retrying.'
     except Exception as e:
         return 1, f'Failed to run uninstaller: {e}'
 
@@ -687,28 +720,26 @@ def dir_size(path):
 def archive_leftovers(paths, archive_dir, log_file):
     """Move leftover folders into <archive>/uninstall_leftovers and log them
     to the cleanup log (same schema as the cleaner, so Restore works)."""
+    paths = [Path(raw) for raw in paths if Path(raw).exists()]
+    if not paths:
+        return []
     dest_root = Path(archive_dir) / 'uninstall_leftovers'
     dest_root.mkdir(parents=True, exist_ok=True)
     log_entries = []
-    for raw in paths:
-        src = Path(raw)
-        if not src.exists():
-            continue
-        dest = dest_root / src.name
-        if dest.exists():
-            dest = dest_root / (datetime.now().strftime('%Y%m%d%H%M%S_') + src.name)
-        size = dir_size(src)
-        try:
-            shutil.move(str(src), str(dest))
-        except Exception:
-            continue
-        log_entries.append({
-            'src': str(src),
-            'dest': str(dest),
-            'reason': 'uninstall-leftover',
-            'size': size,
-            'when': datetime.now().isoformat(),
-        })
-    if log_entries:
-        _append_log(log_file, log_entries)
+    with cleanup_log_io.ActionJournal(log_file) as journal:
+        for src in paths:
+            entry = {'src': str(src), 'reason': 'uninstall-leftover', 'action': 'archived',
+                     'kind': 'directory' if src.is_dir() else 'file',
+                     'size': dir_size(src) if src.is_dir() else src.stat().st_size,
+                     'when': datetime.now().isoformat()}
+            try:
+                def before_move(dest, entry=entry):
+                    entry['dest'] = str(dest)
+                    journal.stage(entry)
+                move = file_transactions.move_directory if src.is_dir() else file_transactions.move_file
+                move(src, dest_root, before_move=before_move)
+            except (OSError, ValueError):
+                continue
+            log_entries.append(entry)
+        journal.commit(log_entries)
     return log_entries

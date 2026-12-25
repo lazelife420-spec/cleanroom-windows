@@ -54,7 +54,7 @@ def test_restore_disabled_success(monkeypatch):
     adm.backup_disabled_entry('MyApp', 'C:\\app.exe', HIVE, KEY)
     calls = []
 
-    def fake_enable(name, command, hive_name='HKEY_CURRENT_USER'):
+    def fake_enable(name, command, hive_name='HKEY_CURRENT_USER', **kwargs):
         calls.append((name, command, hive_name))
         return True, 'ok'
 

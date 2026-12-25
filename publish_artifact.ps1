@@ -7,7 +7,7 @@ param(
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 
 if (-not $ExePath) {
-    $ExePath = Join-Path $scriptDir 'dist\Cleanroom\Cleanroom.exe'
+    $ExePath = Join-Path $scriptDir 'dist\FinalZero\FinalZero.exe'
 }
 if (-not $OutDir) {
     $OutDir = Join-Path $scriptDir 'dist'

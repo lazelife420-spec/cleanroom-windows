@@ -75,14 +75,14 @@ def test_receipt_embeds_proof_section(tmp_path):
     assert 'PROOF (measured by the OS, not estimated):' in text
     assert 'Custody check' in text
     # and still has the regular receipt body
-    assert 'CLEANROOM — RECEIPT' in text
+    assert 'FINALZERO — RECEIPT' in text
     assert 'Nothing was deleted' in text
 
 
 def test_receipt_without_proof_unchanged(tmp_path):
     text = receipts.format_receipt([_entry(tmp_path / 'x', size=5)])
     assert 'PROOF' not in text
-    assert 'CLEANROOM — RECEIPT' in text
+    assert 'FINALZERO — RECEIPT' in text
 
 
 def test_disk_free_and_volume_of(tmp_path):

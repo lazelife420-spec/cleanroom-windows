@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Disk Foresight: predict when the disk will be full.
 
-Cleanroom records a free-space snapshot every time it runs. A least-squares
+Final Zero records a free-space snapshot every time it runs. A least-squares
 trend over those snapshots estimates how fast the disk is filling, which date
 it runs out, and how many days a cleanup would buy. All math is pure and
 unit-testable; only record_snapshot touches the filesystem.

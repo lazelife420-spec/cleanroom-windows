@@ -1,0 +1,498 @@
+{
+  "ok": false,
+  "started_utc": "2026-11-04T01:56:33.225875+00:00",
+  "windows": "Windows-10-10.0.19045-SP0",
+  "qt_platform": "windows",
+  "device_pixel_ratio": 1.25,
+  "logical_cpus": 16,
+  "profile": "C:\\Users\\KickA\\AppData\\Local\\Temp\\foundry-monitor-performance-rpubq_6t",
+  "phases": {
+    "warmup": {
+      "seconds": 4.99,
+      "cpu_one_core_percent": 11.585,
+      "cpu_host_normalized_percent": 0.7241,
+      "rss_start_mib": 108.434,
+      "rss_end_mib": 143.867,
+      "rss_peak_mib": 143.828,
+      "rss_growth_mib": 35.434,
+      "handles_start": 512,
+      "handles_end": 561,
+      "handles_peak": 561,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 116.065,
+      "heartbeat_p99_gap_ms": 30.419,
+      "samples": 6,
+      "valid_samples": 6,
+      "gpu_samples": 6,
+      "history_length": 6,
+      "gpu_memory_samples": 6,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 5,
+      "native_window_visible": true,
+      "process_count": 276,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "process_view": {
+      "seconds": 15.01,
+      "cpu_one_core_percent": 7.911,
+      "cpu_host_normalized_percent": 0.4944,
+      "rss_start_mib": 143.867,
+      "rss_end_mib": 145.715,
+      "rss_peak_mib": 146.715,
+      "rss_growth_mib": 1.848,
+      "handles_start": 561,
+      "handles_end": 561,
+      "handles_peak": 561,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 54.409,
+      "heartbeat_p99_gap_ms": 26.827,
+      "samples": 15,
+      "valid_samples": 15,
+      "gpu_samples": 15,
+      "history_length": 21,
+      "gpu_memory_samples": 15,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 14,
+      "native_window_visible": true,
+      "process_count": 276,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "hidden_from_processes": {
+      "seconds": 10.004,
+      "cpu_one_core_percent": 0.937,
+      "cpu_host_normalized_percent": 0.0586,
+      "rss_start_mib": 145.727,
+      "rss_end_mib": 146.285,
+      "rss_peak_mib": 146.238,
+      "rss_growth_mib": 0.559,
+      "handles_start": 561,
+      "handles_end": 560,
+      "handles_peak": 561,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 23.184,
+      "heartbeat_p99_gap_ms": 16.799,
+      "samples": 10,
+      "valid_samples": 10,
+      "gpu_samples": 10,
+      "history_length": 31,
+      "gpu_memory_samples": 10,
+      "thermal_samples": 0,
+      "session_listener": true,
+      "session_retained_rows": 3,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 276,
+      "tray_icons": 1,
+      "sampler_active": true
+    },
+    "six_icons_performance": {
+      "seconds": 119.995,
+      "cpu_one_core_percent": 5.313,
+      "cpu_host_normalized_percent": 0.332,
+      "rss_start_mib": 147.234,
+      "rss_end_mib": 154.578,
+      "rss_peak_mib": 154.738,
+      "rss_growth_mib": 7.344,
+      "handles_start": 559,
+      "handles_end": 548,
+      "handles_peak": 591,
+      "counter_workers": 1,
+      "heartbeat_max_gap_ms": 121.487,
+      "heartbeat_p99_gap_ms": 31.146,
+      "samples": 55,
+      "valid_samples": 55,
+      "gpu_samples": 55,
+      "history_length": 86,
+      "gpu_memory_samples": 55,
+      "thermal_samples": 0,
+      "session_listener": false,
+      "session_retained_rows": 4,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 1,
+      "native_window_visible": false,
+      "process_count": 276,
+      "tray_icons": 6,
+      "sampler_active": false
+    },
+    "hidden_monitoring": {
+      "seconds": 10.004,
+      "cpu_one_core_percent": 0.0,
+      "cpu_host_normalized_percent": 0.0,
+      "rss_start_mib": 154.895,
+      "rss_end_mib": 154.91,
+      "rss_peak_mib": 154.91,
+      "rss_growth_mib": 0.016,
+      "handles_start": 572,
+      "handles_end": 571,
+      "handles_peak": 572,
+      "counter_workers": 0,
+      "heartbeat_max_gap_ms": 17.072,
+      "heartbeat_p99_gap_ms": 16.536,
+      "samples": 0,
+      "valid_samples": 0,
+      "gpu_samples": 0,
+      "history_length": 86,
+      "gpu_memory_samples": 0,
+      "thermal_samples": 0,
+      "session_listener": false,
+      "session_retained_rows": 4,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 276,
+      "tray_icons": 6,
+      "sampler_active": false
+    },
+    "paused": {
+      "seconds": 4.999,
+      "cpu_one_core_percent": 0.0,
+      "cpu_host_normalized_percent": 0.0,
+      "rss_start_mib": 154.91,
+      "rss_end_mib": 154.91,
+      "rss_peak_mib": 154.91,
+      "rss_growth_mib": 0.0,
+      "handles_start": 571,
+      "handles_end": 571,
+      "handles_peak": 571,
+      "counter_workers": 0,
+      "heartbeat_max_gap_ms": 16.619,
+      "heartbeat_p99_gap_ms": 16.538,
+      "samples": 0,
+      "valid_samples": 0,
+      "gpu_samples": 0,
+      "history_length": 86,
+      "gpu_memory_samples": 0,
+      "thermal_samples": 0,
+      "session_listener": false,
+      "session_retained_rows": 4,
+      "session_unsaved_rows": 0,
+      "native_pointer_types_start": 22,
+      "native_pointer_types_end": 22,
+      "process_sample_changes": 0,
+      "native_window_visible": false,
+      "process_count": 276,
+      "tray_icons": 6,
+      "sampler_active": false
+    }
+  },
+  "checks": [
+    {
+      "name": "native_windows_platform",
+      "passed": true
+    },
+    {
+      "name": "live_process_inventory",
+      "passed": true
+    },
+    {
+      "name": "process_ui_heartbeat_under_250ms",
+      "passed": true
+    },
+    {
+      "name": "process_cpu_under_30_percent_one_core",
+      "passed": true
+    },
+    {
+      "name": "six_real_notification_icons",
+      "passed": true
+    },
+    {
+      "name": "live_cpu_memory_counters",
+      "passed": false
+    },
+    {
+      "name": "single_system_sampler",
+      "passed": true
+    },
+    {
+      "name": "bounded_history",
+      "passed": true
+    },
+    {
+      "name": "native_counter_types_do_not_accumulate",
+      "passed": true
+    },
+    {
+      "name": "memory_growth_under_32_mib",
+      "passed": true
+    },
+    {
+      "name": "peak_memory_under_350_mib",
+      "passed": true
+    },
+    {
+      "name": "cpu_under_30_percent_one_core",
+      "passed": true
+    },
+    {
+      "name": "ui_heartbeat_under_250ms",
+      "passed": true
+    },
+    {
+      "name": "handles_bounded",
+      "passed": true
+    },
+    {
+      "name": "hidden_monitoring_continues",
+      "passed": false
+    },
+    {
+      "name": "hidden_process_inventory_does_not_poll",
+      "passed": true
+    },
+    {
+      "name": "hidden_process_tray_stays_live",
+      "passed": true
+    },
+    {
+      "name": "pause_stops_system_sampler",
+      "passed": true
+    },
+    {
+      "name": "tray_pause_synchronizes_whole_app",
+      "passed": true
+    },
+    {
+      "name": "no_extra_system_workers_when_paused",
+      "passed": true
+    },
+    {
+      "name": "native_capture_saved",
+      "passed": true
+    },
+    {
+      "name": "session_listener_remains_live_when_counters_paused",
+      "passed": false
+    },
+    {
+      "name": "session_records_have_no_drops",
+      "passed": true
+    },
+    {
+      "name": "initial_session_snapshot_is_present",
+      "passed": true
+    },
+    {
+      "name": "sensor_capability_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "npu_unavailable_is_explicit",
+      "passed": true
+    },
+    {
+      "name": "session_writer_flushed_before_exit",
+      "passed": true
+    }
+  ],
+  "slow_callbacks": [
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 57.437,
+      "phase": "warmup",
+      "monotonic": 35735.958,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorWindow._completed",
+      "milliseconds": 48.631,
+      "phase": "warmup",
+      "monotonic": 35736.868,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 84.682,
+      "phase": "six_icons_performance",
+      "monotonic": 35771.012,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 84.952,
+      "phase": "six_icons_performance",
+      "monotonic": 35771.012,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 40.96,
+      "phase": "six_icons_performance",
+      "monotonic": 35779.111,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.178,
+      "phase": "six_icons_performance",
+      "monotonic": 35779.111,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.905,
+      "phase": "six_icons_performance",
+      "monotonic": 35780.741,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 46.122,
+      "phase": "six_icons_performance",
+      "monotonic": 35780.741,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 45.39,
+      "phase": "six_icons_performance",
+      "monotonic": 35781.177,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 45.616,
+      "phase": "six_icons_performance",
+      "monotonic": 35781.177,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 41.169,
+      "phase": "six_icons_performance",
+      "monotonic": 35786.865,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 41.386,
+      "phase": "six_icons_performance",
+      "monotonic": 35786.865,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 89.812,
+      "phase": "six_icons_performance",
+      "monotonic": 35787.312,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 90.044,
+      "phase": "six_icons_performance",
+      "monotonic": 35787.312,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 43.662,
+      "phase": "six_icons_performance",
+      "monotonic": 35787.849,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 43.885,
+      "phase": "six_icons_performance",
+      "monotonic": 35787.849,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 112.077,
+      "phase": "six_icons_performance",
+      "monotonic": 35789.933,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._sample",
+      "milliseconds": 112.304,
+      "phase": "six_icons_performance",
+      "monotonic": 35789.933,
+      "thread": "MainThread"
+    },
+    {
+      "method": "MonitorTray._paint_icons",
+      "milliseconds": 146.896,
+      "phase": "paused",
+      "monotonic": 35896.564,
+      "thread": "MainThread"
+    }
+  ],
+  "slow_heartbeats": [
+    {
+      "milliseconds": 116.065,
+      "phase": "warmup",
+      "monotonic": 35736.022
+    },
+    {
+      "milliseconds": 101.302,
+      "phase": "six_icons_performance",
+      "monotonic": 35787.402
+    },
+    {
+      "milliseconds": 121.487,
+      "phase": "six_icons_performance",
+      "monotonic": 35790.046
+    },
+    {
+      "milliseconds": 119.573,
+      "phase": "six_icons_performance",
+      "monotonic": 35794.172
+    }
+  ],
+  "device_channels": true,
+  "scope": "Source whole-app native Qt plus real counters/tray; bounded read-only workload, not a 24-hour or reboot test.",
+  "stage": "complete",
+  "selected_instruments": [
+    {
+      "mode": "cpu",
+      "target": "0"
+    },
+    {
+      "mode": "ram"
+    },
+    {
+      "mode": "disk",
+      "target": "PhysicalDrive0"
+    },
+    {
+      "mode": "network",
+      "target": "Local Area Connection* 9"
+    },
+    {
+      "mode": "gpu",
+      "target": "luid_0x00000000_0x0000F271_phys_0"
+    },
+    {
+      "mode": "gpu_memory",
+      "target": ""
+    }
+  ],
+  "sensor_capabilities": {
+    "sensor_error": "NVIDIA sensors unavailable; an installed compatible management library is required.",
+    "gpu_memory_error": "",
+    "npu_error": "NPU monitoring is unavailable in this build."
+  },
+  "completed_utc": "2026-11-04T01:59:19.068329+00:00"
+}

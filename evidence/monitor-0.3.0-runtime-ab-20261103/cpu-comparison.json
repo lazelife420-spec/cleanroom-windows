@@ -1,0 +1,29 @@
+{
+  "scope": "Same-host 5-second warmup / 15-second visible Processes UI; isolated profiles; WM_CLOSE only to test-owned PID windows.",
+  "runs": [
+    {
+      "label": "portable_0_2",
+      "pid": 17220,
+      "seconds": 15.000326300003508,
+      "cpu_one_core_percent": 46.769815933926445,
+      "cpu_host_percent": 2.923113495870403,
+      "rss_start_mib": 119.06640625,
+      "rss_end_mib": 120.390625,
+      "visible_owned_windows": 1,
+      "profile": "C:\\Users\\KickA\\AppData\\Local\\Temp\\foundry-monitor-ab-urhz5lkd",
+      "exit_code": 0
+    },
+    {
+      "label": "source_0_3",
+      "pid": 20140,
+      "seconds": 15.000574699995923,
+      "cpu_one_core_percent": 59.37272523300338,
+      "cpu_host_percent": 3.710795327062711,
+      "rss_start_mib": 133.92578125,
+      "rss_end_mib": 136.0859375,
+      "visible_owned_windows": 1,
+      "profile": "C:\\Users\\KickA\\AppData\\Local\\Temp\\foundry-monitor-ab-ppczoxmc",
+      "exit_code": 0
+    }
+  ]
+}

@@ -118,12 +118,12 @@ class TestAppPathsDiscovery:
 
 class TestOpenReceipt:
     def test_missing_file_returns_error(self, tmp_path):
-        ok, err = receipt_bridge.open_receipt(str(tmp_path / "nope.cleanroom-receipt"))
+        ok, err = receipt_bridge.open_receipt(str(tmp_path / "nope.finalzero-receipt"))
         assert ok is False
         assert "not found" in err.lower()
 
     def test_unavailable_returns_error(self, monkeypatch, tmp_path):
-        f = tmp_path / "receipt.cleanroom-receipt"
+        f = tmp_path / "receipt.finalzero-receipt"
         f.write_text("body", encoding="utf-8")
         monkeypatch.setattr(receipt_bridge, "winreg", FakeWinreg({}))
         ok, err = receipt_bridge.open_receipt(str(f))
@@ -131,7 +131,7 @@ class TestOpenReceipt:
         assert "not installed" in err.lower()
 
     def test_stale_registration_returns_error(self, monkeypatch, tmp_path):
-        f = tmp_path / "receipt.cleanroom-receipt"
+        f = tmp_path / "receipt.finalzero-receipt"
         f.write_text("body", encoding="utf-8")
         missing = tmp_path / "Receipt.exe"
         reg = {
@@ -145,7 +145,7 @@ class TestOpenReceipt:
         assert "not installed" in err.lower()
 
     def test_successful_external_launch_with_exact_arguments(self, monkeypatch, tmp_path):
-        f = tmp_path / "receipt.cleanroom-receipt"
+        f = tmp_path / "receipt.finalzero-receipt"
         f.write_text("body", encoding="utf-8")
         exe = tmp_path / "Receipt.exe"
         exe.write_text("stub", encoding="utf-8")
@@ -163,7 +163,7 @@ class TestOpenReceipt:
         assert captured["cmd"] == [str(exe), "--open-receipt", str(f.resolve())]
 
     def test_popen_failure_returns_error(self, monkeypatch, tmp_path):
-        f = tmp_path / "receipt.cleanroom-receipt"
+        f = tmp_path / "receipt.finalzero-receipt"
         f.write_text("body", encoding="utf-8")
         exe = tmp_path / "Receipt.exe"
         exe.write_text("stub", encoding="utf-8")
@@ -183,7 +183,7 @@ class TestOpenReceipt:
         assert "could not start receipt" in err.lower()
 
     def test_internal_viewer_unchanged_when_receipt_absent(self, monkeypatch, tmp_path):
-        f = tmp_path / "receipt.cleanroom-receipt"
+        f = tmp_path / "receipt.finalzero-receipt"
         f.write_text("body", encoding="utf-8")
         captured = _capture_popen(monkeypatch)
         monkeypatch.setattr(receipt_bridge, "winreg", FakeWinreg({}))

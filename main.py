@@ -4,7 +4,6 @@ import fnmatch
 import json
 import logging
 import os
-import shutil
 import sys
 import threading
 import time
@@ -12,7 +11,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import cleanup_log_io
+import file_transactions
 import scan_traversal
+from scan_policy import CandidatePolicy
 
 logger = logging.getLogger(__name__)
 
@@ -44,7 +45,7 @@ try:
 except Exception:
     pe = None
 
-APP_NAME = 'Cleanroom'
+APP_NAME = 'Final Zero'
 
 
 def _app_dir():
@@ -55,7 +56,7 @@ def _app_dir():
 
 
 def user_config_dir():
-    """Per-user writable data dir (%LOCALAPPDATA%\\Cleanroom; migrates legacy SmartClean once)."""
+    """Per-user writable data dir (%LOCALAPPDATA%\\Final Zero; migrates legacy SmartClean once)."""
     try:
         import brand
         return brand.user_data_dir()
@@ -103,7 +104,7 @@ def generate_default_config(dest):
 def default_config_path():
     """Config discovery order.
 
-    Installed (frozen): always use per-user %LOCALAPPDATA%\\Cleanroom config.
+    Installed (frozen): always use per-user %LOCALAPPDATA%\\Final Zero config.
     Generate from %USERPROFILE% on first run — never dev hardcoded paths shipped
     next to the exe.
 
@@ -187,7 +188,7 @@ def _path_is_under(path: Path, parent: Path) -> bool:
 
 
 def _skip_path_prefixes(cfg):
-    """Cleanroom-owned dirs (archive/custody) that must never be scanned,
+    """Final Zero-owned dirs (archive/custody) that must never be scanned,
     whether configured as a top-level root or nested under one."""
     skip_roots: list[Path] = []
     archive = cfg.get('archive_dir')
@@ -222,6 +223,9 @@ def _scan_roots(cfg):
             except Exception:
                 continue
         if not skip:
+            if any(rootp.resolve() == r.resolve() or _path_is_under(rootp, r) for r in roots):
+                continue
+            roots = [r for r in roots if not _path_is_under(r, rootp)]
             roots.append(rootp)
     return roots
 
@@ -238,10 +242,8 @@ def _emit_scan_progress(on_progress, state: dict) -> None:
 def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=None):
     """Scan configured folders; optional cooperative cancel, skip-folder, and progress."""
     candidates = []
-    age_temp = cfg.get('age_days', {}).get('temp', 7)
-    age_installers = cfg.get('age_days', {}).get('installers', 30)
-    size_threshold = cfg.get('size_threshold_mb', 200) * 1024 * 1024
-    ext_archive = set(x.lower() for x in cfg.get('extensions_archive', []))
+    policy = CandidatePolicy(cfg)
+    candidate_bytes = 0
     exclude_patterns = cfg.get('exclude_patterns', []) or []
     whitelist = cfg.get('whitelist', []) or []
     roots = _scan_roots(cfg)
@@ -271,7 +273,7 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
         return False
 
     def snapshot(current_folder: str = '') -> dict:
-        reclaimable = sum(c.get('size', 0) for c in candidates)
+        reclaimable = candidate_bytes
         folder_count = folder_file_counts.get(current_folder, 0) if current_folder else 0
         folder_elapsed = 0.0
         if current_folder and current_folder in folder_started:
@@ -348,7 +350,8 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
                 continue
             try:
                 ext = f.suffix.lower()
-                size = f.stat().st_size
+                stat = f.stat()
+                size = stat.st_size
             except Exception:
                 continue
             if parent not in folder_started:
@@ -370,17 +373,10 @@ def scan_candidates(cfg, cancel_check=None, on_progress=None, skip_folder_check=
             if files_since_emit >= SCAN_PROGRESS_EVERY_FILES:
                 files_since_emit = 0
                 _emit_scan_progress(on_progress, snapshot(parent))
-            if size == 0 and is_older_than(f, age_temp):
-                candidates.append({'path': path_str, 'reason': 'zero-byte', 'size': size})
-                continue
-            if f.name.endswith('.crdownload') and is_older_than(f, 7):
-                candidates.append({'path': path_str, 'reason': 'partial-download', 'size': size})
-                continue
-            if ext in ext_archive and is_older_than(f, age_installers):
-                candidates.append({'path': path_str, 'reason': 'installer/archive', 'size': size})
-                continue
-            if size >= size_threshold and is_older_than(f, 7):
-                candidates.append({'path': path_str, 'reason': 'large-file', 'size': size})
+            reason = policy.reason(f.name, ext, size, stat.st_mtime)
+            if reason:
+                candidates.append({'path': path_str, 'reason': reason, 'size': size, 'mtime_ns': stat.st_mtime_ns})
+                candidate_bytes += size
         if not cancelled and cancel_check and cancel_check():
             cancelled = True
         if cancelled:
@@ -424,15 +420,16 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
         memory_limit_mb=perf_cfg.get('memory_limit_mb', 512),
         incremental=perf_cfg.get('incremental', True),
         force_rescan=perf_cfg.get('force_rescan', False),
+        progress_every=SCAN_PROGRESS_EVERY_FILES,
+        skip_paths=tuple(str(p) for p in _skip_path_prefixes(cfg)),
+        scan_bounds=scan_traversal.ScanBounds(**(cfg.get('scan_bounds') or {})),
     )
 
     cache_dir = user_config_dir() / 'performance_cache'
     engine = pe.PerformanceEngine(cache_dir=cache_dir, options=options)
 
-    age_temp = cfg.get('age_days', {}).get('temp', 7)
-    age_installers = cfg.get('age_days', {}).get('installers', 30)
-    size_threshold = cfg.get('size_threshold_mb', 200) * 1024 * 1024
-    ext_archive = set(x.lower() for x in cfg.get('extensions_archive', []))
+    policy = CandidatePolicy(cfg)
+    candidate_bytes = 0
     exclude_patterns = cfg.get('exclude_patterns', []) or []
     whitelist = cfg.get('whitelist', []) or []
     roots = [str(r) for r in _scan_roots(cfg)]
@@ -445,11 +442,16 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
     skipped_lock = threading.Lock()
 
     def file_filter(info: dict) -> bool:
+        if cancel_check and cancel_check():
+            engine.cancel()
+            return False
         path = info['path']
         if skip_folder_check is not None:
             parent = str(Path(path).parent)
             with skipped_lock:
-                if parent not in skipped_folders and skip_folder_check(parent):
+                if any(parent == folder or parent.startswith(folder + os.sep) for folder in skipped_folders):
+                    return False
+                if skip_folder_check(parent):
                     skipped_folders.append(parent)
                     return False
         if _matches_patterns(path, exclude_patterns):
@@ -468,8 +470,8 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
                 'folders_scanned': 0,
                 'files_checked': count,
                 'candidates_found': len(candidates),
-                'reclaimable_bytes': sum(c.get('size', 0) for c in candidates),
-                'reclaimable_label': human_size(sum(c.get('size', 0) for c in candidates)),
+                'reclaimable_bytes': candidate_bytes,
+                'reclaimable_label': human_size(candidate_bytes),
                 'current_folder': 'performance-scan',
                 'folder_file_count': count,
                 'folder_elapsed_s': elapsed,
@@ -484,27 +486,27 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
         except Exception:
             logger.debug('fast scan progress callback failed', exc_info=True)
 
-    scan_fn = engine.incremental_scan if options.incremental else engine.parallel_scan_directories
-
-    for info in scan_fn(roots, file_filter=file_filter, progress_callback=emit_progress):
-        if cancel_check and cancel_check():
-            cancelled = True
-            break
-
-        files_checked += 1
-        path = info['path']
-        ext = info['extension']
-        size = info['size']
-        mtime = info['modified']
-
-        if size == 0 and _is_older_than_mtime(mtime, age_temp):
-            candidates.append({'path': path, 'reason': 'zero-byte', 'size': size})
-        elif Path(path).name.endswith('.crdownload') and _is_older_than_mtime(mtime, 7):
-            candidates.append({'path': path, 'reason': 'partial-download', 'size': size})
-        elif ext in ext_archive and _is_older_than_mtime(mtime, age_installers):
-            candidates.append({'path': path, 'reason': 'installer/archive', 'size': size})
-        elif size >= size_threshold and _is_older_than_mtime(mtime, 7):
-            candidates.append({'path': path, 'reason': 'large-file', 'size': size})
+    if options.incremental:
+        iterator = engine.incremental_scan(roots, file_filter=file_filter, progress_callback=emit_progress,
+                                           include_unchanged=True)
+    else:
+        iterator = engine.parallel_scan_directories(roots, file_filter=file_filter, progress_callback=emit_progress)
+    try:
+        for info in iterator:
+            if cancel_check and cancel_check():
+                cancelled = True
+                break
+            files_checked += 1
+            path, ext, size, mtime = info['path'], info['extension'], info['size'], info['modified']
+            reason = policy.reason(Path(path).name, ext, size, mtime)
+            if reason:
+                candidates.append({'path': path, 'reason': reason, 'size': size, 'modified': mtime})
+                candidate_bytes += size
+    finally:
+        engine.cancel()
+        iterator.close()
+        engine.state_db.close()
+    cancelled = cancelled or bool(cancel_check and cancel_check())
 
     if on_progress is not None:
         final = {
@@ -513,8 +515,8 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
             'folders_scanned': 0,
             'files_checked': files_checked,
             'candidates_found': len(candidates),
-            'reclaimable_bytes': sum(c.get('size', 0) for c in candidates),
-            'reclaimable_label': human_size(sum(c.get('size', 0) for c in candidates)),
+            'reclaimable_bytes': candidate_bytes,
+            'reclaimable_label': human_size(candidate_bytes),
             'current_folder': '',
             'folder_file_count': 0,
             'folder_elapsed_s': 0.0,
@@ -526,6 +528,8 @@ def scan_candidates_fast(cfg, cancel_check=None, on_progress=None, skip_folder_c
             'stop_requested': bool(cancel_check and cancel_check()),
             'cancelled': cancelled,
             'completed': True,
+            'limit_reached': engine.walk_stats.limit_reached,
+            'limit_reason': engine.walk_stats.limit_reason,
         }
         _emit_scan_progress(on_progress, final)
 
@@ -543,44 +547,56 @@ def human_size(n):
         n /= 1024
     return f"{n:.1f} PB"
 
-def apply_actions(candidates, cfg, archive_dir, permanent_delete=False):
+def apply_actions(candidates, cfg, archive_dir, permanent_delete=False, return_failures=False):
     log = []
-    for c in candidates:
-        src = Path(c['path'])
-        if not src.exists():
-            continue
-        try:
-            if permanent_delete:
-                # Delete file directly instead of archiving
-                if send2trash and not cfg.get('force_permanent_delete', False):
-                    send2trash(str(src))
-                    action = "trashed"
-                    dest = "Recycle Bin"
-                else:
-                    src.unlink()
-                    action = "deleted"
-                    dest = "permanently deleted"
-                entry = {'src': str(src), 'dest': dest, 'reason': c['reason'], 'size': c['size'], 'when': datetime.now().isoformat(), 'action': action}
-                print(f"{action.capitalize()}: {src}")
-            else:
-                # Original archive behavior
-                archive_dir = Path(archive_dir)
-                archive_dir.mkdir(parents=True, exist_ok=True)
-                dest = archive_dir / src.name
-                if dest.exists():
-                    dest = archive_dir / (datetime.now().strftime('%Y%m%d%H%M%S_') + src.name)
-                shutil.move(str(src), str(dest))
-                entry = {'src': str(src), 'dest': str(dest), 'reason': c['reason'], 'size': c['size'], 'when': datetime.now().isoformat(), 'action': 'archived'}
-                print(f"Moved: {src} -> {dest}")
-            log.append(entry)
-        except Exception as e:
-            print(f"Failed to process {src}: {e}")
-    # write log (tolerant read, never silently discards unparseable history)
+    failed = []
     log_file = cfg.get('log_file') or (Path(__file__).parent / 'cleanup_log.json')
-    _, warning = cleanup_log_io.append_entries(log_file, log)
-    if warning:
-        print(f'Warning: {warning}', file=sys.stderr)
+    # Intents are durable before any source move, and history is committed
+    # atomically once per batch. Interrupted operations stay recoverable.
+    with cleanup_log_io.ActionJournal(log_file) as journal:
+        for c in candidates:
+            src = Path(c['path'])
+            if not src.exists():
+                failed.append({'item': c, 'error': 'File no longer exists on disk.'})
+                continue
+            try:
+                if src.is_symlink() or not src.is_file():
+                    raise ValueError('Only regular files can be processed. Links and directories are skipped.')
+                source_stat = src.stat()
+                if c.get('mtime_ns') is not None and (source_stat.st_mtime_ns != c['mtime_ns']
+                        or source_stat.st_size != c.get('size')):
+                    raise ValueError('File changed after the scan. Scan again before processing it.')
+                if c.get('modified') is not None and (abs(source_stat.st_mtime - c['modified']) > 0.000001
+                        or source_stat.st_size != c.get('size')):
+                    raise ValueError('File changed after the scan. Scan again before processing it.')
+                entry = {'src': str(src), 'reason': c.get('reason', 'reviewed'),
+                         'size': source_stat.st_size, 'when': datetime.now().isoformat()}
+                if permanent_delete:
+                    trash = send2trash and not cfg.get('force_permanent_delete', False)
+                    entry.update(action='trashed' if trash else 'deleted',
+                                 dest='Recycle Bin' if trash else 'permanently deleted')
+                    journal.stage(entry)
+                    if trash:
+                        send2trash(str(src))
+                    else:
+                        src.unlink()
+                    print(f"{entry['action'].capitalize()}: {src}")
+                else:
+                    def before_move(dest, entry=entry):
+                        entry.update(dest=str(dest), action='archived')
+                        journal.stage(entry)
+
+                    dest = file_transactions.move_file(src, archive_dir, before_move=before_move)
+                    print(f"Moved: {src} -> {dest}")
+                log.append(entry)
+            except Exception as e:
+                failed.append({'item': c, 'error': str(e)})
+                print(f"Failed to process {src}: {e}")
+        journal.commit(log)
+    if return_failures:
+        return log, failed
     return log
+
 
 
 def file_hash(path: Path, chunk_size: int = 4 * 1024 * 1024):
@@ -667,24 +683,12 @@ def dedupe_candidates(candidates):
     # Return candidates where duplicates removed (we'll still archive duplicates separately)
     return to_keep, to_remove
 
-def move_duplicates(duplicates, archive_dir):
-    """Move duplicate files into <archive_dir>/duplicates for review."""
-    moved = 0
-    dup_dir = Path(archive_dir) / 'duplicates'
-    dup_dir.mkdir(parents=True, exist_ok=True)
-    for d in duplicates:
-        try:
-            src = Path(d['path'])
-            if not src.exists():
-                continue
-            dest = dup_dir / src.name
-            if dest.exists():
-                dest = dup_dir / (datetime.now().strftime('%Y%m%d%H%M%S_') + src.name)
-            shutil.move(str(src), str(dest))
-            moved += 1
-        except Exception:
-            pass
-    return moved
+def move_duplicates(duplicates, archive_dir, cfg=None, *, return_failures=False):
+    """Archive duplicates through the same logged, restorable operation path."""
+    items = [dict(item, reason='duplicate') for item in duplicates]
+    result = apply_actions(items, cfg or {}, Path(archive_dir) / 'duplicates',
+                           return_failures=return_failures)
+    return result if return_failures else len(result)
 
 
 def run_headless(config_path=None, dedupe=False, log_to=None):
@@ -714,7 +718,15 @@ def run_headless(config_path=None, dedupe=False, log_to=None):
             before_free = proof_module.disk_free(volume)
         except Exception:
             proof_module = None
-        log = apply_actions(candidates, cfg, archive_dir)
+        log, failed = apply_actions(candidates, cfg, archive_dir, return_failures=True)
+        if duplicates:
+            dup_log, dup_failed = move_duplicates(duplicates, archive_dir, cfg, return_failures=True)
+            log.extend(dup_log)
+            failed.extend(dup_failed)
+            lines.append(f'separated {len(dup_log)} duplicate(s)')
+        if failed:
+            rc = 1
+            lines.append(f'ERROR: {len(failed)} item(s) could not be archived')
         if proof_module:
             try:
                 prf = proof_module.build_proof(before_free, proof_module.disk_free(volume), log)
@@ -723,9 +735,6 @@ def run_headless(config_path=None, dedupe=False, log_to=None):
             except Exception:
                 prf = None
         lines.append(f'archived {len(log)} item(s) to {archive_dir}')
-        if duplicates:
-            moved = move_duplicates(duplicates, archive_dir)
-            lines.append(f'separated {moved} duplicate(s)')
         if log:
             try:
                 import receipts as receipts_module
@@ -756,7 +765,7 @@ def run_headless(config_path=None, dedupe=False, log_to=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='Cleanroom — archive-first Windows cleaner')
+    ap = argparse.ArgumentParser(description='Final Zero — archive-first Windows cleaner')
     ap.add_argument('--config', '-c', default=str(DEFAULT_CONFIG), help='Path to config file')
     ap.add_argument('--apply', action='store_true', help='Apply changes (moves files to archive)')
     ap.add_argument('--delete', '--permanent-delete', action='store_true', help='Delete files permanently instead of archiving')
@@ -848,7 +857,7 @@ def main():
             print(f"🎯 Filtered candidates: {len(candidates)} (based on profile rules)")
 
         except ImportError:
-            print("❌ Smart configuration not available - install smart_config.py")
+            print("❌ Smart configuration not available - install finalzero_config.py")
             return
         except Exception as e:
             print(f"❌ Profile error: {e}")
@@ -871,7 +880,7 @@ def main():
                 archive_runtime.interactive_archive_cleanup(archive_dir, log_file)
             return
         except ImportError:
-            print("Archive management not available - missing archive_manager.py")
+            print("Archive management not available - missing archive_runtime.py")
             return
         except Exception as e:
             print(f"Archive management error: {e}")
@@ -1038,35 +1047,9 @@ def main():
 
         # optionally move duplicates into a subfolder for review (only if not deleting)
         if duplicates and not permanent_delete:
-            dup_dir = Path(archive_dir) / 'duplicates'
-            dup_dir.mkdir(parents=True, exist_ok=True)
-            for d in duplicates:
-                try:
-                    src = Path(d['path'])
-                    if not src.exists():
-                        continue
-                    dest = dup_dir / src.name
-                    if dest.exists():
-                        dest = dup_dir / (datetime.now().strftime('%Y%m%d%H%M%S_') + src.name)
-                    shutil.move(str(src), str(dest))
-                    print(f"Moved duplicate: {src} -> {dest}")
-                except Exception as e:
-                    print(f"Failed to move duplicate {src}: {e}")
+            move_duplicates(duplicates, archive_dir, cfg)
         elif duplicates and permanent_delete:
-            # Handle duplicates when deleting permanently
-            for d in duplicates:
-                try:
-                    src = Path(d['path'])
-                    if not src.exists():
-                        continue
-                    if send2trash and not cfg.get('force_permanent_delete', False):
-                        send2trash(str(src))
-                        print(f"Trashed duplicate: {src}")
-                    else:
-                        src.unlink()
-                        print(f"Deleted duplicate: {src}")
-                except Exception as e:
-                    print(f"Failed to delete duplicate {src}: {e}")
+            apply_actions(duplicates, cfg, archive_dir, permanent_delete=True)
 
         print(f"Actions logged to: {cfg.get('log_file')}")
     else:

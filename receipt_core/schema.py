@@ -1,6 +1,6 @@
 """RECEIPT Core schema — stable, versioned machine-readable receipt model.
 
-No Cleanroom GUI imports.  No destructive claims.  Legacy receipts must
+No Final Zero GUI imports.  No destructive claims.  Legacy receipts must
 parse as partial receipts, not failures.
 """
 
@@ -68,7 +68,7 @@ class Receipt:
     """The canonical receipt model — what every receipt becomes after parsing."""
     receipt_version: int = RECEIPT_SCHEMA_VERSION
     receipt_id: str = ""
-    producer_app: str = "Cleanroom"
+    producer_app: str = "Final Zero"
     producer_version: str = ""
     receipt_type: ReceiptType = ReceiptType.UNKNOWN_LEGACY
     created_at: str = ""                      # ISO-8601

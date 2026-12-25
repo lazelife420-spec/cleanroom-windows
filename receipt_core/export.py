@@ -69,7 +69,7 @@ def build_proof_pack_html(
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Cleanroom Proof Receipt — {rtype}</title>
+<title>Final Zero Proof Receipt — {rtype}</title>
 <style>
   body {{ font-family: 'Segoe UI', system-ui, sans-serif;
          background: linear-gradient(180deg, #07111f 0%%, #0b0f14 100%%);
@@ -112,7 +112,7 @@ def build_proof_pack_html(
     <div class="hero">
       <div class="hero-copy">
         <div class="eyebrow">The Proof Foundry</div>
-        <h1>Cleanroom Proof Receipt</h1>
+        <h1>Final Zero Proof Receipt</h1>
         <p class="sub">{rtype} Receipt &middot; Generated {now}</p>
       </div>
       {_seal_markup(seal_uri)}
@@ -138,7 +138,7 @@ def build_proof_pack_html(
   </div>
 
   <p class="local-only">
-    Cleanroom Proof Receipt &mdash; forged locally. No account, no cloud, no telemetry.<br>
+    Final Zero Proof Receipt &mdash; forged locally. No account, no cloud, no telemetry.<br>
     {html.escape(brand.PROOF_FOUNDRY_BYLINE)} &middot; {html.escape(brand.PROOF_FOUNDRY_TAGLINE)}<br>
     This file was generated on your machine and never left it.
   </p>

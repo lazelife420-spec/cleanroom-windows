@@ -1,0 +1,125 @@
+{
+  "scope": "Native whole-app Performance workspace; real counters; six graph icons; isolated profile.",
+  "seconds": 15.017697399998724,
+  "threads": [
+    {
+      "id": 24540,
+      "name": "MainThread",
+      "cpu_seconds": 1.875
+    },
+    {
+      "id": 17728,
+      "name": "Foundry system counters",
+      "cpu_seconds": 0.2344
+    },
+    {
+      "id": 21032,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0938
+    },
+    {
+      "id": 22060,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0938
+    },
+    {
+      "id": 23508,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0781
+    },
+    {
+      "id": 20024,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0781
+    },
+    {
+      "id": 18036,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0625
+    },
+    {
+      "id": 19908,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0625
+    },
+    {
+      "id": 25148,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0469
+    },
+    {
+      "id": 19636,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0312
+    },
+    {
+      "id": 7076,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0312
+    },
+    {
+      "id": 22744,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 20552,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 13844,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 23068,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 1820,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 21984,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 23924,
+      "name": "Foundry session journal",
+      "cpu_seconds": 0.0
+    },
+    {
+      "id": 23112,
+      "name": "Native Qt / Windows thread",
+      "cpu_seconds": 0.0
+    }
+  ],
+  "timings_ms": {
+    "render_icon": {
+      "calls": 174,
+      "total": 260.78340001549805,
+      "mean": 1.4987551725028623,
+      "max": 2.7050999997300096
+    },
+    "windows_set_icon": {
+      "calls": 174,
+      "total": 349.53209994273493,
+      "mean": 2.0088051720846836,
+      "max": 35.6071000060183
+    },
+    "windows_tooltip": {
+      "calls": 174,
+      "total": 277.4768999952357,
+      "mean": 1.594694827558826,
+      "max": 29.697600002691615
+    }
+  },
+  "workspace_index": 1,
+  "valid_workload": true,
+  "device_pixel_ratio": 1.25,
+  "history_samples": 39
+}

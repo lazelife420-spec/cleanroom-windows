@@ -25,7 +25,7 @@ TEMP_REASONS = {'zero-byte', 'temp', 'cache', 'log', 'tmp'}
 
 PROTECTED_PARTS = (
     'documents', 'program files', 'program files (x86)', 'windows',
-    'appdata\\local\\cleanroom', 'appdata\\roaming\\cleanroom',
+    'appdata\\local\\finalzero', 'appdata\\roaming\\finalzero',
 )
 
 

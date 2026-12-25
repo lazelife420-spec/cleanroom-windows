@@ -1,0 +1,42 @@
+{
+  "product": "Shadow State",
+  "publisher": "The Proof Foundry",
+  "tagline": "Nothing runs unseen.",
+  "icon_sizes": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    96,
+    128,
+    256
+  ],
+  "palette": {
+    "obsidian": "#10161C",
+    "gunmetal": "#38454F",
+    "titanium": "#A5B4BD",
+    "signal_teal": "#40D9C7",
+    "fault_ember": "#FF694C"
+  },
+  "files": {
+    "assets/brand/shadow-state-emblem-32.png": "c72b9ee2bcd10fd6cbb74c9c29748279ecf2322c2d38e3f6263b27769c3bb2ab",
+    "assets/brand/shadow-state-emblem-40.png": "7e5abe1d75295e07992770f3e4f279c846c6a7bd7b00141ba9661aaa2196343e",
+    "assets/brand/shadow-state-icon-tray.png": "c72b9ee2bcd10fd6cbb74c9c29748279ecf2322c2d38e3f6263b27769c3bb2ab",
+    "assets/brand/shadow-state-icon.ico": "713844fb0e84359a8867ef229a50e4814c294c615957eb36e803738130069550",
+    "assets/brand/shadow-state-icon.png": "9143f7b9dde72fa966787c8fd908277dee3514079275187efb0e235887ef4119",
+    "assets/brand/shadow-state-logo.png": "a39b350fbf8fb2b1062d8b4b38e75609c4c2be8759d2e6c32ecd6f598bae88da",
+    "assets/brand/shadow-state-preview.png": "87669e2ad58c136db7e2472cc0566c517618bc650154b222271398f170986585",
+    "assets/brand/shadow-state-provenance.json": "e9b14f072cb3e8dab91234ff2c1ad90f7b90cff9a500cdf221bfe8477967acc6",
+    "assets/brand/shadow-state-render.png": "a39b350fbf8fb2b1062d8b4b38e75609c4c2be8759d2e6c32ecd6f598bae88da",
+    "assets/brand/shadow-state-tray-16.png": "65a336258682e098f0c0bc3f45907ef274c4b9898d713ac53a4f4ef9b0f283ae",
+    "assets/brand/shadow-state-tray-20.png": "ebd65a6e2db37d69082a975821f5802963871d978b4333d325d6134becff2a08",
+    "assets/brand/shadow-state-tray-24.png": "bf0d2d4398a9aa7b7599eee62ac4caff4c6d03741afe949b586f0629d43a15af",
+    "assets/brand/shadow-state-tray-32.png": "c72b9ee2bcd10fd6cbb74c9c29748279ecf2322c2d38e3f6263b27769c3bb2ab",
+    "assets/brand/shadow-state-tray-48.png": "d72a1204cab4cad74dc51206d47c2693d02c53727e4d314602d9618c6b7dfe27",
+    "assets/brand/shadow-state-tray-64.png": "613bd7db1f06abfc8c884d152836d3cb9304adc43888f7937c07cf7b55a1f0a0",
+    "assets/brand/shadow-state-tray.ico": "713844fb0e84359a8867ef229a50e4814c294c615957eb36e803738130069550"
+  }
+}

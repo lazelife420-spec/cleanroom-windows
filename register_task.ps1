@@ -1,44 +1,37 @@
 param(
-    [string]$TaskName = "CleanroomDaily",
-    [string]$Time = "02:00",
-    [ValidateSet('DAILY', 'WEEKLY')]
-    [string]$Schedule = "DAILY",
-    # Comma-separated weekday codes for WEEKLY schedules, e.g. "MON,WED,SUN"
-    [string]$Days = "",
-    # Path to Cleanroom.exe: schedules the self-contained exe (no Python needed)
-    [string]$ExePath = "",
+    [string]$TaskName = 'FinalZeroDaily',
+    [string]$Time = '02:00',
+    [ValidateSet('DAILY', 'WEEKLY')][string]$Schedule = 'DAILY',
+    [string]$Days = '',
+    [string]$ExePath = '',
+    [string]$PythonExe = 'python',
     [switch]$Dedup,
     [switch]$RunNow
 )
-
+$ErrorActionPreference = 'Stop'
+# Compatibility shortcut: scheduling is owned by the single native Qt app.
+# Existing command-line schedule parameters never silently create a different task.
+Write-Host 'Set the time, weekdays, and duplicate option on the native Schedule page, then choose Save schedule.'
+if ($PSBoundParameters.ContainsKey('Time') -or $PSBoundParameters.ContainsKey('Schedule') -or
+    $PSBoundParameters.ContainsKey('Days') -or $Dedup -or $RunNow -or $TaskName -ne 'FinalZeroDaily') {
+    Write-Warning 'Legacy scheduling arguments are not applied automatically. Review them in the Final Zero Schedule page.'
+}
 if ($ExePath) {
-    # Self-contained: the packaged exe runs the cleaner headlessly
-    $action = "`"$ExePath`" --headless-clean"
-    if ($Dedup) { $action += " --dedupe" }
+    if (-not (Test-Path -LiteralPath $ExePath -PathType Leaf)) { throw 'Final Zero executable was not found.' }
+    & $ExePath --tab schedule
 } else {
-    # Dev fallback: PowerShell wrapper that runs prune + cleaner via python
-    $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
-    $wrapper = Join-Path $scriptDir 'run_scheduled.ps1'
-    $action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`""
-    if ($Dedup) { $action += " -Dedupe" }
-}
-
-Write-Host "Creating scheduled task '$TaskName' ($Schedule at $Time) to run: $action"
-
-$schtasksArgs = @('/Create', '/TN', $TaskName, '/TR', $action, '/SC', $Schedule, '/ST', $Time, '/F', '/RL', 'HIGHEST')
-if ($Schedule -eq 'WEEKLY') {
-    if (-not $Days) { $Days = 'SUN' }
-    $schtasksArgs += @('/D', $Days)
-}
-
-$s = Start-Process -FilePath schtasks -ArgumentList $schtasksArgs -NoNewWindow -PassThru -Wait
-if ($s.ExitCode -eq 0) {
-    Write-Host "Scheduled task created successfully."
-    if ($RunNow) {
-        Write-Host "Running task now..."
-        schtasks /Run /TN $TaskName
+    $schedulerExe = $null
+    foreach ($candidate in @((Join-Path $PSScriptRoot 'FinalZero.exe'), (Join-Path $PSScriptRoot 'dist\FinalZero\FinalZero.exe'))) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { $schedulerExe = $candidate; break }
     }
-} else {
-    Write-Error "Failed to create scheduled task. ExitCode: $($s.ExitCode)"
-    exit $s.ExitCode
+    if ($schedulerExe) {
+        & $schedulerExe --tab schedule
+    } else {
+        $sourceEntry = Join-Path $PSScriptRoot 'finalzero.py'
+        if (-not (Test-Path -LiteralPath $sourceEntry -PathType Leaf)) {
+            throw 'FinalZero.exe was not found beside this script. Repair the installation or supply -ExePath.'
+        }
+        & $PythonExe $sourceEntry --tab schedule
+    }
 }
+if ($LASTEXITCODE -ne 0) { throw ('Final Zero could not open the Schedule page. Exit code: ' + $LASTEXITCODE) }
