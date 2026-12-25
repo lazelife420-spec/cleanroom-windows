@@ -182,7 +182,24 @@ class FinalZeroWindow(QMainWindow):
         nav.addWidget(self.sidebar_footer)
         shell.addWidget(side)
         self.pages = QStackedWidget()
-        shell.addWidget(self.pages, 1)
+        main_col = QWidget()
+        main_col_layout = QVBoxLayout(main_col)
+        main_col_layout.setContentsMargins(0, 0, 0, 0)
+        main_col_layout.setSpacing(0)
+        main_col_layout.addWidget(self.pages, 1)
+        self.receipt_strip = SurfaceFrame('switchboard')
+        self.receipt_strip.setObjectName('controlDeck')
+        strip = QHBoxLayout(self.receipt_strip)
+        strip.setContentsMargins(12, 5, 12, 5)
+        strip.setSpacing(10)
+        self.receipt_summary = label('No recorded actions yet.', kind='muted')
+        strip.addWidget(self.receipt_summary, 1)
+        self.receipt_open = button('Latest receipt', self.open_receipt)
+        self.receipt_open.setEnabled(False)
+        strip.addWidget(self.receipt_open)
+        strip.addWidget(button('Recover', lambda: self.navigate(2)))
+        main_col_layout.addWidget(self.receipt_strip)
+        shell.addWidget(main_col, 1)
 
     def resizeEvent(self, event):
         if hasattr(self, 'sidebar_footer'):
@@ -220,7 +237,8 @@ class FinalZeroWindow(QMainWindow):
         self.metric_values = []
         for title, hint in (('FILES TO REVIEW', 'From your latest scan'),
                             ('AVAILABLE TO RESTORE', 'Archived copies on disk'),
-                            ('DATA IN ARCHIVE', 'Space moved, not space freed')):
+                            ('DATA IN ARCHIVE', 'Space moved, not space freed'),
+                            ('RECEIPTS ISSUED', 'Proof records on this PC')):
             frame, layout = card()
             frame.material = 'glass'
             frame.setObjectName('metricWell')
@@ -1305,8 +1323,11 @@ class FinalZeroWindow(QMainWindow):
         self.activity.summary.setText(f'{len(snapshot["actions"]):,} recorded action(s)')
         self.metric_values[1].setText(f'{snapshot["available_count"]:,}')
         self.metric_values[2].setText(engine.human_size(snapshot['archived_bytes']))
+        self.metric_values[3].setText(f'{len(receipts.list_receipt_files()):,}')
         from final_zero.recent_activity import recent_action
         recent = recent_action(snapshot)
+        self.receipt_summary.setText(recent['headline'])
+        self.receipt_open.setEnabled(bool(snapshot.get('latest_receipt')))
         self.home_recent.setText(recent['headline'])
         self.home_recovery.setText(recent['detail'])
         self.home_recent_action.setText(recent['next_label'])
