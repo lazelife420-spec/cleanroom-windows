@@ -177,7 +177,7 @@ def test_cancelled_or_stale_identity_never_launches_helper(monkeypatch):
 @pytest.mark.skipif(os.name != 'nt', reason='Native Windows handle test on an owned inert fixture only')
 def test_owned_child_file_event_and_pipe_handles_without_source_mutation(tmp_path):
     owned_file, ready = tmp_path / 'owned-handle-fixture.txt', tmp_path / 'ready.json'
-    event_name = 'Local\\FoundryMonitorOwnedFixture-' + uuid4().hex
+    event_name = 'Local\\ShadowStateOwnedFixture-' + uuid4().hex
     script = '''import ctypes,json,sys,time
 from ctypes import wintypes
 from pathlib import Path

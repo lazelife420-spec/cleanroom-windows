@@ -1,7 +1,5 @@
 """Tests for delete_safety guards."""
-from pathlib import Path
 
-import pytest
 
 from delete_safety import filter_deletable_paths, is_protected_path
 

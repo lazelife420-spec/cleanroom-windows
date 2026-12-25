@@ -1,4 +1,8 @@
-# Foundry Monitor 0.3.2 qualification
+# Foundry Monitor 0.3.2 qualification (superseded)
+
+> **Superseded.** This records the earlier Foundry Monitor-branded 0.3.2
+> artifacts. The product is now Shadow State; the current qualification record
+> is [SHADOW_STATE_QUALIFICATION.md](SHADOW_STATE_QUALIFICATION.md).
 
 This is a local, unsigned, untagged and unpublished candidate. The exact accepted
 index is [verified-artifacts-0.3.2.json](../build/monitor/verified-artifacts-0.3.2.json).
@@ -89,7 +93,7 @@ they do not establish a comparative speedup over MiTeC or a previous Monitor rel
 Trusted signing, Windows 11, ARM, reboot/Explorer restart, long-duration soak,
 hosted CI and real NVML thermal hardware remain unqualified. The owner has no
 Windows 11 image or signing service. Full MiTeC parity/superiority is not claimed;
-see [implemented features and remaining gaps](FOUNDRY_MONITOR.md).
+see [implemented features and remaining gaps](SHADOW_STATE.md).
 Earlier failed 0.3.0 runs and investigations remain in the preserved
 [0.3.0 qualification](../build/monitor/baselines/FOUNDRY_MONITOR_0.3.0_QUALIFICATION.md).
 The separately accepted [0.3.1 qualification](../build/monitor/baselines/FOUNDRY_MONITOR_0.3.1_QUALIFICATION.md)

@@ -37,7 +37,7 @@ def main():
     user.PostMessageW.restype = wintypes.BOOL
     report = {'scope': 'Same-host 5-second warmup / 15-second visible Processes UI; isolated profiles; WM_CLOSE only to test-owned PID windows.', 'runs': []}
     for label, command in [('portable_0_2', [str(args.portable.resolve())]), ('source_0_3', [sys.executable, str(ROOT / 'foundry_monitor.py')])]:
-        profile = Path(tempfile.mkdtemp(prefix='foundry-monitor-ab-'))
+        profile = Path(tempfile.mkdtemp(prefix='shadow-state-ab-'))
         env = dict(os.environ, LOCALAPPDATA=str(profile))
         for key in ('QT_QPA_PLATFORM', 'QT_SCALE_FACTOR', 'QT_SCREEN_SCALE_FACTORS'):
             env.pop(key, None)

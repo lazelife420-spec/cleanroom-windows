@@ -2,9 +2,9 @@
 
 > **2026-11-03 update:** This document preserves historical milestones. The supported desktop now uses Qt/PySide6 throughout; see [current native Qt status](docs/NATIVE_QT_STATUS.md) for entry points, workflow wiring, and verification scope.
 
-Current candidates are **Final Zero 1.2.0** and separate **Foundry Monitor 0.3.2**.
+Current candidates are **Final Zero 1.2.0** and separate **Shadow State 0.3.2**.
 Monitor's expanded features, source/runtime evidence and independent installer
-qualification are tracked in [its current record](docs/FOUNDRY_MONITOR_QUALIFICATION.md).
+qualification are tracked in [its current record](docs/SHADOW_STATE_QUALIFICATION.md).
 Version 0.3.2 improves native tray identities, current-level visibility and paired
 graphs, fixes false normalized-history gaps and clipping of old window samples,
 and distinguishes paused/stale readings. Tooltips identify the instrument; dark
@@ -56,7 +56,7 @@ a separate archive/delete review. Recovery center combines current file/registry
 copies and disabled-startup backups, explains unavailable actions and rechecks
 selected records before restore.
 
-Foundry Monitor now has advanced process inspection and reviewed controls,
+Shadow State now has advanced process inspection and reviewed controls,
 service start/stop/restart, thirteen system workspaces, process recording and a
 native action ledger. Version 0.3.0 adds handle/type/access inspection, global
 file-handle search, reviewed normal minidumps, a live session journal and explicit

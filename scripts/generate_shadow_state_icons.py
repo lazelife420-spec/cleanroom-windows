@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 BRAND = ROOT / 'assets' / 'brand'
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
-from scripts.generate_icons import ICO_SIZES, verify_ico, write_ico
+from scripts.generate_icons import ICO_SIZES, verify_ico, write_ico  # noqa: E402
 
 
 def main():

@@ -46,7 +46,7 @@ $script:report = [ordered]@{
     limitations = @('Current-user install mode is distinct from a non-administrator process token.',
                    'The normal packaged workflow uses isolated registry and task adapters.',
                    'A genuine prior-release upgrade requires the optional previous-installer manifest fields.',
-                   'Foundry Monitor installer checks require the optional Monitor installer; its current-user mode does not prove a non-administrator token.')
+                   'Shadow State installer checks require the optional Monitor installer; its current-user mode does not prove a non-administrator token.')
 }
 
 function Write-ProgressReport([string]$Stage) {
@@ -75,7 +75,7 @@ function Start-OwnedProcess([string]$File, [string[]]$Arguments, [string]$Direct
     $style = if ($Visible) { 'Normal' } else { 'Hidden' }
     $parameters = @{FilePath=$File; WorkingDirectory=$Directory; WindowStyle=$style; PassThru=$true}
     if ($Arguments.Count) { $parameters.ArgumentList = $Arguments }
-    if ([IO.Path]::GetFileName($File) -in @('FinalZero.exe', 'FoundryMonitor.exe')) {
+    if ([IO.Path]::GetFileName($File) -in @('FinalZero.exe', 'ShadowState.exe')) {
         $script:launchCounter++
         $parameters.RedirectStandardOutput = Join-Path $outputRoot ("process-$($script:launchCounter).stdout.log")
         $parameters.RedirectStandardError = Join-Path $outputRoot ("process-$($script:launchCounter).stderr.log")
@@ -377,7 +377,7 @@ function Check-InstalledSurface([string]$Mode, [string]$AppDir, [string]$Label) 
 }
 
 function Check-MonitorInstalledSurface([string]$Mode, [string]$AppDir, [string]$Label) {
-    $exe = Join-Path $AppDir 'FoundryMonitor.exe'
+    $exe = Join-Path $AppDir 'ShadowState.exe'
     Add-Check "$Label executable" (Test-Path -LiteralPath $exe -PathType Leaf) $exe
     Add-Check "$Label Qt runtime" (Test-Path -LiteralPath (Join-Path $AppDir '_internal\PySide6\Qt6Core.dll') -PathType Leaf)
     $hive = if ($Mode -eq 'current-user') { 'HKCU:' } else { 'HKLM:' }
@@ -390,21 +390,21 @@ function Check-MonitorInstalledSurface([string]$Mode, [string]$AppDir, [string]$
     Add-Check "$Label registered location" ($registration.InstallLocation.TrimEnd('\') -eq $AppDir.TrimEnd('\')) $registration.InstallLocation
     Add-Check "$Label registered version" ($registration.DisplayVersion -eq $manifest.monitor_version) $registration.DisplayVersion
     $programs = if ($Mode -eq 'current-user') { [Environment]::GetFolderPath('Programs') } else { [Environment]::GetFolderPath('CommonPrograms') }
-    $shortcut = Join-Path $programs 'Foundry Monitor\Foundry Monitor.lnk'
+    $shortcut = Join-Path $programs 'Shadow State\Shadow State.lnk'
     Add-Check "$Label start-menu shortcut" (Test-Path -LiteralPath $shortcut -PathType Leaf) $shortcut
     $shell = New-Object -ComObject WScript.Shell
     try { $target = $shell.CreateShortcut($shortcut).TargetPath }
     finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($shell) }
     Add-Check "$Label shortcut target" ($target -eq $exe) $target
     $desktop = if ($Mode -eq 'current-user') { [Environment]::GetFolderPath('Desktop') } else { [Environment]::GetFolderPath('CommonDesktopDirectory') }
-    $desktopShortcut = Join-Path $desktop 'Foundry Monitor.lnk'
+    $desktopShortcut = Join-Path $desktop 'Shadow State.lnk'
     Add-Check "$Label desktop shortcut" (Test-Path -LiteralPath $desktopShortcut -PathType Leaf)
     return @{exe=$exe;uninstall=$uninstall;shortcut=$shortcut;desktop=$desktopShortcut}
 }
 
 function Invoke-MonitorAcceptance([string]$Installer, [object]$FinalZeroPreserved, [string]$PreviousMonitorInstaller='') {
-    $monitorProfile = Join-Path $env:LOCALAPPDATA 'FoundryMonitor'
-    Add-Check 'Fresh guest has no existing Foundry Monitor profile' (-not (Test-Path -LiteralPath $monitorProfile)) $monitorProfile
+    $monitorProfile = Join-Path $env:LOCALAPPDATA 'ShadowState'
+    Add-Check 'Fresh guest has no existing Shadow State profile' (-not (Test-Path -LiteralPath $monitorProfile)) $monitorProfile
     New-Item -ItemType Directory -Path $monitorProfile | Out-Null
     $actionHistory = Join-Path $monitorProfile 'actions.jsonl'
     $savedInspection = Join-Path $monitorProfile 'saved-inspection.txt'
@@ -425,14 +425,14 @@ function Invoke-MonitorAcceptance([string]$Installer, [object]$FinalZeroPreserve
     $monitorPreserved = Get-PreservedHashes @($actionHistory,$savedInspection,$preferences)
     foreach ($mode in @('current-user', 'all-users')) {
         $label = "monitor $mode"
-        $appDir = Join-Path $workRoot ("Foundry Monitor\$mode app")
+        $appDir = Join-Path $workRoot ("Shadow State\$mode app")
         Invoke-Installer $Installer $mode $appDir "$label-install"
         $surface = Check-MonitorInstalledSurface $mode $appDir "$label install"
         Assert-Preserved $monitorPreserved "$label install"
         $normal = Start-OwnedProcess $surface.exe @() -Visible
-        $title = Wait-Window $normal "$label normal launch" '^Foundry Monitor'
+        $title = Wait-Window $normal "$label normal launch" '^Shadow State'
         Add-Check "$label normal native window" $true $title
-        Check-BusyProtection $Installer $mode $appDir $normal "$label native" 'FoundryMonitor.exe'
+        Check-BusyProtection $Installer $mode $appDir $normal "$label native" 'ShadowState.exe'
         $busyUninstall = Start-OwnedProcess (Join-Path $appDir 'unins000.exe') @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',
             ('/LOG="' + (Join-Path $outputRoot "$label-busy-uninstall.log") + '"'))
         [void](Wait-Exit $busyUninstall "$label refuses busy uninstall" 45 @(1,2,3,4,5,6,7,8))
@@ -475,7 +475,7 @@ function Invoke-MonitorAcceptance([string]$Installer, [object]$FinalZeroPreserve
             $serviceResult = Get-Content -LiteralPath $serviceReport -Raw | ConvertFrom-Json
             Add-Check 'Monitor real service lifecycle and system inspection' ($serviceResult.ok -eq $true -and
                 @($serviceResult.checks).Count -ge 15 -and @($serviceResult.checks | Where-Object {$_.passed -ne $true}).Count -eq 0) $serviceResult.scope
-            Add-Check 'Monitor service fixture removed after qualification' (@(Get-Service -Name 'FoundryMonitorAcceptance-*' -ErrorAction SilentlyContinue).Count -eq 0)
+            Add-Check 'Monitor service fixture removed after qualification' (@(Get-Service -Name 'ShadowStateAcceptance-*' -ErrorAction SilentlyContinue).Count -eq 0)
             $script:report.monitor_real_service_lifecycle_tested = $true
             $dumpReport = Join-Path $workRoot 'monitor-dump-report.json'
             $dump = Start-OwnedProcess $surface.exe @('--windows-monitor-dump-acceptance',('"'+$dumpReport+'"'))
@@ -535,14 +535,14 @@ function Invoke-MonitorAcceptance([string]$Installer, [object]$FinalZeroPreserve
             Add-Check "$label genuine prior version registered" ($oldRegistration.DisplayVersion -eq $manifest.previous_monitor_version) $oldRegistration.DisplayVersion
             Assert-Preserved $monitorPreserved "$label prior install"
             $old = Start-OwnedProcess $surface.exe @() -Visible
-            [void](Wait-Window $old "$label prior application launch" '^Foundry Monitor')
-            Check-BusyProtection $Installer $mode $appDir $old "$label prior" 'FoundryMonitor.exe'
+            [void](Wait-Window $old "$label prior application launch" '^Shadow State')
+            Check-BusyProtection $Installer $mode $appDir $old "$label prior" 'ShadowState.exe'
             Close-IdleWindow $old "$label prior window"
             Invoke-Installer $Installer $mode $appDir "$label-genuine-upgrade"
             [void](Check-MonitorInstalledSurface $mode $appDir "$label genuine upgrade")
             Assert-Preserved $monitorPreserved "$label genuine upgrade"
             $upgraded = Start-OwnedProcess $surface.exe @() -Visible
-            [void](Wait-Window $upgraded "$label genuine upgraded launch" '^Foundry Monitor')
+            [void](Wait-Window $upgraded "$label genuine upgraded launch" '^Shadow State')
             Close-IdleWindow $upgraded "$label genuine upgraded window"
             Assert-Preserved $monitorPreserved "$label genuine upgraded launch"
             $upgradeSmoke = Join-Path $outputRoot ("monitor-$mode-upgraded-smoke.json")
@@ -632,12 +632,12 @@ function Invoke-StandardUserAcceptance([string]$Installer,[string]$MonitorInstal
     Add-Check 'Genuine standard-user token and workflows' ($standard.ok -eq $true -and $standard.elevated -eq $false) $standard.identity
     $script:report.standard_user_token_tested = $true
     if($MonitorInstaller){
-        Add-Check 'Foundry Monitor genuine standard-user token and workflows' ($standard.ok -eq $true -and
+        Add-Check 'Shadow State genuine standard-user token and workflows' ($standard.ok -eq $true -and
             $standard.elevated -eq $false -and $standard.sid -eq $user.SID.Value -and
             $standard.monitor_standard_user_token_tested -eq $true) $standard.identity
         $script:report.monitor_standard_user_token_tested = $true
         if($PreviousMonitorInstaller){
-            Add-Check 'Foundry Monitor genuine standard-user prior-release upgrade' ($standard.monitor_prior_release_upgrade_tested -eq $true)
+            Add-Check 'Shadow State genuine standard-user prior-release upgrade' ($standard.monitor_prior_release_upgrade_tested -eq $true)
             $script:report.monitor_standard_user_upgrade_tested = $true
         }
     }

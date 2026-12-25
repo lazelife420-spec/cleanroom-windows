@@ -1,4 +1,4 @@
-"""Independent, bounded and atomic Foundry Monitor preferences."""
+"""Independent, bounded and atomic Shadow State preferences."""
 from __future__ import annotations
 
 import json

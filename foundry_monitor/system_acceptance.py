@@ -12,7 +12,7 @@ from uuid import uuid4
 
 def service_fixture_main(name):
     # This is an inert SCM fixture, never a general service-management entry.
-    if not re.fullmatch(r'FoundryMonitorAcceptance-[0-9a-f]{32}', name):
+    if not re.fullmatch(r'ShadowStateAcceptance-[0-9a-f]{32}', name):
         raise PermissionError('Only the uniquely named Sandbox service fixture is accepted.')
     import ctypes
     from ctypes import wintypes
@@ -72,7 +72,7 @@ def run_system_acceptance(report_path):
     import win32service as api
     from foundry_monitor.service_control import review_service, recorded_service_action
     from foundry_monitor import system_tools
-    name = 'FoundryMonitorAcceptance-' + uuid4().hex
+    name = 'ShadowStateAcceptance-' + uuid4().hex
     workspace = root / name
     workspace.mkdir()
     report = {'ok': False, 'checks': [], 'error': '',

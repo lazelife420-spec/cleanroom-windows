@@ -5,7 +5,7 @@ import time
 import pytest
 
 from foundry_monitor.replay import ReplayBuffer
-from foundry_monitor.replay_diff import ProcessGenerationKey, diff_incident, diff_process_frames
+from foundry_monitor.replay_diff import ProcessGenerationKey, diff_incident
 from foundry_monitor import replay_storage as storage
 
 

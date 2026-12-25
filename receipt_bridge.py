@@ -12,7 +12,6 @@ network, no account, no telemetry.
 from __future__ import annotations
 
 import subprocess
-import sys
 from pathlib import Path
 
 try:

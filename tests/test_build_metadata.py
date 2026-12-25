@@ -9,27 +9,24 @@ worktree's release finalization state cannot affect the results.
 from __future__ import annotations
 
 import hashlib
-import json
 import os
-import re
 import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
 pytestmark = pytest.mark.build
-import win32api
+import win32api  # noqa: E402
 
 # Add repo root to path so we can import brand and the generator
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-import brand
-import scripts.generate_version_file as gv
+import brand  # noqa: E402
+import scripts.generate_version_file as gv  # noqa: E402
 
 
 PYTHON_EXE = r'C:\Python313\python.exe'
@@ -97,7 +94,7 @@ def _pe_machine_int(p: Path) -> int:
 
 def _version_dict(p: Path) -> dict[str, str]:
     try:
-        info = win32api.GetFileVersionInfo(str(p), '\\')
+        win32api.GetFileVersionInfo(str(p), '\\')
     except Exception as exc:
         raise AssertionError(f'GetFileVersionInfo failed for {p}: {exc}')
 

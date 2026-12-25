@@ -13,7 +13,7 @@ import stat
 import sys
 from uuid import uuid4
 
-from foundry_monitor.replay import _validation_checkpoint, analyze_frames, analyze_incident, validate_incident
+from foundry_monitor.replay import _validation_checkpoint, analyze_frames, validate_incident
 from foundry_monitor.replay_codec import ChunkSource, IncidentReader, canonical_chunks, checkpoint
 
 MAX_FILE_BYTES = 64 * 1024 * 1024

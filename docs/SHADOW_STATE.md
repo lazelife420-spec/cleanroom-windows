@@ -1,8 +1,8 @@
-# Foundry Monitor 0.3.2
+# Shadow State 0.3.2
 
-Foundry Monitor is a separate native Qt/PySide6 system workbench. It shares Final Zero's Blender-rendered frames, metal controls, inset instruments and bottom-right Proof Foundry maker plaque. It has its own executable, settings, activity records, shortcuts and installer. No Electron, browser UI or runtime 3D renderer is bundled.
+Shadow State is a separate native Qt/PySide6 system workbench. It shares Final Zero's Blender-rendered frames, metal controls, inset instruments and bottom-right Proof Foundry maker plaque. It has its own executable, settings, activity records, shortcuts and installer. No Electron, browser UI or runtime 3D renderer is bundled.
 
-The 0.3 identity is its own Blender Cycles instrument: titanium casing, smoked glass, a cyan telemetry trace and an amber status bar. The dedicated tray scene simplifies the geometry for 16–32 px display. Editable source is `assets/design/foundry-monitor-identity.blend`; provenance is `assets/brand/foundry-monitor-provenance.json`. App, installer and default artwork icons use this identity; the PF maker plaque remains shared.
+The 0.3 identity is its own Blender Cycles instrument: titanium casing, smoked glass, a cyan telemetry trace and an amber status bar. The dedicated tray scene simplifies the geometry for 16–32 px display. Editable source is `assets/design/shadow-state-identity.blend`; provenance is `assets/brand/shadow-state-provenance.json`. App, installer and default artwork icons use this identity; the PF maker plaque remains shared.
 
 ## Working features
 
@@ -114,6 +114,6 @@ The installer build requires Inno Setup and verifies the packaged source before 
 
 ## Qualification
 
-The 0.1.0 evidence remains historical in [the Final Zero 1.2.0 qualification record](WINDOWS_INSTALL_ACCEPTANCE.md). The preserved 0.2.0 and 0.3.0 qualifications are under `build/monitor/baselines`. The [current qualification record](FOUNDRY_MONITOR_QUALIFICATION.md) identifies the actually accepted version, exact artifact hashes, source tests, runtime measurements and install/upgrade evidence. Both source and packaged checks are required; a passing old executable does not qualify changed source.
+The 0.1.0 evidence remains historical in [the Final Zero 1.2.0 qualification record](WINDOWS_INSTALL_ACCEPTANCE.md). The preserved 0.2.0 and 0.3.0 qualifications are under `build/monitor/baselines`. The [current qualification record](SHADOW_STATE_QUALIFICATION.md) identifies the actually accepted version, exact artifact hashes, source tests, runtime measurements and install/upgrade evidence. Both source and packaged checks are required; a passing old executable does not qualify changed source.
 
 The owner has no Windows 11 test image or trusted signing service. Windows 11 desktop behavior, ARM, reboot/Explorer restart and long-duration soak behavior require additional evidence. The local installer remains unsigned and unpublished.

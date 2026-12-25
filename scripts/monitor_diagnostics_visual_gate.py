@@ -40,7 +40,7 @@ def main():
     app = QApplication([])
     app.setQuitOnLastWindowClosed(False)
     apply_theme(app)
-    identity = ProcessIdentity(4200, 100, normalized_executable('C:/Visual fixture/FoundryMonitor.exe'))
+    identity = ProcessIdentity(4200, 100, normalized_executable('C:/Visual fixture/ShadowState.exe'))
     report = {'platform': app.platformName(), 'scale': args.scale, 'captures': [],
               'scope': 'Native shared-material Qt widgets. Process/handle/graph data are labelled synthetic fixtures; PE facts read this Python executable. No capture, process actions, uploads, or host process inspection.'}
     cases = [('process', (1160, 790), (860, 600)), ('handles', (1160, 700), (850, 540)),

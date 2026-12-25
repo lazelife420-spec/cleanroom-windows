@@ -573,7 +573,7 @@ class FinalZeroWindow(QMainWindow):
         for text, action in (('Registry repair', lambda: self.navigate(6)),
                              ('Recovery center…', self.open_recovery),
                              ('Program removal queue…', self.open_program_queue),
-                             ('Foundry Monitor…', self.open_monitor),
+                             ('Shadow State…', self.open_monitor),
                              ('Schedule cleanup', lambda: self.navigate(7)),
                              ('Explorer context menus…', self.open_explorer_menus),
                              ('Rewind a day…', self.tools.open_rewind),
@@ -599,14 +599,14 @@ class FinalZeroWindow(QMainWindow):
         try:
             launch_monitor()
         except FileNotFoundError:
-            filename, _ = QFileDialog.getOpenFileName(self, 'Choose Foundry Monitor', '', 'Foundry Monitor (FoundryMonitor.exe)')
+            filename, _ = QFileDialog.getOpenFileName(self, 'Choose Shadow State', '', 'Shadow State (ShadowState.exe)')
             if filename:
                 try:
                     launch_monitor(selected_executable=filename)
                 except (OSError, ValueError) as error:
-                    self.show_text('Foundry Monitor could not start', str(error))
+                    self.show_text('Shadow State could not start', str(error))
         except (OSError, ValueError) as error:
-            self.show_text('Foundry Monitor could not start', str(error))
+            self.show_text('Shadow State could not start', str(error))
     def navigate(self, index):
         self.pages.setCurrentIndex(index)
         self.nav_buttons[index].setChecked(True)

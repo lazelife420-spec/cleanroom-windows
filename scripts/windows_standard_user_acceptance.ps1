@@ -50,7 +50,7 @@ function Start-Owned([string]$File,[string[]]$Arguments,[switch]$Visible) {
     $style=if($Visible){'Normal'}else{'Hidden'}
     $options=@{FilePath=$File;WorkingDirectory=$root;WindowStyle=$style;PassThru=$true}
     if($Arguments.Count){$options.ArgumentList=$Arguments}
-    if([IO.Path]::GetFileName($File) -in @('FinalZero.exe','FoundryMonitor.exe')){
+    if([IO.Path]::GetFileName($File) -in @('FinalZero.exe','ShadowState.exe')){
         $number=$owned.Count
         $options.RedirectStandardOutput=Join-Path $outputRoot "standard-process-$number.stdout.log"
         $options.RedirectStandardError=Join-Path $outputRoot "standard-process-$number.stderr.log"
@@ -114,8 +114,8 @@ function Invoke-MonitorStandardUserAcceptance([string]$FinalZeroConfig,[string]$
         $manifest.monitor_version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid Monitor installer manifest.'}
     $installer=Join-Path $inputRoot $manifest.monitor_installer
     Check 'Monitor standard-user pinned installer hash' ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -eq $manifest.monitor_sha256)
-    $appDir=Join-Path $env:LOCALAPPDATA 'Programs\Foundry Monitor Acceptance'
-    $monitorProfile=Join-Path $env:LOCALAPPDATA 'FoundryMonitor'
+    $appDir=Join-Path $env:LOCALAPPDATA 'Programs\Shadow State Acceptance'
+    $monitorProfile=Join-Path $env:LOCALAPPDATA 'ShadowState'
     Check 'Monitor standard-user fresh profile' (-not (Test-Path -LiteralPath $monitorProfile))
     New-Item -ItemType Directory -Path $monitorProfile | Out-Null
     $history=Join-Path $monitorProfile 'actions.jsonl'
@@ -141,10 +141,10 @@ function Invoke-MonitorStandardUserAcceptance([string]$FinalZeroConfig,[string]$
         '/CURRENTUSER',('/DIR="'+$appDir+'"'),'/TASKS="desktopicon"')
     $setup=Start-Owned $installer ($arguments+('/LOG="'+(Join-Path $outputRoot 'standard-monitor-install.log')+'"'))
     Wait-Owned $setup 'Monitor per-user installation without elevation'
-    $exe=Join-Path $appDir 'FoundryMonitor.exe'
+    $exe=Join-Path $appDir 'ShadowState.exe'
     $uninstall='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{01F4AF79-6CB4-4E25-905B-512F22843128}_is1'
-    $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Foundry Monitor\Foundry Monitor.lnk'
-    $desktop=Join-Path ([Environment]::GetFolderPath('Desktop')) 'Foundry Monitor.lnk'
+    $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Shadow State\Shadow State.lnk'
+    $desktop=Join-Path ([Environment]::GetFolderPath('Desktop')) 'Shadow State.lnk'
     Check 'Monitor standard-user installed executable' (Test-Path -LiteralPath $exe -PathType Leaf)
     Check 'Monitor standard-user Qt runtime' (Test-Path -LiteralPath (Join-Path $appDir '_internal\PySide6\Qt6Core.dll') -PathType Leaf)
     Check 'Monitor standard-user uninstall registration' (Test-Path -LiteralPath $uninstall)
@@ -159,7 +159,7 @@ function Invoke-MonitorStandardUserAcceptance([string]$FinalZeroConfig,[string]$
     Check-MonitorPreserved $preserved 'install'
     $exeHash=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
     $app=Start-Owned $exe @() -Visible
-    $title=Wait-NativeWindow $app '^Foundry Monitor'
+    $title=Wait-NativeWindow $app '^Shadow State'
     Check 'Monitor normal native window under standard user' $true $title
     $busy=Start-Owned $installer ($arguments+('/LOG="'+(Join-Path $outputRoot 'standard-monitor-busy-upgrade.log')+'"'))
     Wait-Owned $busy 'Monitor standard-user refuses busy upgrade' 45 @(1,2,3,4,5,6,7,8)
@@ -217,7 +217,7 @@ function Invoke-MonitorStandardUserAcceptance([string]$FinalZeroConfig,[string]$
         Check 'Monitor standard-user genuine previous version registered' ((Get-ItemProperty -LiteralPath $uninstall).DisplayVersion -eq $manifest.previous_monitor_version)
         Check-MonitorPreserved $preserved 'previous release installation'
         $app=Start-Owned $exe @() -Visible
-        [void](Wait-NativeWindow $app '^Foundry Monitor')
+        [void](Wait-NativeWindow $app '^Shadow State')
         $previousHash=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
         $busy=Start-Owned $installer ($arguments+('/LOG="'+(Join-Path $outputRoot 'standard-monitor-prior-busy-upgrade.log')+'"'))
         Wait-Owned $busy 'Monitor standard-user refuses running prior-release upgrade' 45 @(1,2,3,4,5,6,7,8)
@@ -232,7 +232,7 @@ function Invoke-MonitorStandardUserAcceptance([string]$FinalZeroConfig,[string]$
         Check 'Monitor standard-user upgraded executable matches clean candidate' ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -eq $exeHash)
         Check-MonitorPreserved $preserved 'genuine prior-release upgrade'
         $app=Start-Owned $exe @() -Visible
-        [void](Wait-NativeWindow $app '^Foundry Monitor')
+        [void](Wait-NativeWindow $app '^Shadow State')
         if(-not $app.CloseMainWindow()){throw 'Monitor standard-user upgraded window refused idle close.'}
         Wait-Owned $app 'Monitor standard-user upgraded window closed' 20
         Check-MonitorPreserved $preserved 'upgraded normal launch'

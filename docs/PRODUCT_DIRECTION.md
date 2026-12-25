@@ -1,8 +1,8 @@
 # Final Zero product direction
 
 Updated 2026-11-03. Current work order for Final Zero 1.2.0 and the separate
-Foundry Monitor 0.3.2 companion. Current Monitor evidence is tracked in
-[its qualification record](FOUNDRY_MONITOR_QUALIFICATION.md). The 0.3.2 Windows 10
+Shadow State 0.3.2 companion. Current Monitor evidence is tracked in
+[its qualification record](SHADOW_STATE_QUALIFICATION.md). The 0.3.2 Windows 10
 Sandbox matrix passed 411 parent checks; its separate packaged runtime report
 passed 32 checks. The historical 0.3.1 Windows 10
 Sandbox matrix passed 411 parent checks; its separate packaged runtime report
@@ -28,7 +28,7 @@ machine; workspace materials explain the work performed there. The Blender
 library is a component source, with text, data and interaction remaining native.
 See [mechanical design](FINALZERO_MECHANICAL_DESIGN.md).
 
-Foundry Monitor 0.3.2 is a separate native companion with a C++ Qt process model,
+Shadow State 0.3.2 is a separate native companion with a C++ Qt process model,
 advanced inspection and reviewed controls, services, thirteen system views,
 recording and six customizable tray graphs with selectable devices. Native
 handle inspection and file-handle search connect a process to accessible objects;
@@ -62,7 +62,7 @@ frames and cached IP-bound NIC membership preserve consistent totals and devices
 Monitor has a distinct Blender-made instrument icon and dedicated tray artwork,
 with Final Zero's shared mechanical materials and existing PF maker plaque.
 Process/service changes and dump capture verify reviewed identities and retain
-durable outcomes. [Scope and comparison boundaries](FOUNDRY_MONITOR.md) identify
+durable outcomes. [Scope and comparison boundaries](SHADOW_STATE.md) identify
 remaining gaps; complete MiTeC parity is not claimed.
 
 ## What the competitive research changes

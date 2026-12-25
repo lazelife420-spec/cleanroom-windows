@@ -1,7 +1,7 @@
 param([string]$Executable = '', [string]$Report = '', [int]$TimeoutSeconds = 60)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $Executable) { $Executable = Join-Path $root 'dist\FoundryMonitor\FoundryMonitor.exe' }
+if (-not $Executable) { $Executable = Join-Path $root 'dist\ShadowState\ShadowState.exe' }
 if (-not $Report) { $Report = Join-Path $root ('build\monitor\packaged-smoke-' + [guid]::NewGuid().ToString('N') + '.json') }
 $exePath = (Resolve-Path -LiteralPath $Executable).Path
 $reportPath = [System.IO.Path]::GetFullPath($Report)

@@ -1,4 +1,4 @@
-"""Bounded real-Windows Foundry Monitor runtime and tray acceptance.
+"""Bounded real-Windows Shadow State runtime and tray acceptance.
 
 The workload reads counters and uses an isolated temporary profile. It never
 terminates processes, changes services or writes Windows registrations.
@@ -82,7 +82,7 @@ def main(argv=None):
     report_path = output/'runtime-performance.json'
     if report_path.exists():
         parser.error('Use a new output directory.')
-    profile = Path(tempfile.mkdtemp(prefix='foundry-monitor-performance-'))
+    profile = Path(tempfile.mkdtemp(prefix='shadow-state-performance-'))
     os.environ['LOCALAPPDATA'] = str(profile/'Local')
     os.environ.pop('QT_QPA_PLATFORM', None)
     import psutil

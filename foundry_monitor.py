@@ -1,4 +1,4 @@
-"""Launch the independent Foundry Monitor desktop."""
+"""Launch the independent Shadow State desktop."""
 from foundry_monitor.app import main
 
 if __name__ == '__main__':

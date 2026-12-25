@@ -1,8 +1,8 @@
 # Native Qt desktop status
 
 Updated 2026-11-03. Current work is local Qt candidate **1.2.0** and separate
-**Foundry Monitor 0.3.2**. Both are unsigned, untagged and unpublished. Monitor
-qualification is tracked in [its current record](FOUNDRY_MONITOR_QUALIFICATION.md).
+**Shadow State 0.3.2**. Both are unsigned, untagged and unpublished. Monitor
+qualification is tracked in [its current record](SHADOW_STATE_QUALIFICATION.md).
 The 0.3.2 Windows 10 Sandbox matrix passed 411 parent checks; its separate packaged
 runtime report passed 32 checks. The prior 0.3.1 Windows 10 Sandbox matrix passed 411 parent checks; its separate
 packaged runtime report passed 32 checks. The prior 0.3.0 Windows 10 Sandbox matrix
@@ -98,7 +98,7 @@ also compares the reviewed backup inside the store lock; a changed backup cannot
 silently become a different restored command. Permanent deletion is never shown
 as recoverable, and Recycle Bin history does not imply current Bin availability.
 
-### Separate Foundry Monitor 0.3.2 companion
+### Separate Shadow State 0.3.2 companion
 
 `python foundry_monitor.py` and `dist/FoundryMonitor/FoundryMonitor.exe` run a
 separate Qt application. Its installer target is `dist/FoundryMonitor-Setup-0.3.2.exe`.
@@ -238,8 +238,8 @@ scene simplifies small details. Both transparent ICOs contain 16–256 px frames
 editable source and SHA-256 provenance accompany the renders. Shared workspace
 materials and the existing bottom-right PF plaque remain unchanged.
 
-[Monitor scope and limitations](FOUNDRY_MONITOR.md) and its
-[current qualification record](FOUNDRY_MONITOR_QUALIFICATION.md) track this
+[Monitor scope and limitations](SHADOW_STATE.md) and its
+[current qualification record](SHADOW_STATE_QUALIFICATION.md) track this
 candidate separately from the historical 0.1.0/0.2.0/0.3.0 evidence. The prior 0.3.0 source passed
 **1,149 tests / 19 skipped** in 98.47 seconds; the rebuilt package passed
 **57 smoke checks**, both with native exit 0. Guard regressions require ordinary-host
@@ -363,7 +363,7 @@ Windows controls taskbar versus hidden-icons placement. Monitoring continues
 while Final Zero is hidden to the tray and stops on Quit. If the shell's tray
 disappears, the window returns and sampling pauses; the icon recovers when the
 tray is available again. The sampler can shut down without waiting indefinitely
-on a stalled Windows query. The separate Foundry Monitor companion supplies the
+on a stalled Windows query. The separate Shadow State companion supplies the
 expanded process/service diagnostic workbench; it does not replace these
 lightweight tray counters.
 
@@ -501,7 +501,7 @@ disposable demo files. Its **120-second tray monitoring phase** measured:
 
 Disabling monitoring stopped the sampler; fixture files were preserved. These
 are source-runtime observations on this machine, not packaged measurements,
-24-hour qualification, a reboot/Explorer-restart test or a Foundry Monitor
+24-hour qualification, a reboot/Explorer-restart test or a Shadow State
 companion performance benchmark. Final 1.2.0 qualification passed **822 tests / 18 skipped in 80.96 seconds**, both package-integrity checks, and Windows 10 install matrices from published 1.0.10 and local 1.1.0. Monitor passed both install modes and genuine non-admin use. Exact hashes and nested report counts are in [Windows qualification](WINDOWS_INSTALL_ACCEPTANCE.md).
 
 ### Previous 1.1.0 qualification baseline

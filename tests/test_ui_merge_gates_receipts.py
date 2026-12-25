@@ -6,7 +6,6 @@ no real Final Zero executable is required.
 import importlib.util
 import os
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -67,10 +66,10 @@ def test_receipt_paths_collects_both_formats(profile_local):
 
 def test_current_finalzero_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
     receipts_dir = profile_local / 'Final Zero' / 'receipts'
-    stale = _make_receipt(receipts_dir / 'stale.finalzero-receipt', mtime=time.time() - 100)
+    _make_receipt(receipts_dir / 'stale.finalzero-receipt', mtime=time.time() - 100)
 
     def fake_run(cmd, **kwargs):
-        new_receipt = _make_receipt(receipts_dir / 'receipt_20260801_143300.finalzero-receipt')
+        _make_receipt(receipts_dir / 'receipt_20260801_143300.finalzero-receipt')
         _write_log(profile_local)
         return _fake_success(cmd, **kwargs)
 
@@ -81,7 +80,7 @@ def test_current_finalzero_receipt_satisfies_run(monkeypatch, profile_local, fak
 
 def test_legacy_txt_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
     receipts_dir = profile_local / 'Final Zero' / 'receipts'
-    stale = _make_receipt(receipts_dir / 'stale.txt', mtime=time.time() - 100)
+    _make_receipt(receipts_dir / 'stale.txt', mtime=time.time() - 100)
 
     def fake_run(cmd, **kwargs):
         _make_receipt(receipts_dir / 'receipt_20260801_143300.txt')
@@ -95,7 +94,7 @@ def test_legacy_txt_receipt_satisfies_run(monkeypatch, profile_local, fake_exe):
 
 def test_stale_pre_existing_receipt_does_not_satisfy(monkeypatch, profile_local, fake_exe):
     receipts_dir = profile_local / 'Final Zero' / 'receipts'
-    stale = _make_receipt(receipts_dir / 'receipt_20260801_000000.finalzero-receipt', mtime=time.time() - 100)
+    _make_receipt(receipts_dir / 'receipt_20260801_000000.finalzero-receipt', mtime=time.time() - 100)
 
     def fake_run_no_receipt(cmd, **kwargs):
         _write_log(profile_local)
@@ -120,7 +119,7 @@ def test_missing_receipt_fails_with_named_error(monkeypatch, profile_local, fake
 def test_new_receipt_rejected_if_not_new(monkeypatch, profile_local, fake_exe):
     """A pre-existing receipt with a recent mtime must still be rejected."""
     receipts_dir = profile_local / 'Final Zero' / 'receipts'
-    existing = _make_receipt(receipts_dir / 'receipt_20260801_000000.finalzero-receipt', mtime=time.time() + 10)
+    _make_receipt(receipts_dir / 'receipt_20260801_000000.finalzero-receipt', mtime=time.time() + 10)
 
     def fake_run_no_receipt(cmd, **kwargs):
         _write_log(profile_local)

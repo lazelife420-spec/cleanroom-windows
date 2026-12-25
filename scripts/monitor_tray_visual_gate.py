@@ -104,7 +104,7 @@ def main(argv=None):
         parser.error('--native requires Windows.')
     output.mkdir(parents=True)
     previous_local = os.environ.get('LOCALAPPDATA')
-    with tempfile.TemporaryDirectory(prefix='foundry-monitor-tray-visual-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='shadow-state-tray-visual-') as temporary:
         os.environ['LOCALAPPDATA'] = str(Path(temporary) / 'Local')
         if args.native:
             os.environ.pop('QT_QPA_PLATFORM', None)
@@ -163,7 +163,7 @@ def _run(args, output, temporary):
             check('system_tray_available', QSystemTrayIcon.isSystemTrayAvailable())
             if QSystemTrayIcon.isSystemTrayAvailable():
                 owned = QSystemTrayIcon(source)
-                owned.setToolTip('Foundry Monitor tray visual fixture · generated readings · closes automatically')
+                owned.setToolTip('Shadow State tray visual fixture · generated readings · closes automatically')
                 owned.show()
                 cases = [(style, state) for style in ('graph', 'bars', 'number') for state in ('live', 'paused', 'stale')]
                 position = [0]

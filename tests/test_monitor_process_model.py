@@ -350,7 +350,8 @@ def test_export_preserves_zero_and_blocks_spreadsheet_formula(tmp_path):
 
 
 def test_export_json_redaction_and_checksum_integrity(tmp_path):
-    import json, hashlib
+    import json
+    import hashlib
     path = tmp_path / 'snapshot.json'
     rows = [{'name': 'code.exe', 'username': 'CORP\\JohnDoe',
              'executable': 'C:\\Users\\JohnDoe\\AppData\\Local\\code.exe',

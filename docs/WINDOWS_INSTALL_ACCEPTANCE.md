@@ -1,6 +1,6 @@
 # Windows install and upgrade qualification
 
-> Monitor 0.2.0 has a [separate current qualification record](FOUNDRY_MONITOR_QUALIFICATION.md).
+> Monitor 0.2.0 has a [separate current qualification record](SHADOW_STATE_QUALIFICATION.md).
 > This page preserves the exact Final Zero 1.2.0 / Monitor 0.1.0 baseline evidence;
 > its old Monitor hashes and counts do not qualify the new companion.
 
@@ -113,7 +113,7 @@ by the owner. Windows 11, ARM64, actual reboot/power-loss interruption, Explorer
 restart, hosted CI, 24-hour soak, and every third-party vendor uninstaller remain
 unqualified. Monitor is an initial process-inspection companion, not full MiTeC
 feature parity. See [native status](NATIVE_QT_STATUS.md) and
-[Monitor scope](FOUNDRY_MONITOR.md).
+[Monitor scope](SHADOW_STATE.md).
 
 The previous 1.1.0-only matrix remains in run
 `5335e8ff7a0549629c7eb0b74fe37155` and

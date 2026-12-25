@@ -29,7 +29,7 @@ def _run_pwsh(*args, check: bool = True, timeout: int = 60, env: dict[str, str] 
 
 
 @pytest.fixture
-def tracked_finalzero_spec(tmp_path_factory) -> 'PathLike[str]':
+def tracked_finalzero_spec(tmp_path_factory):
     from pathlib import Path
     return Path(__file__).resolve().parents[1] / 'FinalZero.spec'
 

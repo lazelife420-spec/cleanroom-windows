@@ -27,7 +27,7 @@ from foundry_monitor.backend import ProcessIdentity, ProcessSampler, find_file_u
 from foundry_monitor.process_model import COLUMNS, ProcessFilter, ProcessModel, byte_size, identity_key
 from foundry_monitor.replay import ReplayBuffer, SYSTEM_FIELDS, prepare_process
 from foundry_monitor.replay_diff import ProcessGenerationKey
-from foundry_monitor.trace_lock import TRACE_EXITED, TRACE_LOCKED, TRACE_PID_REUSED, TRACE_STANDBY, TraceLockController
+from foundry_monitor.trace_lock import TRACE_LOCKED, TRACE_PID_REUSED, TRACE_STANDBY, TraceLockController
 from foundry_monitor.profile import profile_dir as canonical_profile_dir
 from foundry_monitor.recording import SessionRecorder, export_records
 from foundry_monitor.worker import QueryWorker

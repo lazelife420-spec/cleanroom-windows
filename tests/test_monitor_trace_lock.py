@@ -1,7 +1,6 @@
 """Tests for Trace Lock generation pinning, exit detection, and PID reuse isolation."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 import pytest
 

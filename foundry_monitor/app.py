@@ -111,7 +111,7 @@ def _main(argv=None):
     if args.smoke_test and args.smoke_test.exists():
         parser.error('--smoke-test requires a new report path.')
     if args.smoke_test:
-        isolated = Path(tempfile.mkdtemp(prefix='foundry-monitor-smoke-'))
+        isolated = Path(tempfile.mkdtemp(prefix='shadow-state-smoke-'))
         os.environ['LOCALAPPDATA'] = str(isolated / 'Profile')
     from PySide6.QtWidgets import QApplication
     from final_zero.widgets import apply_theme

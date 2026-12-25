@@ -40,7 +40,7 @@ after desktop closure and separate leftover-folder review. **Tools → Recovery
 center** brings file archives, registry backups and disabled startup entries
 into one restore view. Deleted items explain when no recovery copy exists.
 
-**Foundry Monitor 0.3.2 candidate** is a separate native system workbench,
+**Shadow State 0.3.2 candidate** is a separate native system workbench,
 launched from Final Zero's Tools menu or its own shortcut. It adds native handle
 inspection and file-handle search, reviewed diagnostic minidumps, a live session
 journal, explicit update discovery and up to six tray graphs with selectable
@@ -68,8 +68,8 @@ passed **411 parent checks**, covering genuine 0.2.0 → 0.3.0 upgrades; the sep
 runtime report passed **32 checks**. Monitor remains unsigned and unpublished;
 Windows 11, long-duration soak testing and full MiTeC parity are not qualified. The preserved
 Final Zero 1.2.0 binaries and earlier qualification remain unchanged. See
-[scope, build and usage](docs/FOUNDRY_MONITOR.md) and
-[qualification](docs/FOUNDRY_MONITOR_QUALIFICATION.md).
+[scope, build and usage](docs/SHADOW_STATE.md) and
+[qualification](docs/SHADOW_STATE_QUALIFICATION.md).
 
 The native interface uses real Blender-rendered materials and mechanical parts,
 with shared work frames and distinct workspace surfaces. See the
@@ -211,7 +211,7 @@ That Windows 10 Sandbox matrix passed **411 parent checks** with zero
 failures, covering Monitor's fresh installs, reinstalls, genuine 0.2.0 upgrades,
 non-admin use, busy guards and profile custody. The separate runtime report
 passed **32 checks**. See its
-[exact evidence and remaining limits](docs/FOUNDRY_MONITOR_QUALIFICATION.md). Earlier
+[exact evidence and remaining limits](docs/SHADOW_STATE_QUALIFICATION.md). Earlier
 Final Zero Windows 10 Sandbox qualification covers fresh installs, reinstalls,
 old-version upgrades, running-app guards and uninstall custody in both install
 modes, plus a separate standard-user account and disposable registry/task

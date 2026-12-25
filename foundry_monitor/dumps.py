@@ -456,7 +456,7 @@ def run_dump_acceptance(report_path):
     import win32security
     if not getattr(sys, 'frozen', False):
         raise PermissionError('The packaged Monitor executable is required.')
-    workspace = root / ('FoundryMonitorDumpAcceptance-' + uuid4().hex)
+    workspace = root / ('ShadowStateDumpAcceptance-' + uuid4().hex)
     workspace.mkdir()
     journal = workspace / 'actions.jsonl'
     report = {'ok': False, 'checks': [], 'error': '',

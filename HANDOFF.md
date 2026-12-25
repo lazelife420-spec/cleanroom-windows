@@ -1,8 +1,8 @@
 # Final Zero — Handoff
 
 > **2026-11-03 update:** Current candidates are **Final Zero 1.2.0** and separate
-> **Foundry Monitor 0.3.2**. The supported desktop uses Qt/PySide6 throughout.
-> Current Monitor evidence is in `docs/FOUNDRY_MONITOR_QUALIFICATION.md`; historical notes below
+> **Shadow State 0.3.2**. The supported desktop uses Qt/PySide6 throughout.
+> Current Monitor evidence is in `docs/SHADOW_STATE_QUALIFICATION.md`; historical notes below
 > are context, not the current implementation contract. The 0.3.2 Windows 10
 > Sandbox matrix passed 411 parent checks; its separate runtime report passed
 > 32 checks. The prior 0.3.1 Windows 10
@@ -28,8 +28,8 @@ The existing worker handles review/restore; stale selections are rejected before
 mutation. Pending/failed registry repairs and active startup backups are
 inspection-only. Permanent deletion has no Final Zero recovery copy.
 
-Foundry Monitor runs independently from `foundry_monitor.py` or
-`dist/FoundryMonitor/FoundryMonitor.exe`; Final Zero's Tools menu launches it.
+Shadow State runs independently from `foundry_monitor.py` or
+`dist/ShadowState/ShadowState.exe`; Final Zero's Tools menu launches it.
 Version 0.3.2 repairs the notification instruments: clear metric letters, larger
 plots, a bold current level, separate paired lanes and distinct paused/stale
 overlays. Normalized histories no longer invent gaps at 2 s/30 s, 5 s/30 s or
@@ -116,11 +116,11 @@ boundaries fail. The fourth complete guest run passed; this does not establish
 that every earlier stall shared one cause or that every environment is covered.
 
 The new instrument icon and dedicated small-size tray artwork are actual Blender
-renders. Editable source is `assets/design/foundry-monitor-identity.blend`;
-`assets/brand/foundry-monitor-provenance.json` records source/render hashes. The
+renders. Editable source is `assets/design/shadow-state identity blend sources`;
+`assets/brand/shadow-state-provenance.json` records source/render hashes. The
 shared materials and existing bottom-right PF maker plaque remain in use.
-See [scope and remaining comparison gaps](docs/FOUNDRY_MONITOR.md) and
-[current qualification evidence](docs/FOUNDRY_MONITOR_QUALIFICATION.md). Full MiTeC parity
+See [scope and remaining comparison gaps](docs/SHADOW_STATE.md) and
+[current qualification evidence](docs/SHADOW_STATE_QUALIFICATION.md). Full MiTeC parity
 is not claimed. Process mutation tests use owned inert children; service
 mutations, real minidump capture, global file-name search acceptance and installer
 tests run only in prepared Windows Sandbox guests. Source smoke checks use only

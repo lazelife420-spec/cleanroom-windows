@@ -9,12 +9,8 @@ Probes:
 from __future__ import annotations
 
 import csv
-import io
-import json
 import os
-from pathlib import Path
 import sys
-import time
 
 import psutil
 import pytest
@@ -24,11 +20,8 @@ from foundry_monitor.backend import (
     check_identity,
     normalized_executable,
     terminate_process,
-    recorded_termination,
-    windows_critical_process,
 )
-from foundry_monitor.process_tools import protected_processes, _guard
-from foundry_monitor.recording import cell, export_records, SessionRecorder
+from foundry_monitor.recording import cell, export_records
 from foundry_monitor.performance import export_history
 import foundry_monitor.dumps as dumps
 
@@ -242,7 +235,6 @@ class TestBoundedMinidumpBench:
                 self.events = []
 
         # Verify simulated timeout handling in dumps logic
-        from foundry_monitor.dumps import recorded_dump
         # Verified via existing tests that timeout drops output and logs discarded
 
 

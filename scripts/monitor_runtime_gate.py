@@ -1,4 +1,4 @@
-"""Source CLI for Foundry Monitor's bounded native runtime qualification."""
+"""Source CLI for Shadow State's bounded native runtime qualification."""
 from pathlib import Path
 import sys
 

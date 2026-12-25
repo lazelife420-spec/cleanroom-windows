@@ -55,7 +55,7 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     apply_theme(app)
     window = MonitorWindow(profile_dir=profile / 'Monitor')
-    window.setWindowTitle('Foundry Monitor · 20-second read-only tray timing test · closes automatically')
+    window.setWindowTitle('Shadow State · 20-second read-only tray timing test · closes automatically')
     window.tabs.setCurrentIndex(1)
     window.tray.apply_settings({'icons': [{'mode': mode} for mode in ('cpu', 'ram', 'disk', 'network', 'gpu', 'gpu_memory')],
                                'interval_ms': 500}, persist=False)

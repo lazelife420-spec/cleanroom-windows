@@ -227,7 +227,7 @@ Every feature identified in `PROJECT.md` is mapped across all four testing tiers
 | **43** | Privacy Redaction Filter | Redacts usernames and user paths on export | Redacts `C:\Users\<user>` and `DOMAIN\user`; case-insensitive | Privacy Redaction + JSON Snapshot + CSV Export + Receipts | Sharing sanitized diagnostic bundle with external support | **COMPLETE** |
 | **44** | The Shadow Core Emblem | Multi-resolution S emblem in title beam, window icon, and tray | Missing asset fallback to programmatic geometry; multi-res sizes | Emblem rendered across Title Beam, Window, Taskbar, and Tray | Brand visual consistency verification on high-DPI | **COMPLETE** |
 | **45** | Canonical Proof Foundry MakerPlaque | Machined alloy plaque with PF Mark G header anchored at bottom right | Minimum window size (900x580) keeps plaque unclipped; theme contrast | MakerPlaque anchored alongside status messages and receipts | Publisher authenticity verification on every workstation | **COMPLETE** |
-| **46** | Seamless Profile Migration | Safe migration of `%LOCALAPPDATA%/FoundryMonitor` to `ShadowState` | Scenarios M1-M6 + destination link refusal | Profile Migration + Preferences loading + Action journal | Seamless upgrade from Foundry Monitor to Shadow State | **COMPLETE** |
+| **46** | Seamless Profile Migration | Safe migration of `%LOCALAPPDATA%/FoundryMonitor` to `ShadowState` | Scenarios M1-M6 + destination link refusal | Profile Migration + Preferences loading + Action journal | Seamless upgrade from Shadow State to Shadow State | **COMPLETE** |
 
 ---
 
@@ -296,7 +296,7 @@ To satisfy Tier 4 qualification, five comprehensive end-to-end operational scena
 - **Verification**: Exercised in `tests/test_monitor_tray.py` and smoke assertions 10-13.
 
 ### Scenario 5: Seamless Profile Migration & Backward Compatibility
-- **Objective**: Upgrade an existing Foundry Monitor installation to Shadow State 0.3.2 without losing preferences, activity journals, or session history, while maintaining non-destructive backup guarantees.
+- **Objective**: Upgrade an existing Shadow State installation to Shadow State 0.3.2 without losing preferences, activity journals, or session history, while maintaining non-destructive backup guarantees.
 - **Workflow**:
   1. Simulate legacy environment: `%LOCALAPPDATA%/FoundryMonitor` populated with `preferences.json`, `actions.jsonl`, and `session-events.jsonl`.
   2. Launch Shadow State 0.3.2 executable.

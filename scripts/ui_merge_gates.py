@@ -1,6 +1,11 @@
 """Headless receipt verification and the native Qt layout gate."""
 from pathlib import Path
-import os, sys, subprocess, tempfile, time, shutil
+import os
+import sys
+import subprocess
+import tempfile
+import time
+import shutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
